@@ -23,6 +23,7 @@ button{font:inherit;color:inherit}
 .scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,22,46,.15),rgba(4,22,46,.55) 60%,rgba(4,22,46,.8));pointer-events:none}
 .draw.go :is(rect,line,polygon,path,circle,polyline):not(.dash){stroke-dasharray:1;stroke-dashoffset:1;animation:dr 2.8s cubic-bezier(.55,0,.2,1) forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
+@keyframes rd{0%{stroke-dashoffset:1;stroke:#ffb199;stroke-opacity:1}65%{stroke-dashoffset:0;stroke:#ffb199;stroke-opacity:1}100%{stroke-dashoffset:0;stroke:#cfe6ff}}
 .bp text{font-family:Heebo,sans-serif;fill:#cfe6ff;fill-opacity:.62;font-size:13px}
 .bp .lab{font-size:11px;fill-opacity:.55}
 .bp .big{font-family:"Frank Ruhl Libre",serif;font-size:22px;fill-opacity:.8}
@@ -771,7 +772,12 @@ window.addEventListener('hashchange',route);
 
 /* ---------- blueprint draw-in ---------- */
 document.querySelectorAll('.draw :is(rect,line,polygon,path,circle,polyline):not(.dash)').forEach((el,i)=>{el.setAttribute('pathLength','1');el.style.animationDelay=Math.min(i*45,1600)+'ms'});
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('.draw').classList.add('go');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelector('.draw').classList.add('go');
+  const parts=[...document.querySelectorAll('.draw :is(rect,line,polygon,path,circle,polyline):not(.dash)')];
+  const redraw=()=>{if(document.hidden)return;const el=parts[Math.floor(Math.random()*parts.length)];el.style.animation='none';el.getBoundingClientRect();el.style.animation=`rd ${(2+Math.random()*2).toFixed(1)}s cubic-bezier(.55,0,.2,1) forwards`};
+  setTimeout(()=>{redraw();setInterval(redraw,650);setInterval(()=>{if(Math.random()<.5)redraw()},1100)},4200);
+}
 
 /* ---------- init ---------- */
 async function init(){
