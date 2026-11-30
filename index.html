@@ -134,6 +134,52 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .voread p{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:var(--vofs);line-height:1.85;margin:0;color:#f4f8ff;max-width:34em;text-wrap:pretty}
 .voread p+p{margin-top:.7em}
 .vofoot{margin:0;text-align:center;font-size:12px;color:var(--dim)}
+.rwrap{max-width:900px;margin:0 auto;display:grid;gap:18px}
+.rintro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--glass);border:1px solid rgba(191,224,255,.3);padding:22px 24px;backdrop-filter:blur(8px)}
+.rintro h3{font-size:32px;margin-bottom:6px}
+.rintro p{margin:0;color:var(--dim);max-width:56ch}
+.rstat{display:inline-block;margin-top:10px;font-size:13px;color:var(--line);border:1px solid var(--faint);border-radius:999px;padding:2px 12px}
+.rcomp{background:#072b55;border:1px solid rgba(255,91,58,.5);padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:fin .3s ease}
+.rcomp h3{font-size:24px;margin-bottom:14px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.kinds,.rfilter{display:flex;flex-wrap:wrap;gap:6px}
+.kchip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;color:var(--line);background:rgba(4,24,50,.5);border:1px solid var(--faint);border-radius:999px;padding:4px 14px;cursor:pointer;min-height:36px}
+.kchip input{position:absolute;opacity:0;width:1px;height:1px}
+.kchip:has(input:checked),.kchip.on{background:var(--line);color:#062447;border-color:var(--line);font-weight:500}
+.kchip:has(input:focus-visible){outline:2px solid #8fd0ff;outline-offset:2px}
+.rlist{display:grid;gap:14px}
+.rpost{background:var(--glass);border:1px solid rgba(191,224,255,.26);padding:18px 22px;backdrop-filter:blur(8px);display:grid;gap:10px}
+.rpost.pinned{border-color:rgba(255,154,31,.6);box-shadow:0 0 0 1px rgba(255,154,31,.15)}
+.rhead{display:flex;align-items:center;gap:10px}
+.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700;color:#fff;background:hsl(var(--h) 55% 38%);border:1px solid hsl(var(--h) 60% 60% / .5)}
+.rwho{display:grid;line-height:1.25}
+.rwho b{font-size:15px}
+.rwho span{font-size:12px;color:var(--dim)}
+.rtags{margin-inline-start:auto;display:flex;gap:6px}
+.rkind{font-size:12px;border:1px solid var(--faint);border-radius:999px;padding:1px 10px;color:var(--line)}
+.rpin{font-size:12px;border-radius:999px;padding:1px 10px;background:rgba(255,154,31,.15);color:#ffc27a;border:1px solid rgba(255,154,31,.5)}
+.rpost h3{font-size:22px}
+.rbody{margin:0;white-space:pre-line;font-size:16px;line-height:1.75;color:#e3eefb;overflow-wrap:anywhere}
+.rlink{justify-self:start;font-size:14px;color:#9fd3ff;direction:ltr;overflow-wrap:anywhere}
+.ractions{display:flex;gap:6px;flex-wrap:wrap}
+.rbtn{font:inherit;font-size:13px;color:var(--dim);background:none;border:1px solid var(--faint);border-radius:999px;padding:2px 12px;cursor:pointer;min-height:32px}
+.rbtn:hover{color:var(--ink);border-color:var(--line)}
+.rbtn.warn:hover{border-color:var(--red);color:#ffb3a3}
+.rbtn[data-armed]{background:var(--red);color:#fff;border-color:var(--red)}
+.rhead .rbtn{margin-inline-start:auto}
+.replies{display:grid;gap:10px;border-inline-start:2px solid rgba(191,224,255,.18);padding-inline-start:16px;margin-inline-start:16px}
+.reply{display:grid;gap:6px}
+.reply .ava{width:28px;height:28px;font-size:13px}
+.reply .rbody{font-size:15px}
+.rreplybox{border-top:1px solid var(--faint);padding-top:12px;display:grid;gap:4px}
+.rreplybox>.btn{justify-self:start}
+.priv{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 12px;border-radius:999px;border:1px dashed rgba(191,224,255,.6);color:var(--line)}
+.priv svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sheet.is-priv{border-style:dashed;opacity:.85}
+.privf{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--faint);border-radius:4px;cursor:pointer}
+.privf input{width:20px;height:20px;accent-color:var(--red);margin:2px 0 0;flex:none}
+.privf span{display:grid;gap:2px}
+.privf small{color:var(--dim);font-size:13px}
 .add{min-height:300px;display:grid;place-items:center;border-style:dashed;cursor:pointer;font-size:20px;font-family:"Frank Ruhl Libre",serif;background:rgba(4,24,50,.35)}
 /* dimension-line meters */
 .meters{display:grid;gap:8px}
@@ -507,6 +553,8 @@ function rich(t){
 function meters(st){return `<div class="meters">${STAGES.map(([k,l])=>{const v=clamp(st?.[k]);return `<div class="m${v===100?' full':''}"><span class="ml">${l}</span><span class="mt"><i style="width:${v}%"></i></span><span class="mv">${v}%</span></div>`}).join('')}</div>`}
 const durTxt=p=>{const v=Math.round(+p.duration||0);return v>0?(v===1?'דקה אחת':`${v} דקות`):''};
 const CLOCK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const privBadge=p=>p.private?`<span class="priv">${LOCK}פרטי</span>`:'';
 const durBadge=p=>isDone(p.status)&&durTxt(p)?`<span class="dur">${CLOCK}${esc(durTxt(p))}</span>`:'';
 const WORK=['פיתוח','בהפקה','פוסט־פרודקשן'];const isWork=s=>WORK.includes(s),isDone=s=>s==='הושלם';
 function chip(s){return `<span class="chip${isWork(s)?' hot':''}${isDone(s)?' done':''}">${isWork(s)||isDone(s)?'<i class="dot"></i>':''}${esc(s||'רעיון')}</span>`}
@@ -523,13 +571,13 @@ function renderMode(){
 
 const pDate=p=>{const d=String(p.date||p.lastDate||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;return p.created?new Date(p.created).toLocaleDateString('en-CA'):''};
 function home(){
-  const ps=[...S.projects].sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
+  const ps=[...S.projects].filter(p=>S.edit||!p.private).sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
   const head=S.edit?`<div class="sechead"><div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div></div>`:'';
   if(!ps.length) return head+`<div class="empty-state"><h3>${S.edit?'השולחן עוד ריק':'עוד אין פרויקטים להצגה'}</h3><p>${S.edit?'צור את הפרויקט הראשון: שם, תקציר ותמונת שער. אחר כך מוסיפים עדכונים לפי תאריכים.':'ברגע שיעלו פרויקטים הם יופיעו כאן.'}</p>${S.edit?'<button class="btn pri" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
-  const live=ps.find(p=>isWork(p.status));const rest=ps.filter(p=>p!==live);
+  const live=ps.find(p=>isWork(p.status)&&!p.private);const rest=ps.filter(p=>p!==live);
   const tb=p=>`<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl>`;
   const feat=live?`<a class="feat" href="#p-${esc(live.id)}"><div class="fbody"><div class="lamp-row"><span class="lamp" aria-hidden="true"></span><b>בעבודה</b><span class="fst">${esc(live.status)}</span></div><h3>${esc(live.title||'ללא שם')}</h3>${live.logline?`<p>${esc(live.logline)}</p>`:''}${meters(live.stages)}${tb(live)}</div>${cover(live.coverId)}</a>`:'';
-  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>`<a class="sheet${isDone(p.status)?' is-done':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
+  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>`<a class="sheet${isDone(p.status)?' is-done':''}${p.private?' is-priv':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
 }
 
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -620,10 +668,11 @@ function project(){
   if(!p) return `<a class="back" href="#">→ כל הפרויקטים</a><div class="empty-state"><h3>הפרויקט לא נמצא</h3><p>ייתכן שנמחק או שהקישור שגוי.</p></div>`;
   const es=entriesOf(p.id),sc=scriptOf(es),mi=mImgs(p),mv=mVids(p);
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
-  <section class="phead"><div><div class="chiprow">${chip(p.status)}${durBadge(p)}</div><h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
+  <section class="phead"><div><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}</div><h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
   <section class="stages${isDone(p.status)?' is-done':''}" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
-  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
+  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['res','תחקיר',researchCount()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
   if(S.view==='script')return h+scriptView(sc);
+  if(S.view==='res')return h+researchView(p);
   if(S.view==='vo')return h+voView(sc);
   if(S.view==='board')return h+boardView(p,sc);
   if(S.view==='img')return h+imgView(mi);
@@ -660,12 +709,18 @@ function render(){
   if(S.err==='config'){m.innerHTML=`<div class="empty-state"><h3>האתר עוד לא מחובר למסד הנתונים</h3><p>צריך למלא בקובץ config.js את כתובת הפרויקט ואת המפתח מ־Supabase.</p></div>`;return}
   if(S.err==='load'){m.innerHTML=`<div class="empty-state"><h3>לא הצלחנו לטעון את הנתונים</h3><p>בדוק את החיבור ונסה לרענן. אם זה נמשך, ייתכן שהפרויקט ב־Supabase הושהה ויש להפעיל אותו מחדש.</p></div>`;return}
   if(!S.ready){m.innerHTML=`<p class="load">${S.err==='slow'?'החיבור לנתונים מתעכב… ננסה שוב ברקע.':'טוען את השרטוטים…'}</p>`;return}
+  const ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id?ae.id:null,sel=fid&&'selectionStart' in ae?[ae.selectionStart,ae.selectionEnd]:null;
+  m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id)keep.set(x.id,x.value)});
+  const kr=m.querySelector('input[data-keep-radio]:checked');if(m.querySelector('input[data-keep-radio]'))keep.set('rc-kind',kr?kr.value:'');
   m.innerHTML=S.cur?project():home();
+  m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id&&keep.has(x.id))x.value=keep.get(x.id)});
+  if(keep.get('rc-kind')){const r=m.querySelector(`input[data-keep-radio][value="${CSS.escape(keep.get('rc-kind'))}"]`);if(r)r.checked=true}
+  if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 
 function route(){
   const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;
-  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view='log';S.bs=0;S.bf=0;subEntries();window.scrollTo(0,0)}
+  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view='log';S.bs=0;S.bf=0;subEntries();if(sb&&pid)loadResearch(pid);window.scrollTo(0,0)}
   render();
 }
 function subEntries(){
@@ -686,6 +741,7 @@ function projectForm(p){
   <div class="f"><label for="pt">שם הפרויקט</label><input id="pt" name="title" value="${esc(p?.title)}" maxlength="120"></div>
   <div class="f"><label for="pl">תקציר / לוגליין</label><textarea id="pl" name="logline" maxlength="1200">${esc(p?.logline)}</textarea></div>
   <div class="f"><label for="pd">תאריך הפרויקט</label><input type="date" id="pd" name="date" value="${esc(p?pDate(p):today())}"><p class="note">לפי התאריך הזה נקבע הסדר בעמוד הראשי: החדש ביותר ראשון.</p></div>
+  <div class="f"><label class="privf"><input type="checkbox" name="private" id="ppriv"${p?.private?' checked':''}><span><b>פרויקט פרטי</b><small>מוסתר מכל מי שאינו העורך: לא יופיע בעמוד הראשי ולא ייפתח גם בקישור ישיר.</small></span></label></div>
   <div class="f"><label for="pdur">אורך הסרט (בדקות)</label><input type="number" id="pdur" name="duration" min="0" max="999" step="1" inputmode="numeric" value="${esc(p?.duration||'')}" placeholder="למשל 12"><p class="note">מוצג על הפרויקט כשהסטטוס הוא "הושלם".</p></div>
   <div class="f"><label for="ps">סטטוס</label><select id="ps" name="status">${STATUS.map(s=>`<option${(p?.status||'רעיון')===s?' selected':''}>${s}</option>`).join('')}</select></div>
   <div class="f"><span class="flab">התקדמות לפי שלב</span>${STAGES.map(([k,l])=>{const v=clamp(p?.stages?.[k]);return `<div class="rng"><label for="r-${k}">${l}</label><input type="range" id="r-${k}" name="st-${k}" min="0" max="100" step="5" value="${v}"><output id="o-${k}">${v}%</output></div>`}).join('')}</div>
@@ -728,7 +784,7 @@ async function saveProject(){
   const title=val('title').trim();if(!title){toast('צריך שם לפרויקט');return}
   const now=Date.now();const old=S.projects.find(p=>p.id===F.id);
   const dv=Math.round(+val('duration')||0);
-  const data={title,logline:val('logline').trim(),status:val('status'),duration:dv>0&&dv<1000?dv:0,date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
+  const data={title,logline:val('logline').trim(),status:val('status'),duration:dv>0&&dv<1000?dv:0,private:!!$('#ppriv')?.checked,date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
   if(old?.media)data.media=JSON.parse(JSON.stringify(old.media));
   const isNew=!F.id;const id=F.id||uid('p');
   await db.doc('projects/'+id).set(data);
@@ -886,6 +942,85 @@ async function importFile(file){
   closeModal();toast(`הייבוא הושלם: ${pc} פרויקטים, ${ec} עדכונים, ${Object.keys(map).length} קבצים`);
 }
 
+const keep=new Map();
+/* ---------- research forum ---------- */
+const RS={pid:null,rows:[],loaded:false,err:'',open:false,rep:null,filter:'',last:0};
+const KINDS=['מקור','עדות','מסמך','קישור','שאלה','רעיון'];
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+async function loadResearch(pid){
+  if(!sb||!pid)return;
+  if(RS.pid!==pid){RS.pid=pid;RS.rows=[];RS.loaded=false;RS.err='';RS.open=false;RS.rep=null;RS.filter=''}
+  const{data,error}=await sb.from('research').select('*').eq('project_id',pid).order('created_at',{ascending:true}).limit(1000);
+  if(RS.pid!==pid)return;
+  if(error){RS.err=/does not exist|schema cache|relation/i.test(error.message||'')?'missing':'load';RS.loaded=true}
+  else{RS.rows=data||[];RS.loaded=true;RS.err=''}
+  if(S.cur===pid)render();
+}
+const relTime=t=>{const d=new Date(t);if(isNaN(d))return'';const s=(Date.now()-d)/1000;const rtf=new Intl.RelativeTimeFormat('he',{numeric:'auto'});
+  if(s<60)return'עכשיו';if(s<3600)return rtf.format(-Math.round(s/60),'minute');if(s<86400)return rtf.format(-Math.round(s/3600),'hour');if(s<86400*7)return rtf.format(-Math.round(s/86400),'day');
+  return d.toLocaleDateString('he-IL',{day:'numeric',month:'short',year:'numeric'})};
+const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
+const avatar=n=>`<span class="ava" style="--h:${hue(n)}" aria-hidden="true">${esc(String(n||'?').trim().charAt(0)||'?')}</span>`;
+function researchCount(){return RS.pid===S.cur?RS.rows.filter(r=>!r.parent_id).length:0}
+function composer(){
+  const name=lsGet('rs_name');
+  return `<div class="rcomp"><h3>פריט תחקיר חדש</h3>
+  <div class="f2"><div class="f"><label for="rc-name">השם שלך</label><input id="rc-name" data-keep maxlength="60" value="${esc(name)}" autocomplete="name"></div>
+  <div class="f"><span class="flab">סוג</span><div class="kinds" role="radiogroup" aria-label="סוג">${KINDS.map(k=>`<label class="kchip"><input type="radio" name="rc-kind" value="${k}" data-keep-radio>${k}</label>`).join('')}</div></div></div>
+  <div class="f"><label for="rc-title">כותרת (לא חובה)</label><input id="rc-title" data-keep maxlength="140" placeholder="למשל: הלוויה ב־1984 — דיווח בעיתון דבר"></div>
+  <div class="f"><label for="rc-body">המידע</label><textarea id="rc-body" data-keep maxlength="6000" placeholder="מה מצאת? מאיפה זה? כמה שיותר פרטים."></textarea></div>
+  <div class="f"><label for="rc-link">קישור למקור (לא חובה)</label><input id="rc-link" data-keep dir="ltr" maxlength="500" placeholder="https://"></div>
+  <input class="hp" id="rc-web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="acts"><div><button class="btn pri" data-act="rpost">פרסום</button><button class="btn" data-act="rclose">ביטול</button></div></div></div>`;
+}
+function postCard(r,replies){
+  const link=safeUrl(r.link);
+  const rp=RS.rep===r.id;
+  return `<article class="rpost${r.pinned?' pinned':''}"><header class="rhead">${avatar(r.author)}<div class="rwho"><b>${esc(r.author)}</b><span>${esc(relTime(r.created_at))}</span></div><div class="rtags">${r.pinned?'<span class="rpin">מוצמד</span>':''}${r.kind?`<span class="rkind">${esc(r.kind)}</span>`:''}</div></header>
+  ${r.title?`<h3>${esc(r.title)}</h3>`:''}<p class="rbody">${esc(r.body)}</p>${link?`<a class="rlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}
+  <div class="ractions"><button class="rbtn" data-act="rreply" data-id="${esc(r.id)}">${rp?'סגירת תגובה':'תגובה'}${replies.length?` · ${replies.length}`:''}</button>${S.canEdit?`<button class="rbtn" data-act="rpin" data-id="${esc(r.id)}">${r.pinned?'ביטול הצמדה':'הצמדה'}</button><button class="rbtn warn" data-act="rdel" data-id="${esc(r.id)}">מחיקה</button>`:''}</div>
+  ${replies.length?`<div class="replies">${replies.map(x=>`<div class="reply"><header class="rhead">${avatar(x.author)}<div class="rwho"><b>${esc(x.author)}</b><span>${esc(relTime(x.created_at))}</span></div>${S.canEdit?`<button class="rbtn warn" data-act="rdel" data-id="${esc(x.id)}">מחיקה</button>`:''}</header><p class="rbody">${esc(x.body)}</p>${safeUrl(x.link)?`<a class="rlink" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(safeUrl(x.link).replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}</div>`).join('')}</div>`:''}
+  ${rp?`<div class="rreplybox"><div class="f2"><div class="f"><label for="rp-name-${esc(r.id)}">השם שלך</label><input id="rp-name-${esc(r.id)}" data-keep maxlength="60" value="${esc(lsGet('rs_name'))}"></div><div class="f"><label for="rp-link-${esc(r.id)}">קישור (לא חובה)</label><input id="rp-link-${esc(r.id)}" data-keep dir="ltr" maxlength="500" placeholder="https://"></div></div><div class="f"><label for="rp-body-${esc(r.id)}">תגובה</label><textarea id="rp-body-${esc(r.id)}" data-keep maxlength="6000" style="min-height:70px"></textarea></div><button class="btn pri sm" data-act="rsend" data-id="${esc(r.id)}">שליחת תגובה</button></div>`:''}</article>`;
+}
+function researchView(p){
+  if(RS.pid!==p.id||!RS.loaded){if(RS.pid!==p.id||!RS.busy){RS.busy=true;loadResearch(p.id).finally(()=>RS.busy=false)}return `<p class="load">טוען את התחקיר…</p>`}
+  if(RS.err==='missing')return `<div class="empty-state"><h3>התחקיר עוד לא הופעל</h3><p>${S.canEdit?'צריך להריץ פעם אחת את קוד ההגדרה של התחקיר ב־Supabase (research.sql).':'האזור הזה ייפתח בקרוב.'}</p></div>`;
+  if(RS.err)return `<div class="empty-state"><h3>לא הצלחנו לטעון את התחקיר</h3><p>נסה לרענן את הדף.</p></div>`;
+  const tops=RS.rows.filter(r=>!r.parent_id);
+  const reps=id=>RS.rows.filter(r=>r.parent_id===id);
+  const used=KINDS.filter(k=>tops.some(t=>t.kind===k));
+  const list=tops.filter(t=>!RS.filter||t.kind===RS.filter).sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));
+  const people=new Set(RS.rows.map(r=>r.author)).size;
+  return `<div class="rwrap"><div class="rintro"><div><h3>תחקיר</h3><p>מקורות, עדויות, מסמכים וקישורים לסרט. כל מי שיש לו את הקישור יכול להוסיף מידע ולהגיב.</p>${tops.length?`<span class="rstat">${tops.length} פריטים · ${people} ${people===1?'משתתף':'משתתפים'}</span>`:''}</div>${RS.open?'':'<button class="btn pri" data-act="ropen">+ הוספת מידע</button>'}</div>
+  ${RS.open?composer():''}
+  ${used.length>1?`<div class="rfilter"><button class="kchip${!RS.filter?' on':''}" data-act="rfilter" data-k="">הכול</button>${used.map(k=>`<button class="kchip${RS.filter===k?' on':''}" data-act="rfilter" data-k="${k}">${k}</button>`).join('')}</div>`:''}
+  ${list.length?`<div class="rlist">${list.map(t=>postCard(t,reps(t.id))).join('')}</div>`:`<div class="empty-state"><h3>עוד אין פריטי תחקיר</h3><p>היה הראשון להוסיף מקור, עדות או מסמך.</p>${RS.open?'':'<button class="btn pri" data-act="ropen">+ הוספת מידע</button>'}</div>`}</div>`;
+}
+async function rInsert(row){
+  if(Date.now()-RS.last<4000){toast('רגע… אפשר לפרסם שוב בעוד כמה שניות');return false}
+  const{error}=await sb.from('research').insert(row);
+  if(error){toast('הפרסום נכשל. בדוק את הפרטים ונסה שוב.');return false}
+  RS.last=Date.now();lsSet('rs_name',row.author);await loadResearch(S.cur);return true;
+}
+async function rPost(){
+  if(($('#rc-web')?.value||'').trim())return;
+  const author=($('#rc-name')?.value||'').trim().slice(0,60),body=($('#rc-body')?.value||'').trim(),title=($('#rc-title')?.value||'').trim().slice(0,140);
+  const linkRaw=($('#rc-link')?.value||'').trim(),link=safeUrl(linkRaw);
+  const kind=document.querySelector('input[name="rc-kind"]:checked')?.value||null;
+  if(!author){toast('צריך לכתוב שם');$('#rc-name')?.focus();return}
+  if(!body){toast('צריך לכתוב את המידע');$('#rc-body')?.focus();return}
+  if(linkRaw&&!link){toast('הקישור צריך להתחיל ב־https://');return}
+  if(await rInsert({project_id:S.cur,author,body:body.slice(0,6000),title:title||null,link:link||null,kind})){RS.open=false;keep.clear();render();toast('פורסם, תודה!')}
+}
+async function rSend(id){
+  const author=($(`#rp-name-${id}`)?.value||'').trim().slice(0,60),body=($(`#rp-body-${id}`)?.value||'').trim();
+  const linkRaw=($(`#rp-link-${id}`)?.value||'').trim(),link=safeUrl(linkRaw);
+  if(!author){toast('צריך לכתוב שם');return}if(!body){toast('צריך לכתוב תגובה');return}
+  if(linkRaw&&!link){toast('הקישור צריך להתחיל ב־https://');return}
+  if(await rInsert({project_id:S.cur,parent_id:id,author,body:body.slice(0,6000),link:link||null})){RS.rep=null;['rp-name-','rp-body-','rp-link-'].forEach(p=>keep.delete(p+id));render();toast('התגובה נשלחה')}
+}
+
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
@@ -921,6 +1056,14 @@ document.addEventListener('click',ev=>{
   else if(a==='hideRole'||a==='unhideRole'){const e=entriesOf(S.cur).find(x=>x.id===S.sel);if(e){const k=t.dataset.k;const h=new Set(Array.isArray(e.hide)?e.hide:[]);a==='hideRole'?h.add(k):h.delete(k);busy(t,()=>db.doc(`projects/${S.cur}/entries/${e.id}`).update({hide:[...h]}))}}
   else if(a==='vofs'){S.vofs=Math.max(16,Math.min(34,S.vofs+(+t.dataset.d)));render()}
   else if(a==='vocopy'){const sc=scriptOf(entriesOf(S.cur));if(sc){navigator.clipboard.writeText(voText(sc)).then(()=>toast('הקריינות הועתקה'),()=>toast('ההעתקה לא הצליחה'))}}
+  else if(a==='ropen'){RS.open=true;render();setTimeout(()=>{const n=$('#rc-name');(n&&!n.value?n:$('#rc-body'))?.focus()},30)}
+  else if(a==='rclose'){RS.open=false;render()}
+  else if(a==='rpost')busy(t,rPost);
+  else if(a==='rreply'){RS.rep=RS.rep===t.dataset.id?null:t.dataset.id;render();if(RS.rep)setTimeout(()=>$(`#rp-body-${RS.rep}`)?.focus(),30)}
+  else if(a==='rsend')busy(t,()=>rSend(t.dataset.id));
+  else if(a==='rfilter'){RS.filter=t.dataset.k;render()}
+  else if(a==='rpin'){const r=RS.rows.find(x=>x.id===t.dataset.id);if(r)busy(t,async()=>{const{error}=await sb.from('research').update({pinned:!r.pinned}).eq('id',r.id);if(error)toast('הפעולה נכשלה');await loadResearch(S.cur)})}
+  else if(a==='rdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('research').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadResearch(S.cur)})}
   else if(a==='lb')lbOpen(t.dataset.src,+t.dataset.i);
   else if(a==='bsc'){S.bs=+t.dataset.i;S.bf=0;render();focusStrip()}
   else if(a==='bfr'){S.bf=+t.dataset.i;render()}
@@ -968,6 +1111,7 @@ async function init(){
   const timer=setTimeout(()=>{if(!S.ready){S.err='slow';render()}},10000);
   try{await loadAll()}catch(e){clearTimeout(timer);S.err='load';S.ready=true;render();return}
   clearTimeout(timer);
+  let rt=null;sb.channel('research-live').on('postgres_changes',{event:'*',schema:'public',table:'research'},pl=>{const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(rt);rt=setTimeout(()=>loadResearch(S.cur),300)}).subscribe();
   sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
     if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
     notify();
