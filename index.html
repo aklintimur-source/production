@@ -222,6 +222,30 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .cbtn{background:#3ddc84;border-color:#3ddc84;color:#04220f;font-weight:700}
 .cbtn:hover{background:#5ee89c}
 @media(max-width:600px){.cmsg{max-width:90%}.cscroll{height:60vh;padding:12px}.ccomp{padding:12px}}
+.cw{position:fixed;left:20px;bottom:20px;z-index:30}
+.cwlaunch{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;border:1px solid #3ddc84;background:linear-gradient(180deg,#1f8f57,#156b41);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 24px rgba(61,220,132,.25)}
+.cwlaunch svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.7}.cwlaunch svg circle{fill:#fff;stroke:none}
+.cwlaunch .unread{background:#fff;color:#0d5a35;border-radius:999px;padding:0 8px;font-size:13px;min-width:22px;text-align:center}
+.cwpanel{width:min(360px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(6,40,30,.96),rgba(4,24,36,.97));border:1px solid rgba(61,220,132,.55);border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(61,220,132,.12);animation:fin .25s ease}
+.cwhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(61,220,132,.25);background:rgba(61,220,132,.08)}
+.cwhead>svg{width:22px;height:22px;stroke:#3ddc84;fill:none;stroke-width:1.6;flex:none}.cwhead>svg circle{fill:#3ddc84;stroke:none}
+.cwsel{flex:1;min-width:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cwsel select{width:100%;font-size:15px;font-weight:700;padding:6px 8px;background:transparent;border:1px solid transparent;color:#eafff2;cursor:pointer}
+.cwsel select:hover{border-color:rgba(61,220,132,.4)}
+.cwgo{font-size:12px;color:#7ff0b0;text-decoration:none;border:1px solid rgba(61,220,132,.4);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.cwmin{width:34px;height:34px;border-radius:50%;border:1px solid rgba(61,220,132,.4);background:none;display:grid;place-items:center;cursor:pointer;flex:none}
+.cwmin svg{width:16px;height:16px;stroke:#eafff2;stroke-width:2}
+.cw .cscroll{flex:1;height:auto;padding:12px}
+.cw .cmsg{max-width:88%}
+.cw .cbub p{font-size:15px}
+.cw .ccomp{padding:10px 12px 4px}.cw .ccomp textarea{min-height:42px;padding:9px 14px}.cw .csend{width:42px;height:42px}
+.cw .cme{padding:0 12px 10px}.cw .chint{display:none}
+.cw .cname{padding:12px}
+.cwbody{flex:1;display:grid;place-items:center;padding:16px;text-align:center}
+.cnote b{display:block;font-size:17px;margin-bottom:4px}.cnote p{margin:0;color:var(--dim);font-size:14px}
+@media(min-width:1100px){body.cw-open main{padding-left:max(4vw,16px);padding-right:max(4vw,16px);max-width:1240px;margin-left:400px;margin-right:auto}body.cw-open .cw{top:100px;bottom:auto;left:24px}body.cw-open .cwpanel{height:calc(100vh - 124px);max-height:680px}}
+@media(min-width:1700px){body.cw-open main{margin-left:auto}}
+@media(max-width:600px){.cw{left:12px;bottom:12px}.cwpanel{height:min(480px,calc(100vh - 100px))}}
 .add{min-height:300px;display:grid;place-items:center;border-style:dashed;cursor:pointer;font-size:20px;font-family:"Frank Ruhl Libre",serif;background:rgba(4,24,50,.35)}
 /* dimension-line meters */
 .meters{display:grid;gap:8px}
@@ -537,7 +561,7 @@ input[type=file]{padding:8px}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status"></div>
-<footer class="foot"><span></span><button data-act="login" id="loginBtn">כניסת עורך</button></footer>
+<footer class="foot"><button data-act="login" id="loginBtn">כניסת עורך</button><span></span></footer>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -612,7 +636,8 @@ function renderMode(){
 }
 
 const pDate=p=>{const d=String(p.date||p.lastDate||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;return p.created?new Date(p.created).toLocaleDateString('en-CA'):''};
-function home(){
+function home(){return homeInner()+chatWidget()}
+function homeInner(){
   const ps=[...S.projects].filter(p=>S.edit||!p.private).sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
   const head=S.edit?`<div class="sechead"><div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div></div>`:'';
   if(!ps.length) return head+`<div class="empty-state"><h3>${S.edit?'השולחן עוד ריק':'עוד אין פרויקטים להצגה'}</h3><p>${S.edit?'צור את הפרויקט הראשון: שם, תקציר ותמונת שער. אחר כך מוסיפים עדכונים לפי תאריכים.':'ברגע שיעלו פרויקטים הם יופיעו כאן.'}</p>${S.edit?'<button class="btn pri" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
@@ -747,7 +772,7 @@ function render(){
   const T=siteTitle(),ST=siteSub();
   $('#siteTitle').innerHTML=T.split('|').map((x,i)=>i?`<span class="lt">${esc(x.trim())}</span>`:esc(x.trim())).join(' <span class="sep">|</span> ');
   $('#siteSub').textContent=ST;
-  const un=S.cur?unread():0;document.title=(un?`(${un}) `:'')+T;
+  const un=unread();document.title=(un?`(${un}) `:'')+T;
   renderMode();
   const m=$('#main');
   if(S.err==='config'){m.innerHTML=`<div class="empty-state"><h3>האתר עוד לא מחובר למסד הנתונים</h3><p>צריך למלא בקובץ config.js את כתובת הפרויקט ואת המפתח מ־Supabase.</p></div>`;return}
@@ -760,12 +785,13 @@ function render(){
   m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id&&keep.has(x.id))x.value=keep.get(x.id)});
   if(keep.get('rc-kind')){const r=m.querySelector(`input[data-keep-radio][value="${CSS.escape(keep.get('rc-kind'))}"]`);if(r)r.checked=true}
   if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
-  if(S.cur&&S.view==='chat'){chatAfterRender();const ci=$('#chat-input');if(ci){ci.style.height='auto';ci.style.height=Math.min(180,ci.scrollHeight)+'px'}}
+  document.body.classList.toggle('cw-open',!S.cur&&wOpen()&&!!m.querySelector('.cw.open'));
+  if((S.cur&&S.view==='chat')||(!S.cur&&wOpen()))chatAfterRender();
 }
 
 function route(){
   const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;
-  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view='log';S.bs=0;S.bf=0;subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid)}window.scrollTo(0,0)}
+  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view=S.goChat&&pid?'chat':'log';S.goChat=false;S.bs=0;S.bf=0;subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid)}window.scrollTo(0,0)}
   render();
 }
 function subEntries(){
@@ -1072,6 +1098,11 @@ const CHAT_ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><circle 
 const SEND_ICON='<svg viewBox="0 0 24 24"><path d="M20 12L4 4l3 8-3 8z"/></svg>';
 const chatName=()=>lsGet('chat_name');
 const seenKey=pid=>'chat_seen_'+pid;
+const wOpen=()=>{const v=lsGet('chat_widget');return v?v==='1':innerWidth>700};
+function wpid(){const vis=S.projects.filter(p=>S.edit||!p.private);const pick=lsGet('chat_wpid');if(pick&&vis.some(p=>p.id===pick))return pick;
+  const sorted=[...vis].sort((a,b)=>pDate(b).localeCompare(pDate(a)));return(sorted.find(p=>isWork(p.status)&&!p.private)||sorted[0])?.id||null}
+const chatPid=()=>S.cur||wpid();
+const chatVisible=()=>!document.hidden&&(S.cur?S.view==='chat':wOpen());
 async function loadChat(pid){
   if(!sb||!pid)return;
   if(CH.pid!==pid){CH.pid=pid;CH.rows=[];CH.loaded=false;CH.err='';CH.stick=true;CH.renaming=false}
@@ -1079,32 +1110,46 @@ async function loadChat(pid){
   if(CH.pid!==pid)return;
   if(error){CH.err=/does not exist|schema cache|relation/i.test(error.message||'')?'missing':'load'}
   else{CH.rows=(data||[]).reverse();CH.err=''}
-  CH.loaded=true;markSeen();if(S.cur===pid)render();
+  CH.loaded=true;markSeen();if(chatPid()===pid)render();
 }
-function chatAppend(r){if(!r||r.project_id!==CH.pid||CH.rows.some(x=>x.id===r.id))return;CH.rows.push(r);markSeen();if(S.cur===CH.pid)render()}
-function markSeen(){if(S.view!=='chat'||document.hidden||!CH.rows.length||CH.pid!==S.cur)return;lsSet(seenKey(CH.pid),CH.rows[CH.rows.length-1].created_at)}
-function unread(){if(CH.pid!==S.cur||!CH.loaded)return 0;const seen=lsGet(seenKey(CH.pid)),me=chatName();return CH.rows.filter(r=>(!seen||r.created_at>seen)&&r.author!==me).length}
+function ensureChat(){const pid=chatPid();if(pid&&CH.pid!==pid&&!CH.busy){CH.busy=true;loadChat(pid).finally(()=>CH.busy=false)}}
+function chatAppend(r){if(!r||r.project_id!==CH.pid||CH.rows.some(x=>x.id===r.id))return;CH.rows.push(r);markSeen();if(chatPid()===CH.pid)render()}
+function markSeen(){if(!chatVisible()||!CH.rows.length||CH.pid!==chatPid())return;lsSet(seenKey(CH.pid),CH.rows[CH.rows.length-1].created_at)}
+function unread(){if(CH.pid!==chatPid()||!CH.loaded)return 0;const seen=lsGet(seenKey(CH.pid)),me=chatName();return CH.rows.filter(r=>(!seen||r.created_at>seen)&&r.author!==me).length}
 const dayLabel=t=>{const d=new Date(t),n=new Date();const k=x=>x.toLocaleDateString('en-CA');if(k(d)===k(n))return'היום';const y=new Date(n);y.setDate(n.getDate()-1);if(k(d)===k(y))return'אתמול';return d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})};
 const hm=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
-function chatView(p){
-  if(CH.pid!==p.id||!CH.loaded){if(!CH.busy||CH.pid!==p.id){CH.busy=true;loadChat(p.id).finally(()=>CH.busy=false)}return `<p class="load">טוען את הצ'אט…</p>`}
-  if(CH.err==='missing')return `<div class="empty-state"><h3>הצ'אט עוד לא הופעל</h3><p>${S.canEdit?"צריך להריץ פעם אחת את קוד ההגדרה ב־Supabase (שלב 1 בדף העדכון).":'הצ\'אט ייפתח בקרוב.'}</p></div>`;
-  if(CH.err)return `<div class="empty-state"><h3>לא הצלחנו לטעון את הצ'אט</h3><p>נסה לרענן את הדף.</p></div>`;
-  const me=chatName();const people=new Set(CH.rows.map(r=>r.author)).size;
-  let lastDay='',prev=null;
+function chatState(){
+  if(!CH.loaded||CH.pid!==chatPid()){ensureChat();return `<p class="load">טוען את הצ'אט…</p>`}
+  if(CH.err==='missing')return `<div class="cnote"><b>הצ'אט עוד לא הופעל</b><p>${S.canEdit?"צריך להריץ פעם אחת את קוד ההגדרה ב־Supabase (שלב 1 בדף העדכון).":'הצ\'אט ייפתח בקרוב.'}</p></div>`;
+  if(CH.err)return `<div class="cnote"><b>לא הצלחנו לטעון את הצ'אט</b><p>נסה לרענן את הדף.</p></div>`;
+  return '';
+}
+function chatInner(){
+  const me=chatName();let lastDay='',prev=null;
   const msgs=CH.rows.map(r=>{const day=dayLabel(r.created_at);let out='';if(day!==lastDay){out+=`<div class="cday"><span>${esc(day)}</span></div>`;lastDay=day;prev=null}
     const mine=me&&r.author===me;const cont=prev&&prev.author===r.author&&(new Date(r.created_at)-new Date(prev.created_at))<5*60e3;prev=r;
     return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b></span>`:''}<div class="cbub"><p>${esc(r.body)}</p><time>${esc(hm(r.created_at))}</time></div></div>`}).join('');
   const entry=!me||CH.renaming?`<div class="cname"><label for="chat-name">${CH.renaming?'השם החדש שלך':'כדי לכתוב בצ\'אט, כתוב את השם שלך (פעם אחת בלבד)'}</label><div class="crow"><input id="chat-name" data-keep maxlength="40" value="${esc(CH.renaming?me:'')}" placeholder="השם שלך" autocomplete="name"><button class="btn cbtn" data-act="cname">${CH.renaming?'שמירה':'כניסה לצ\'אט'}</button>${CH.renaming?'<button class="btn" data-act="cnamex">ביטול</button>':''}</div></div>`
-    :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · <button class="clink" data-act="crename">החלפת שם</button> · Enter לשליחה, Shift+Enter לשורה חדשה</p>`;
-  return `<section class="chat"><header class="chead"><span class="clive" aria-hidden="true"></span>${CHAT_ICON}<div><h3>הצ'אט של הפרויקט</h3><span>${CH.rows.length?`${CH.rows.length} הודעות · ${people} ${people===1?'משתתף':'משתתפים'}`:'עוד אין הודעות. אפשר להתחיל את השיחה.'}</span></div></header>
-  <div class="cscroll" id="cscroll">${msgs||'<p class="cempty">כאן יופיעו ההודעות. ההודעות נשמרות תמיד ולא נמחקות.</p>'}</div>${entry}</section>`;
+    :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · <button class="clink" data-act="crename">החלפת שם</button><span class="chint"> · Enter לשליחה, Shift+Enter לשורה חדשה</span></p>`;
+  return `<div class="cscroll" id="cscroll">${msgs||'<p class="cempty">כאן יופיעו ההודעות. ההודעות נשמרות תמיד ולא נמחקות.</p>'}</div>${entry}`;
 }
-function chatAfterRender(){const el=$('#cscroll');if(!el)return;if(CH.stick)el.scrollTop=el.scrollHeight;else if(CH.keepTop!=null)el.scrollTop=CH.keepTop;el.onscroll=()=>{CH.stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;CH.keepTop=el.scrollTop}}
+function chatView(p){
+  const st=chatState();if(st)return st.startsWith('<p')?st:`<div class="empty-state">${st}</div>`;
+  const people=new Set(CH.rows.map(r=>r.author)).size;
+  return `<section class="chat"><header class="chead"><span class="clive" aria-hidden="true"></span>${CHAT_ICON}<div><h3>הצ'אט של הפרויקט</h3><span>${CH.rows.length?`${CH.rows.length} הודעות · ${people} ${people===1?'משתתף':'משתתפים'}`:'עוד אין הודעות. אפשר להתחיל את השיחה.'}</span></div></header>${chatInner()}</section>`;
+}
+function chatWidget(){
+  const pid=wpid();if(!pid)return '';ensureChat();
+  const vis=S.projects.filter(p=>S.edit||!p.private).sort((a,b)=>pDate(b).localeCompare(pDate(a)));
+  if(!wOpen()){const u=unread();return `<aside class="cw"><button class="cwlaunch" data-act="wtoggle" aria-label="פתיחת הצ'אט">${CHAT_ICON}<span>צ'אט</span>${u?`<i class="ndot" aria-hidden="true"></i><b class="unread">${u}</b>`:''}</button></aside>`}
+  const st=chatState();
+  return `<aside class="cw open" aria-label="צ'אט"><div class="cwpanel"><header class="cwhead"><span class="clive" aria-hidden="true"></span>${CHAT_ICON}<label class="cwsel"><span class="sr">צ'אט של פרויקט</span><select data-wpid aria-label="בחירת פרויקט">${vis.map(p=>`<option value="${esc(p.id)}"${p.id===pid?' selected':''}>${esc(p.title||'ללא שם')}</option>`).join('')}</select></label><a class="cwgo" href="#p-${esc(pid)}" data-act="wgo" title="פתיחת הצ'אט המלא">מלא</a><button class="cwmin" data-act="wtoggle" aria-label="מזעור הצ'אט"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button></header>${st?`<div class="cwbody">${st}</div>`:chatInner()}</div></aside>`;
+}
+function chatAfterRender(){const el=$('#cscroll');if(!el)return;if(CH.stick)el.scrollTop=el.scrollHeight;else if(CH.keepTop!=null)el.scrollTop=CH.keepTop;el.onscroll=()=>{CH.stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;CH.keepTop=el.scrollTop};const ci=$('#chat-input');if(ci){ci.style.height='auto';ci.style.height=Math.min(140,ci.scrollHeight)+'px'}}
 async function chatSend(){
-  const ta=$('#chat-input');const body=(ta?.value||'').trim();const me=chatName();if(!body||!me)return;
+  const ta=$('#chat-input');const body=(ta?.value||'').trim();const me=chatName();const pid=CH.pid;if(!body||!me||!pid)return;
   if(Date.now()-CH.last<1000)return;CH.last=Date.now();
-  const{data,error}=await sb.from('chat').insert({project_id:S.cur,author:me,body:body.slice(0,2000)}).select().single();
+  const{data,error}=await sb.from('chat').insert({project_id:pid,author:me,body:body.slice(0,2000)}).select().single();
   if(error){toast('ההודעה לא נשלחה. נסה שוב.');return}
   keep.delete('chat-input');if(ta)ta.value='';CH.stick=true;chatAppend(data);setTimeout(()=>$('#chat-input')?.focus(),20);
 }
@@ -1153,6 +1198,8 @@ document.addEventListener('click',ev=>{
   else if(a==='rfilter'){RS.filter=t.dataset.k;render()}
   else if(a==='rpin'){const r=RS.rows.find(x=>x.id===t.dataset.id);if(r)busy(t,async()=>{const{error}=await sb.from('research').update({pinned:!r.pinned}).eq('id',r.id);if(error)toast('הפעולה נכשלה');await loadResearch(S.cur)})}
   else if(a==='rdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('research').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadResearch(S.cur)})}
+  else if(a==='wtoggle'){lsSet('chat_widget',wOpen()?'0':'1');CH.stick=true;markSeen();render();if(wOpen())setTimeout(()=>$('#chat-input')?.focus(),40)}
+  else if(a==='wgo'){S.goChat=true}
   else if(a==='csend')chatSend();
   else if(a==='cname')chatSetName();
   else if(a==='crename'){CH.renaming=true;render();setTimeout(()=>$('#chat-name')?.focus(),30)}
@@ -1173,7 +1220,7 @@ document.addEventListener('click',ev=>{
   else if(a==='lbNext')lbStep(1);
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='chat-input'){ev.target.style.height='auto';ev.target.style.height=Math.min(180,ev.target.scrollHeight)+'px'}const n=ev.target.name||'';if(n.startsWith('st-')){const o=$('#o-'+n.slice(3));if(o)o.textContent=ev.target.value+'%'}});
-document.addEventListener('change',ev=>{if(ev.target.dataset?.nr){ev.target.closest('.rolef')?.classList.toggle('off',ev.target.checked);return}if(ev.target.dataset?.imp&&ev.target.files[0]){const f=ev.target.files[0];ev.target.value='';toast('מייבא…');importFile(f).catch(()=>toast('הייבוא נכשל באמצע. אפשר להריץ שוב.'));return}const mc=ev.target.dataset?.mcap;if(mc){const v=ev.target.value.slice(0,200),id=ev.target.dataset.id,k=ev.target.dataset.k;saveMedia(m=>{const it=mc==='img'?m.images.find(x=>x.id===id):mc==='board'?m.board.find(x=>x.k===k):m.videos.find(x=>x.k===k);if(it)it.cap=v}).then(()=>toast('הכיתוב נשמר'),()=>toast('השמירה נכשלה'));return}const ms=ev.target.dataset?.mscene;if(ms){const v=ev.target.value;saveMedia(m=>{const it=m.board.find(x=>x.k===ms);if(it)it.scene=v}).then(()=>toast('השיוך עודכן'),()=>toast('השמירה נכשלה'));return}const k=ev.target.dataset?.up;if(k){upload(k,[...ev.target.files],ev.target.dataset.auto?'auto':(ev.target.dataset.scene||''));ev.target.value=''}});
+document.addEventListener('change',ev=>{if(ev.target.matches?.('select[data-wpid]')){lsSet('chat_wpid',ev.target.value);CH.stick=true;render();return}if(ev.target.dataset?.nr){ev.target.closest('.rolef')?.classList.toggle('off',ev.target.checked);return}if(ev.target.dataset?.imp&&ev.target.files[0]){const f=ev.target.files[0];ev.target.value='';toast('מייבא…');importFile(f).catch(()=>toast('הייבוא נכשל באמצע. אפשר להריץ שוב.'));return}const mc=ev.target.dataset?.mcap;if(mc){const v=ev.target.value.slice(0,200),id=ev.target.dataset.id,k=ev.target.dataset.k;saveMedia(m=>{const it=mc==='img'?m.images.find(x=>x.id===id):mc==='board'?m.board.find(x=>x.k===k):m.videos.find(x=>x.k===k);if(it)it.cap=v}).then(()=>toast('הכיתוב נשמר'),()=>toast('השמירה נכשלה'));return}const ms=ev.target.dataset?.mscene;if(ms){const v=ev.target.value;saveMedia(m=>{const it=m.board.find(x=>x.k===ms);if(it)it.scene=v}).then(()=>toast('השיוך עודכן'),()=>toast('השמירה נכשלה'));return}const k=ev.target.dataset?.up;if(k){upload(k,[...ev.target.files],ev.target.dataset.auto?'auto':(ev.target.dataset.scene||''));ev.target.value=''}});
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.target.id==='chat-input'){ev.preventDefault();chatSend();return}
   if(ev.key==='Enter'&&ev.target.id==='chat-name'){ev.preventDefault();chatSetName();return}
@@ -1212,7 +1259,7 @@ async function init(){
     if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
     notify();
   }).subscribe();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadAll().catch(()=>{});if(S.view==='chat'){markSeen();render()}}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadAll().catch(()=>{});markSeen();render();}});
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'||ev==='TOKEN_REFRESHED')checkEditor(session)});
   try{const{data}=await sb.auth.getSession();await checkEditor(data.session)}catch(e){}
   S.cur=undefined;route();
