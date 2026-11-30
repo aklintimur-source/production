@@ -105,6 +105,9 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .lamp-row b{color:#ffc27a;font-size:18px;font-weight:700}
 .fst{font-size:13px;color:var(--dim);border:1px solid var(--faint);border-radius:999px;padding:2px 10px}
 .lamp{width:16px;height:16px;border-radius:50%;background:#ff9a1f;box-shadow:0 0 0 5px rgba(255,154,31,.18),0 0 22px #ff9a1f;animation:blink 1.2s ease-in-out infinite;flex:none}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dur{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 12px;border-radius:999px;border:1px solid rgba(61,220,132,.45);color:#cfeedd;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dur svg{width:14px;height:14px;stroke:#7ff0b0;fill:none;stroke-width:1.8}
 .add{min-height:300px;display:grid;place-items:center;border-style:dashed;cursor:pointer;font-size:20px;font-family:"Frank Ruhl Libre",serif;background:rgba(4,24,50,.35)}
 /* dimension-line meters */
 .meters{display:grid;gap:8px}
@@ -476,6 +479,9 @@ function rich(t){
   return `${pre?`<p class="pl pre">${esc(pre)}</p>`:''}<div class="script">${scenes.length>2?`<nav class="scidx" aria-label="מעבר לסצנה">${scenes.map((s,i)=>`<button data-act="jump" data-i="${i}" aria-label="סצנה ${esc(s.n)}">${esc(s.n)}</button>`).join('')}<span>${scenes.length} סצנות</span></nav>`:''}${scenes.map((s,i)=>`<section class="scene" data-sc="${i}"><div class="snum">${esc(s.n.padStart(2,'0'))}</div><div class="sbody">${s.parts.length?`<div class="shead">${s.parts.map((p,j)=>`<span${j===0?' class="k"':''}>${esc(p)}</span>`).join('')}</div>`:''}${s.blocks.map(b=>b.t==='v'?`<div class="vis"><span class="tag">${CAM}תמונה</span>${b.x.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:`<blockquote class="vo"><span class="tag">${MIC}קריינות</span>${b.x.map(x=>`<p>${esc(x)}</p>`).join('')}</blockquote>`).join('')}</div></section>`).join('')}</div>`;
 }
 function meters(st){return `<div class="meters">${STAGES.map(([k,l])=>{const v=clamp(st?.[k]);return `<div class="m${v===100?' full':''}"><span class="ml">${l}</span><span class="mt"><i style="width:${v}%"></i></span><span class="mv">${v}%</span></div>`}).join('')}</div>`}
+const durTxt=p=>{const v=Math.round(+p.duration||0);return v>0?(v===1?'דקה אחת':`${v} דקות`):''};
+const CLOCK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const durBadge=p=>isDone(p.status)&&durTxt(p)?`<span class="dur">${CLOCK}${esc(durTxt(p))}</span>`:'';
 const WORK=['פיתוח','בהפקה','פוסט־פרודקשן'];const isWork=s=>WORK.includes(s),isDone=s=>s==='הושלם';
 function chip(s){return `<span class="chip${isWork(s)?' hot':''}${isDone(s)?' done':''}">${isWork(s)||isDone(s)?'<i class="dot"></i>':''}${esc(s||'רעיון')}</span>`}
 function cover(id,big){const u=src(id);return u?`<div class="cover"><img src="${esc(u)}" alt="" loading="lazy"></div>`:`<div class="cover blank"><svg viewBox="0 0 64 64"><use href="#glyph"/></svg></div>`}
@@ -497,7 +503,7 @@ function home(){
   const live=ps.find(p=>isWork(p.status));const rest=ps.filter(p=>p!==live);
   const tb=p=>`<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl>`;
   const feat=live?`<a class="feat" href="#p-${esc(live.id)}"><div class="fbody"><div class="lamp-row"><span class="lamp" aria-hidden="true"></span><b>בעבודה</b><span class="fst">${esc(live.status)}</span></div><h3>${esc(live.title||'ללא שם')}</h3>${live.logline?`<p>${esc(live.logline)}</p>`:''}${meters(live.stages)}${tb(live)}</div>${cover(live.coverId)}</a>`:'';
-  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>`<a class="sheet${isDone(p.status)?' is-done':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body">${chip(p.status)}<h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
+  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>`<a class="sheet${isDone(p.status)?' is-done':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
 }
 
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -574,7 +580,7 @@ function project(){
   if(!p) return `<a class="back" href="#">→ כל הפרויקטים</a><div class="empty-state"><h3>הפרויקט לא נמצא</h3><p>ייתכן שנמחק או שהקישור שגוי.</p></div>`;
   const es=entriesOf(p.id),sc=scriptOf(es),mi=mImgs(p),mv=mVids(p);
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
-  <section class="phead"><div>${chip(p.status)}<h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
+  <section class="phead"><div><div class="chiprow">${chip(p.status)}${durBadge(p)}</div><h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
   <section class="stages${isDone(p.status)?' is-done':''}" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
   <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
   if(S.view==='script')return h+scriptView(sc);
@@ -637,6 +643,7 @@ function projectForm(p){
   <div class="f"><label for="pt">שם הפרויקט</label><input id="pt" name="title" value="${esc(p?.title)}" maxlength="120"></div>
   <div class="f"><label for="pl">תקציר / לוגליין</label><textarea id="pl" name="logline" maxlength="1200">${esc(p?.logline)}</textarea></div>
   <div class="f"><label for="pd">תאריך הפרויקט</label><input type="date" id="pd" name="date" value="${esc(p?pDate(p):today())}"><p class="note">לפי התאריך הזה נקבע הסדר בעמוד הראשי: החדש ביותר ראשון.</p></div>
+  <div class="f"><label for="pdur">אורך הסרט (בדקות)</label><input type="number" id="pdur" name="duration" min="0" max="999" step="1" inputmode="numeric" value="${esc(p?.duration||'')}" placeholder="למשל 12"><p class="note">מוצג על הפרויקט כשהסטטוס הוא "הושלם".</p></div>
   <div class="f"><label for="ps">סטטוס</label><select id="ps" name="status">${STATUS.map(s=>`<option${(p?.status||'רעיון')===s?' selected':''}>${s}</option>`).join('')}</select></div>
   <div class="f"><span class="flab">התקדמות לפי שלב</span>${STAGES.map(([k,l])=>{const v=clamp(p?.stages?.[k]);return `<div class="rng"><label for="r-${k}">${l}</label><input type="range" id="r-${k}" name="st-${k}" min="0" max="100" step="5" value="${v}"><output id="o-${k}">${v}%</output></div>`}).join('')}</div>
   ${assets?`<div class="f"><span class="flab">תמונת שער</span><div id="cov">${coverEd()}</div><input type="file" accept="image/*" data-up="cover" aria-label="העלאת תמונת שער"></div>`:''}
@@ -677,7 +684,8 @@ async function saveProject(){
   const stages={};STAGES.forEach(([k])=>stages[k]=clamp(val('st-'+k)));
   const title=val('title').trim();if(!title){toast('צריך שם לפרויקט');return}
   const now=Date.now();const old=S.projects.find(p=>p.id===F.id);
-  const data={title,logline:val('logline').trim(),status:val('status'),date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
+  const dv=Math.round(+val('duration')||0);
+  const data={title,logline:val('logline').trim(),status:val('status'),duration:dv>0&&dv<1000?dv:0,date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
   if(old?.media)data.media=JSON.parse(JSON.stringify(old.media));
   const isNew=!F.id;const id=F.id||uid('p');
   await db.doc('projects/'+id).set(data);
