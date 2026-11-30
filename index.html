@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומן הפקה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an architect's drafting room at night — precise, calm, a little cinematic.
+   IDEA: every project is a drawing sheet pinned over a reconstruction blueprint of the Second Temple (70 CE); each update is a dated revision.
+   PICTURE: a full-bleed blueprint (Temple Mount plan + sanctuary elevation + title block) that draws itself in once.
+   COLOUR and TYPE: prussian blueprint blue, chalk-white line, one red "redline" accent. Frank Ruhl Libre for titles, Heebo for text.
+   LAYOUT: glass sheets over the plan; home = grid of sheets; project = header, stage dimension-lines, date tabs, the revision. */
+:root{color-scheme:dark;--bg:#062447;--bp:#0a3566;--line:#cfe6ff;--ink:#eef6ff;--dim:#93b9e2;--faint:rgba(191,224,255,.22);--red:#ff5b3a;--glass:rgba(5,28,58,.72);--glass2:rgba(9,44,86,.55)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.bp{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+.scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,22,46,.15),rgba(4,22,46,.55) 60%,rgba(4,22,46,.8));pointer-events:none}
+.draw.go :is(rect,line,polygon,path,circle,polyline):not(.dash){stroke-dasharray:1;stroke-dashoffset:1;animation:dr 2.8s cubic-bezier(.55,0,.2,1) forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.bp text{font-family:Heebo,sans-serif;fill:#cfe6ff;fill-opacity:.62;font-size:13px}
+.bp .lab{font-size:11px;fill-opacity:.55}
+.bp .big{font-family:"Frank Ruhl Libre",serif;font-size:22px;fill-opacity:.8}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(4vw,16px);background:rgba(4,24,50,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--faint)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand svg{width:42px;height:42px;flex:none}
+.brand h1{font-size:clamp(22px,3vw,30px);font-weight:900}
+.brand p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--faint);border-radius:999px;padding:3px;background:rgba(0,0,0,.2)}
+.seg button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#062447;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--faint);border-radius:999px;padding:6px 14px;color:var(--dim);font-size:14px}
+.badge i{width:8px;height:8px;border-radius:50%;background:#59e0a0;box-shadow:0 0 10px #59e0a0}
+/* layout */
+main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 80px}
+.sechead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.sechead h2{font-size:clamp(32px,5vw,52px)}
+.sechead p{margin:6px 0 0;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid rgba(191,224,255,.45);background:rgba(4,24,50,.5);border-radius:4px;cursor:pointer;text-decoration:none;font-weight:500;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--line);background:rgba(191,224,255,.08)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#ff7354}
+.btn.warn{border-color:rgba(255,91,58,.6);color:#ffb3a3}
+.btn[data-armed]{background:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid #8fd0ff;outline-offset:2px}
+/* sheets */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:22px}
+.sheet{position:relative;display:flex;flex-direction:column;background:var(--glass);border:1px solid rgba(191,224,255,.3);text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.sheet::before,.sheet::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--line);pointer-events:none}
+.sheet::before{top:-6px;right:-6px;border-left:0;border-bottom:0}
+.sheet::after{bottom:-6px;left:-6px;border-right:0;border-top:0}
+.sheet:hover{transform:translateY(-3px);border-color:var(--line);box-shadow:0 24px 50px rgba(0,0,0,.4),0 0 0 1px rgba(207,230,255,.15)}
+.cover{position:relative;aspect-ratio:16/9;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 19px,rgba(191,224,255,.08) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,rgba(191,224,255,.08) 19px 20px),#0b3a6e;border-bottom:1px solid var(--faint)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover.blank{display:grid;place-items:center}
+.cover.blank svg{width:34%;opacity:.55}
+.sh-body{padding:18px 20px 0;display:flex;flex-direction:column;gap:10px;flex:1}
+.sh-body h3{font-size:26px}
+.sh-body p{margin:0;color:var(--dim);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip{align-self:flex-start;font-size:13px;padding:3px 12px;border-radius:999px;border:1px solid var(--faint);color:var(--line)}
+.chip.hot{border-color:var(--red);color:#ffb3a3}
+.chip.done{background:var(--line);color:#062447;border-color:var(--line);font-weight:700}
+.tblock{display:grid;grid-template-columns:repeat(3,1fr);margin:auto -20px 0;border-top:1px solid var(--faint)}
+.tblock div{padding:10px 14px;border-inline-start:1px solid var(--faint)}
+.tblock div:first-child{border-inline-start:0}
+.tblock dt{font-size:13px;color:var(--dim)}
+.tblock dd{margin:0;font-weight:500;white-space:nowrap}
+.add{min-height:300px;display:grid;place-items:center;border-style:dashed;cursor:pointer;font-size:20px;font-family:"Frank Ruhl Libre",serif;background:rgba(4,24,50,.35)}
+/* dimension-line meters */
+.meters{display:grid;gap:8px}
+.m{display:grid;grid-template-columns:5.5em 1fr 3em;align-items:center;gap:10px;font-size:14px}
+.ml{color:var(--dim)}
+.mv{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt{position:relative;height:14px}
+.mt::before{content:"";position:absolute;inset:6px 0 auto;height:1px;background:rgba(191,224,255,.35)}
+.mt::after{content:"";position:absolute;inset:0;border-inline:1px solid rgba(191,224,255,.6)}
+.mt i{position:absolute;top:5px;right:0;height:3px;background:var(--line);box-shadow:0 0 8px rgba(207,230,255,.6);transition:width .8s cubic-bezier(.3,0,.2,1)}
+.m.full .mt i{background:var(--red);box-shadow:0 0 10px rgba(255,91,58,.7)}
+.sheet .meters{margin:4px 0 14px}
+/* project */
+.back{display:inline-flex;align-items:center;gap:8px;color:var(--dim);text-decoration:none;margin-bottom:18px;min-height:44px}
+.back:hover{color:var(--ink)}
+.phead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;margin-bottom:34px}
+.phead h2{font-size:clamp(36px,6vw,64px);margin:12px 0}
+.phead p{margin:0;color:var(--dim);font-size:17px;max-width:60ch;white-space:pre-line}
+.phead .cover{border:1px solid rgba(191,224,255,.35)}
+.prow{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--faint);border:1px solid var(--faint);margin-bottom:34px}
+.stage{background:var(--glass);padding:18px 20px;backdrop-filter:blur(8px)}
+.stage b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:40px;line-height:1;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.stage span{color:var(--dim);font-size:14px}
+.stage .mt{display:block}
+.stage.full b{color:var(--red)}
+.stage.full .mt i{background:var(--red)}
+.pnav{display:flex;border:1px solid var(--faint);margin-bottom:24px;width:fit-content;max-width:100%;overflow-x:auto;background:var(--glass);backdrop-filter:blur(8px)}
+.pnav button{min-height:48px;padding:0 20px;border:0;border-inline-start:1px solid var(--faint);background:none;cursor:pointer;color:var(--dim);display:flex;gap:8px;align-items:center;white-space:nowrap;flex:none}
+.pnav button:first-child{border-inline-start:0}
+.pnav button[aria-selected=true]{color:var(--ink);font-weight:500;box-shadow:inset 0 -3px 0 var(--red);background:rgba(40,20,30,.5)}
+.pnav span{font-size:13px;border:1px solid var(--faint);border-radius:999px;padding:0 8px;font-variant-numeric:tabular-nums}
+.mbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.mbar .note{margin:0}
+.mgal{columns:3 260px;column-gap:16px}
+.mgal figure{break-inside:avoid;margin:0 0 16px;background:var(--glass);border:1px solid var(--faint)}
+.mgal img{width:100%;display:block;cursor:zoom-in}
+.mgal figcaption,.vcard figcaption{padding:10px 14px;font-size:14px;color:var(--dim)}
+.mrow{display:flex;gap:8px;padding:8px}
+.mrow input{font-size:14px;padding:6px 8px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;flex:none}
+.mvid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.vcard{margin:0;background:var(--glass);border:1px solid var(--faint);display:flex;flex-direction:column}
+.vcard video{width:100%;aspect-ratio:16/9;background:#000;display:block}
+.vlink{aspect-ratio:16/9;display:grid;place-items:center;align-content:center;gap:10px;text-decoration:none;background:repeating-linear-gradient(0deg,transparent 0 19px,rgba(191,224,255,.07) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,rgba(191,224,255,.07) 19px 20px),#0b3a6e}
+.vlink:hover .play{background:var(--red);border-color:var(--red)}
+.play{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:background .2s}
+.play svg{width:22px;height:22px;fill:var(--ink)}
+.host{font-size:13px;color:var(--dim)}
+.scsrc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px;color:var(--dim);font-size:14px}
+.tabsw{display:flex;align-items:stretch;gap:10px;margin-bottom:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;flex:1;scrollbar-width:thin}
+.tab{scroll-snap-align:start;flex:none;display:grid;justify-items:center;gap:0;min-width:84px;padding:10px 12px;border:1px solid var(--faint);background:var(--glass);cursor:pointer;border-radius:2px;backdrop-filter:blur(8px)}
+.tab b{font-family:"Frank Ruhl Libre",serif;font-size:30px;line-height:1}
+.tab span{font-size:14px}
+.tab small{font-size:13px;color:var(--dim)}
+.tab[aria-selected=true]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red),0 0 18px rgba(255,91,58,.25);background:rgba(40,20,30,.55)}
+.tab.new{border-style:dashed;align-content:center;font-size:14px;color:var(--line)}
+.entry{background:var(--glass);border:1px solid rgba(191,224,255,.3);padding:clamp(20px,3.5vw,44px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:relative}
+.ehead{display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap}
+.edate{color:var(--dim);font-size:15px}
+.entry h2{font-size:clamp(30px,4.4vw,44px);margin:8px 0 14px}
+.summary{font-size:17px;margin:0}
+.pl{white-space:pre-line;margin:0;max-width:70ch}
+.pl.pre{color:var(--dim);font-size:15px}
+.role.wide{grid-column:1/-1}
+.script{display:grid;gap:18px;margin-top:14px}
+.scidx{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.scidx button{min-width:44px;min-height:40px;border:1px solid var(--faint);background:rgba(4,24,50,.5);cursor:pointer;font-variant-numeric:tabular-nums;border-radius:2px}
+.scidx button:hover{border-color:var(--line)}
+.scidx span{color:var(--dim);font-size:14px;margin-inline-start:8px}
+.scene{display:grid;grid-template-columns:76px minmax(0,1fr);border:1px solid rgba(191,224,255,.32);background:rgba(3,20,42,.6);scroll-margin-top:90px}
+.snum{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:40px;line-height:1;color:var(--line);border-inline-end:1px solid var(--faint);padding:18px 0;text-align:center;font-variant-numeric:tabular-nums;background:repeating-linear-gradient(0deg,transparent 0 19px,rgba(191,224,255,.07) 19px 20px)}
+.sbody{padding:18px 22px 20px;display:grid;gap:14px}
+.shead{display:flex;flex-wrap:wrap;gap:6px}
+.shead span{border:1px solid var(--faint);padding:2px 12px;border-radius:999px;font-size:14px;color:var(--line)}
+.shead .k{background:var(--line);color:#062447;border-color:var(--line);font-weight:700}
+.tag{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--dim);margin-bottom:6px}
+.tag svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.vis p{margin:0;font-size:16px;line-height:1.8;color:#cfe0f3;max-width:75ch}
+.vo{margin:0;padding:14px 18px;background:rgba(255,91,58,.06);border:1px solid rgba(255,91,58,.35)}
+.vo .tag{color:#ff9d86}
+.vo p{margin:0;font-family:"Frank Ruhl Libre",serif;font-size:20px;line-height:1.7;color:#fff;max-width:68ch}
+.vis p+p,.vo p+p{margin-top:10px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
+.role{border:1px solid var(--faint);padding:18px 20px;background:var(--glass2)}
+.role h3{display:flex;align-items:center;gap:10px;font-size:22px;margin-bottom:8px}
+.role h3 svg{width:24px;height:24px;flex:none;stroke:var(--line);fill:none;stroke-width:1.5}
+.role p{margin:0;white-space:pre-line;color:#d9e9fb}
+.role.empty p{color:var(--dim);font-style:italic}
+.next{margin-top:24px;border:1px dashed var(--red);padding:16px 20px;background:rgba(255,91,58,.07)}
+.next strong{color:#ff8f75;display:block;font-size:14px;margin-bottom:4px}
+.next p{margin:0;white-space:pre-line}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px;margin-top:30px}
+.gal figure{margin:0;cursor:zoom-in}
+.gal img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border:1px solid var(--faint)}
+.gal figcaption{font-size:13px;color:var(--dim);margin-top:6px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.subh{font-size:14px;color:var(--dim);margin:30px 0 0;font-weight:500}
+.empty-state{text-align:center;padding:70px 20px;background:var(--glass);border:1px dashed var(--faint)}
+.empty-state h3{font-size:30px;margin-bottom:10px}
+.empty-state p{color:var(--dim);margin:0 auto 20px;max-width:46ch}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,12,26,.72);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.modal.on{display:flex}
+.panel{width:min(760px,100%);background:#072b55;border:1px solid rgba(191,224,255,.4);padding:clamp(20px,3vw,34px);box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.panel h2{font-size:32px;margin-bottom:18px}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.f label,.flab{font-size:14px;color:var(--dim)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+input,textarea,select{font:16px/1.5 Heebo,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(191,224,255,.32);border-radius:4px;padding:10px 12px;width:100%}
+textarea{min-height:92px;resize:vertical}
+select option{background:#072b55}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--red);min-height:32px}
+input[type=file]{padding:8px}
+.rng{display:grid;grid-template-columns:5.5em 1fr 3em;align-items:center;gap:10px}
+.rng output{text-align:left;font-variant-numeric:tabular-nums}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0}
+.thumbs div{display:grid;gap:6px}
+.thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--faint)}
+.thumbs input{font-size:14px;padding:6px 8px}
+.thumbs button{min-height:36px;font-size:13px}
+.lrow{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;margin-bottom:8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:22px;padding-top:18px;border-top:1px solid var(--faint)}
+.acts div{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--dim);margin:6px 0 0}
+.box{border:1px solid var(--faint);padding:16px;margin-top:18px}
+.box h3{font-size:22px;margin-bottom:6px}
+/* lightbox + toast */
+.lb{position:fixed;inset:0;z-index:60;background:rgba(1,8,18,.92);display:none;place-items:center;padding:20px}
+.lb.on{display:grid}
+.lb figure{margin:0;max-width:min(1200px,100%);text-align:center}
+.lb img{max-width:100%;max-height:80vh;border:1px solid var(--faint)}
+.lb figcaption{color:var(--dim);margin-top:10px}
+.lb .x{position:absolute;top:14px;left:14px}
+.lb .pv,.lb .nx{position:absolute;top:50%;transform:translateY(-50%)}
+.lb .pv{right:14px}.lb .nx{left:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b3a6e;border:1px solid var(--line);padding:12px 20px;z-index:70;display:none;max-width:90vw}
+.toast.on{display:block}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:13px}
+.foot button{background:none;border:0;color:var(--dim);cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.load{color:var(--dim);padding:60px 0;text-align:center}
+@media(max-width:900px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.scene{grid-template-columns:1fr}.snum{border-inline-end:0;border-bottom:1px solid var(--faint);font-size:28px;padding:10px 16px;text-align:start}.sbody{padding:14px 16px 16px}.vo p{font-size:18px}.phead{grid-template-columns:1fr}.phead .cover{order:-1}.roles{grid-template-columns:1fr}.f2{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}}
+@media(max-width:600px){.brand p{display:none}.top{padding:10px 14px}.stage b{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.draw.go *{animation:none!important;stroke-dasharray:none!important}.sheet,.mt i{transition:none}}
+</style>
+</head>
+<body>
+<svg class="bp" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<pattern id="g1" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#9cc9ff" stroke-opacity=".07"/></pattern>
+<pattern id="g2" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#9cc9ff" stroke-opacity=".13"/></pattern>
+<pattern id="cols" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.7" fill="#cfe6ff" fill-opacity=".45"/></pattern>
+<pattern id="spk" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M4 0V10" stroke="#cfe6ff" stroke-opacity=".6"/></pattern>
+<radialGradient id="vig" cx="52%" cy="42%" r="78%"><stop offset="0" stop-color="#0e4787"/><stop offset=".6" stop-color="#0a3566"/><stop offset="1" stop-color="#041a35"/></radialGradient>
+<symbol id="glyph" viewBox="0 0 64 64"><g fill="none" stroke="#cfe6ff" stroke-width="2"><path d="M8 56H56M12 56V14H52V56M12 14V8H52V14"/><path d="M26 56V26H38V56M29 56V34H35V56"/><path d="M12 20H52M18 14V56M46 14V56"/></g></symbol>
+</defs>
+<rect width="1600" height="1000" fill="url(#vig)"/>
+<rect width="1600" height="1000" fill="url(#g1)"/>
+<rect width="1600" height="1000" fill="url(#g2)"/>
+<g class="draw" fill="none" stroke="#cfe6ff" stroke-opacity=".7" stroke-width="1.4">
+  <!-- Temple Mount platform -->
+  <polygon points="545,96 1080,125 1036,905 560,920" stroke-width="2.2"/>
+  <polygon points="573,124 1052,151 1010,878 586,891" stroke-opacity=".45"/>
+  <rect x="594" y="836" width="414" height="44" fill="url(#cols)"/>
+  <line x1="594" y1="858" x2="1008" y2="858" stroke-opacity=".4"/>
+  <!-- Antonia fortress -->
+  <rect x="470" y="40" width="150" height="88"/>
+  <rect x="460" y="30" width="24" height="24"/><rect x="606" y="30" width="24" height="24"/><rect x="460" y="114" width="24" height="24"/><rect x="600" y="108" width="34" height="34"/>
+  <!-- soreg + inner wall -->
+  <rect class="dash" x="652" y="334" width="346" height="188" stroke-dasharray="6 5" stroke-opacity=".5"/>
+  <rect x="672" y="354" width="306" height="148"/>
+  <!-- Azara / Court of Women -->
+  <rect x="690" y="370" width="160" height="115"/>
+  <rect x="850" y="370" width="115" height="115"/>
+  <rect x="850" y="370" width="22" height="22"/><rect x="943" y="370" width="22" height="22"/><rect x="850" y="463" width="22" height="22"/><rect x="943" y="463" width="22" height="22"/>
+  <path d="M850 414 a14 14 0 0 1 0 28"/>
+  <!-- Sanctuary -->
+  <rect x="782" y="385" width="15" height="85" stroke-width="2"/>
+  <rect x="712" y="397" width="70" height="61" stroke-width="2"/>
+  <line x1="730" y1="397" x2="730" y2="458"/>
+  <!-- Altar + ramp -->
+  <rect x="808" y="414" width="27" height="27"/><rect x="816" y="441" width="11" height="28"/>
+  <!-- gates -->
+  <rect x="520" y="858" width="34" height="22"/><rect x="522" y="420" width="26" height="20"/><rect x="1056" y="496" width="22" height="26"/>
+  <rect x="676" y="904" width="26" height="14"/><rect x="858" y="899" width="36" height="14"/>
+  <!-- dimension lines -->
+  <path d="M560 952 L1036 937 M560 944 V960 M1036 929 V945" stroke-opacity=".55"/>
+  <path d="M506 96 L521 920 M498 96 H514 M513 920 H529" stroke-opacity=".55"/>
+  <!-- north arrow + scale -->
+  <circle cx="1210" cy="150" r="34" stroke-opacity=".55"/>
+  <polygon points="1210,108 1222,160 1210,150 1198,160"/>
+  <path d="M1150 230 H1320 M1150 222 V238 M1235 225 V235 M1320 222 V238" stroke-opacity=".6"/>
+  <!-- sanctuary elevation -->
+  <line x1="1150" y1="880" x2="1540" y2="880"/>
+  <path d="M1270 880 V870 H1430 V880 M1280 870 V860 H1420 V870 M1290 860 V852 H1410 V860" stroke-opacity=".6"/>
+  <rect x="1200" y="580" width="300" height="272" stroke-width="2"/>
+  <rect x="1200" y="570" width="300" height="10" fill="url(#spk)" stroke-opacity=".5"/>
+  <rect x="1310" y="636" width="80" height="216"/>
+  <rect x="1330" y="712" width="40" height="140"/>
+  <path d="M1302 628 H1398 M1306 620 H1394 M1310 612 H1390" stroke-opacity=".7"/>
+  <path d="M1232 600 V852 M1262 600 V852 M1438 600 V852 M1468 600 V852" stroke-opacity=".45"/>
+  <line x1="1200" y1="600" x2="1500" y2="600" stroke-opacity=".5"/>
+  <path d="M1170 580 V852 M1162 580 H1178 M1162 852 H1178" stroke-opacity=".5"/>
+  <!-- title block -->
+  <rect x="40" y="790" width="430" height="170" stroke-opacity=".6"/>
+  <path d="M40 840 H470 M40 900 H470 M290 900 V960" stroke-opacity=".45"/>
+</g>
+<text x="800" y="600" text-anchor="middle" class="lab">הר הבית · מבט על</text>
+<text x="745" y="433" text-anchor="middle" class="lab" font-size="9">ההיכל</text>
+<text x="721" y="478" text-anchor="middle" class="lab" font-size="9">קה״ק</text>
+<text x="907" y="432" text-anchor="middle" class="lab">עזרת נשים</text>
+<text x="821" y="405" text-anchor="middle" class="lab" font-size="9">מזבח</text>
+<text x="770" y="365" text-anchor="middle" class="lab">העזרה</text>
+<text x="825" y="530" text-anchor="middle" class="lab">הסורג</text>
+<text x="545" y="88" text-anchor="middle" class="lab">מבצר אנטוניה</text>
+<text x="800" y="828" text-anchor="middle" class="lab">הסטיו המלכותי</text>
+<text x="690" y="938" text-anchor="middle" class="lab">שערי חולדה</text>
+<text x="500" y="896" text-anchor="end" class="lab">קשת רובינסון</text>
+<text x="1090" y="514" class="lab">שער שושן</text>
+<text x="798" y="972" text-anchor="middle">280 מ׳</text>
+<text x="486" y="508" text-anchor="middle" transform="rotate(-90 486 508)">485 מ׳</text>
+<text x="1210" y="98" text-anchor="middle">צ</text>
+<text x="1150" y="254" class="lab">0</text><text x="1235" y="254" text-anchor="middle" class="lab">50</text><text x="1320" y="254" text-anchor="end" class="lab">100 מ׳</text>
+<text x="1350" y="912" text-anchor="middle">חזית ההיכל · מבט ממזרח</text>
+<text x="1155" y="720" text-anchor="middle" transform="rotate(-90 1155 720)" class="lab">100 אמה</text>
+<text x="450" y="826" text-anchor="end" class="big">בית המקדש השני · ירושלים</text>
+<text x="450" y="876" text-anchor="end">שחזור משוער · שנת 70 לספירה</text>
+<text x="450" y="936" text-anchor="end" class="lab">תוכנית הר הבית וחזית ההיכל</text>
+<text x="270" y="936" text-anchor="end" class="lab">שרטוט אמנותי · ללא קנ״מ מדויק</text>
+</svg>
+<div class="scrim"></div>
+
+<header class="top">
+  <a class="brand" href="#">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#glyph"/></svg>
+    <div><h1 id="siteTitle">יומן הפקה</h1><p id="siteSub">תהליך יצירת סרט, מהרעיון ועד המסך</p></div>
+  </a>
+  <div class="mode" id="mode"></div>
+</header>
+
+<main id="main"><p class="load">טוען את השרטוטים…</p></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<footer class="foot"><span>מתעדכן בזמן אמת</span><button data-act="login" id="loginBtn">כניסת עורך</button></footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script id="app">
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES=[['prod','הפקה'],['script','תסריט'],['vo','קריינות'],['img','תמונות']];
+const STATUS=['רעיון','פיתוח','בהפקה','פוסט־פרודקשן','הושלם'];
+const ICON={
+ prod:'<svg viewBox="0 0 24 24"><path d="M3 9h18v11H3zM3 9l2-5 16 0-2 5M8 4l-2 5M13 4l-2 5M18 4l-2 5"/></svg>',
+ script:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h4"/></svg>',
+ vo:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>',
+ img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="8.5" r="1.5"/></svg>'};
+const S={meta:{},projects:[],entries:{},blobs:{},cur:null,sel:null,view:'log',edit:false,canEdit:false,ready:false,err:''};
+let db=null,assets=null,unsubE=null,F=null,LB=null,sb=null,loaded=false;
+const CFG=window.PRODUCTION_CONFIG||{};const BUCKET='media';const MAXMB=50;
+
+const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const dObj=d=>{const x=new Date(String(d)+'T12:00:00');return isNaN(x)?null:x};
+const fmt=d=>{const x=dObj(d);return x?x.toLocaleDateString('he-IL',{day:'numeric',month:'short',year:'numeric'}):'—'};
+const fmtLong=d=>{const x=dObj(d);return x?x.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const src=id=>id&&CFG.url?`${String(CFG.url).replace(/\/+$/,'')}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(id)}`:'';
+const avg=st=>Math.round(STAGES.reduce((a,[k])=>a+clamp(st?.[k]),0)/STAGES.length);
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//i.test(u.trim())?u.trim():'';
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3200)}
+const entriesOf=pid=>[...(S.entries[pid]||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.updated||0)-(a.updated||0));
+const proj=()=>S.projects.find(p=>p.id===S.cur);
+
+const HEAD=/^\s*(\d{1,3})\s*[.):\-–]?\s+((?:פנים|חוץ|INT|EXT)(?=[\s./]|$).*)$/i;
+const HEAD2=/^\s*סצנה\s*(\d{1,3})\s*[.):\-–]?\s*(.*)$/;
+const BUL=/^[•●▪◦\-*]\s*/;
+function parseScript(t){
+  const pre=[],scenes=[];let cur=null;
+  for(const raw of String(t||'').replace(/\r/g,'').split('\n')){
+    const ln=raw.trim();const m=ln.length<140&&(ln.match(HEAD)||ln.match(HEAD2));
+    if(m){cur={n:m[1],parts:m[2].split(/\s*[.·|]\s+|\s*[.·|]\s*$/).map(x=>x.trim()).filter(Boolean),blocks:[]};scenes.push(cur);continue}
+    if(!cur){pre.push(raw);continue}
+    if(!ln)continue;
+    const ty=BUL.test(ln)?'v':'n',x=ln.replace(BUL,'');const last=cur.blocks[cur.blocks.length-1];
+    if(last&&last.t===ty)last.x.push(x);else cur.blocks.push({t:ty,x:[x]});
+  }
+  return{pre:pre.join('\n').trim(),scenes};
+}
+const CAM='<svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
+const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const hasScenes=t=>parseScript(t).scenes.length>0;
+function rich(t){
+  const{pre,scenes}=parseScript(t);
+  if(!scenes.length)return `<p class="pl">${esc(t)}</p>`;
+  return `${pre?`<p class="pl pre">${esc(pre)}</p>`:''}<div class="script">${scenes.length>2?`<nav class="scidx" aria-label="מעבר לסצנה">${scenes.map((s,i)=>`<button data-act="jump" data-i="${i}" aria-label="סצנה ${esc(s.n)}">${esc(s.n)}</button>`).join('')}<span>${scenes.length} סצנות</span></nav>`:''}${scenes.map((s,i)=>`<section class="scene" data-sc="${i}"><div class="snum">${esc(s.n.padStart(2,'0'))}</div><div class="sbody">${s.parts.length?`<div class="shead">${s.parts.map((p,j)=>`<span${j===0?' class="k"':''}>${esc(p)}</span>`).join('')}</div>`:''}${s.blocks.map(b=>b.t==='v'?`<div class="vis"><span class="tag">${CAM}תמונה</span>${b.x.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:`<blockquote class="vo"><span class="tag">${MIC}קריינות</span>${b.x.map(x=>`<p>${esc(x)}</p>`).join('')}</blockquote>`).join('')}</div></section>`).join('')}</div>`;
+}
+function meters(st){return `<div class="meters">${STAGES.map(([k,l])=>{const v=clamp(st?.[k]);return `<div class="m${v===100?' full':''}"><span class="ml">${l}</span><span class="mt"><i style="width:${v}%"></i></span><span class="mv">${v}%</span></div>`}).join('')}</div>`}
+function chip(s){const i=STATUS.indexOf(s);return `<span class="chip${i===2||i===3?' hot':''}${i===4?' done':''}">${esc(s||'רעיון')}</span>`}
+function cover(id,big){const u=src(id);return u?`<div class="cover"><img src="${esc(u)}" alt="" loading="lazy"></div>`:`<div class="cover blank"><svg viewBox="0 0 64 64"><use href="#glyph"/></svg></div>`}
+
+function renderMode(){
+  const m=$('#mode');
+  if(S.canEdit) m.innerHTML=`<div class="seg" role="group" aria-label="מצב"><button data-act="mode" data-v="1" aria-pressed="${S.edit}">עריכה</button><button data-act="mode" data-v="0" aria-pressed="${!S.edit}">תצוגת צופה</button></div>`;
+  else m.innerHTML=`<span class="badge"><i></i>עדכון חי</span>`;
+  if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="logout">יציאה</button>');
+  const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;
+}
+
+function home(){
+  const ps=[...S.projects].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const head=`<div class="sechead"><div><h2>הפרויקטים</h2><p>${ps.length?`${ps.length} ${ps.length===1?'פרויקט':'פרויקטים'} על שולחן השרטוט`:''}</p></div>${S.edit?`<div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div>`:''}</div>`;
+  if(!ps.length) return head+`<div class="empty-state"><h3>${S.edit?'השולחן עוד ריק':'עוד אין פרויקטים להצגה'}</h3><p>${S.edit?'צור את הפרויקט הראשון: שם, תקציר ותמונת שער. אחר כך מוסיפים עדכונים לפי תאריכים.':'ברגע שיעלו פרויקטים הם יופיעו כאן.'}</p>${S.edit?'<button class="btn pri" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
+  return head+`<div class="grid">${ps.map(p=>`<a class="sheet" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body">${chip(p.status)}<h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>עדכון אחרון</dt><dd>${esc(fmt(p.lastDate))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
+}
+
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+function scriptOf(es){
+  for(const e of es){for(const k of ['script','summary',...STAGES.map(x=>x[0])]){if(e[k]&&hasScenes(e[k]))return{e,k}}}
+  const e=es.find(x=>x.script&&x.script.trim());return e?{e,k:'script'}:null;
+}
+const mImgs=p=>(p.media?.images||[]).filter(x=>src(x.id));
+const mVids=p=>(p.media?.videos||[]).filter(v=>v.id?src(v.id):safeUrl(v.url));
+function scriptView(sc){
+  if(!sc)return `<div class="empty-state"><h3>עוד אין תסריט</h3><p>${S.edit?'הדבק את התסריט בשדה "תסריט" או "סיכום" של אחד העדכונים, והוא יופיע כאן אוטומטית, מחולק לסצנות.':'התסריט יופיע כאן ברגע שיעלה.'}</p>${S.edit?'<button class="btn pri" data-act="newEntry">+ עדכון עם תסריט</button>':''}</div>`;
+  const n=parseScript(sc.e[sc.k]).scenes.length;
+  return `<article class="entry"><div class="scsrc"><span>${n?`${n} סצנות · `:''}מתוך העדכון מ־${esc(fmt(sc.e.date))}${sc.e.headline?` · ${esc(sc.e.headline)}`:''}</span><button class="btn sm" data-act="gotoEntry" data-id="${esc(sc.e.id)}">לעדכון המקורי</button></div>${rich(sc.e[sc.k])}</article>`;
+}
+function imgView(mi){
+  return `${S.edit&&assets?`<div class="mbar"><label class="btn pri">+ העלאת תמונות<input type="file" accept="image/*" multiple data-up="mimg" hidden></label><p class="note">אפשר לבחור כמה תמונות יחד · עד ${MAXMB}MB לקובץ</p></div>`:''}${mi.length?`<div class="mgal">${mi.map((x,n)=>`<figure><img src="${esc(src(x.id))}" alt="${esc(x.cap||'')}" loading="lazy" data-act="lb" data-src="m" data-i="${n}">${S.edit?`<div class="mrow"><input data-mcap="img" data-id="${esc(x.id)}" value="${esc(x.cap)}" placeholder="כיתוב" aria-label="כיתוב לתמונה"><button class="btn warn sm" data-act="mdel" data-kind="img" data-id="${esc(x.id)}">מחיקה</button></div>`:x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:`<div class="empty-state"><h3>עוד אין תמונות</h3><p>${S.edit?'כאן נאספות כל התמונות של הפרויקט: סטילס, סטוריבורד, רפרנסים ופריימים.':'התמונות של הפרויקט יופיעו כאן.'}</p></div>`}`;
+}
+function vidView(mv){
+  const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
+  return `${S.edit?`<div class="mbar">${assets?`<label class="btn pri">+ העלאת סרטון<input type="file" accept="video/*" multiple data-up="mvid" hidden></label>`:''}<button class="btn" data-act="vlink">+ קישור לסרטון</button><p class="note">קובץ עד ${MAXMB}MB · סרטון ארוך יותר: קישור מ־YouTube, Vimeo או Drive</p></div>`:''}${mv.length?`<div class="mvid">${mv.map(v=>{const u=v.id?'':safeUrl(v.url);return `<figure class="vcard">${v.id?`<video controls preload="metadata" playsinline src="${esc(src(v.id))}"></video>`:`<a class="vlink" href="${esc(u)}" target="_blank" rel="noopener"><span class="play">${PLAY}</span><span class="host">${esc(host(u))}</span></a>`}${S.edit?`<div class="mrow"><input data-mcap="vid" data-k="${esc(v.k)}" value="${esc(v.cap)}" placeholder="כותרת לסרטון" aria-label="כותרת לסרטון"><button class="btn warn sm" data-act="mdel" data-kind="vid" data-k="${esc(v.k)}">מחיקה</button></div>`:v.cap?`<figcaption>${esc(v.cap)}</figcaption>`:''}</figure>`}).join('')}</div>`:`<div class="empty-state"><h3>עוד אין סרטונים</h3><p>${S.edit?'העלה טיוטות, אנימטיקים ורנדרים, או הוסף קישור לסרטון ארוך.':'הסרטונים של הפרויקט יופיעו כאן.'}</p></div>`}`;
+}
+function project(){
+  const p=proj();
+  if(!p) return `<a class="back" href="#">→ כל הפרויקטים</a><div class="empty-state"><h3>הפרויקט לא נמצא</h3><p>ייתכן שנמחק או שהקישור שגוי.</p></div>`;
+  const es=entriesOf(p.id),sc=scriptOf(es),mi=mImgs(p),mv=mVids(p);
+  let h=`<a class="back" href="#">→ כל הפרויקטים</a>
+  <section class="phead"><div>${chip(p.status)}<h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
+  <section class="stages" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
+  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['img','תמונות',mi.length],['vid','סרטונים',mv.length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
+  if(S.view==='script')return h+scriptView(sc);
+  if(S.view==='img')return h+imgView(mi);
+  if(S.view==='vid')return h+vidView(mv);
+  if(!S.sel||!es.find(e=>e.id===S.sel)) S.sel=es[0]?.id||null;
+  const e=es.find(x=>x.id===S.sel);
+  h+=`<div class="tabsw"><div class="tabs" role="tablist" aria-label="עדכונים לפי תאריך" id="tabs">${S.edit?'<button class="tab new" data-act="newEntry">+ עדכון<br>חדש</button>':''}${es.map(x=>{const d=dObj(x.date);return `<button class="tab" role="tab" data-act="sel" data-id="${esc(x.id)}" aria-selected="${x.id===S.sel}" tabindex="${x.id===S.sel?0:-1}"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('he-IL',{month:'short'})):''}</span><small>${d?esc(d.toLocaleDateString('he-IL',{year:'numeric'})):''}</small></button>`}).join('')}</div></div>`;
+  if(!e) return h+`<div class="empty-state"><h3>עוד אין עדכונים</h3><p>${S.edit?'כל עדכון הוא לשונית לפי תאריך: מה התקדם בהפקה, בתסריט, בקריינות ובתמונות.':'העדכונים הראשונים יופיעו כאן בקרוב.'}</p>${S.edit?'<button class="btn pri" data-act="newEntry">+ עדכון ראשון</button>':''}</div>`;
+  const roles=STAGES.filter(([k])=>S.edit||e[k]);
+  const imgs=(e.images||[]).filter(i=>src(i.id));
+  const links=(e.links||[]).filter(l=>safeUrl(l.url));
+  h+=`<article class="entry" role="tabpanel"><div class="ehead"><span class="edate">${esc(fmtLong(e.date))}</span>${S.edit?'<button class="btn" data-act="editEntry">עריכת העדכון</button>':''}</div>
+  <h2>${esc(e.headline||'עדכון')}</h2>${e.summary?`<div class="summary">${rich(e.summary)}</div>`:''}
+  ${roles.length?`<div class="roles">${roles.map(([k,l])=>`<section class="role${e[k]?'':' empty'}${e[k]&&hasScenes(e[k])?' wide':''}"><h3>${ICON[k]}${l}</h3>${e[k]?rich(e[k]):'<p>לא עודכן בתאריך הזה</p>'}</section>`).join('')}</div>`:''}
+  ${e.next?`<div class="next"><strong>השלב הבא</strong><p>${esc(e.next)}</p></div>`:''}
+  ${imgs.length?`<h3 class="subh">תמונות מהעבודה</h3><div class="gal">${imgs.map((i,n)=>`<figure data-act="lb" data-i="${n}"><img src="${esc(src(i.id))}" alt="${esc(i.cap||'')}" loading="lazy">${i.cap?`<figcaption>${esc(i.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:''}
+  ${links.length?`<h3 class="subh">קישורים</h3><div class="links">${links.map(l=>`<a class="btn" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label||'קישור')} ←</a>`).join('')}</div>`:''}
+  </article>`;
+  return h;
+}
+
+function render(){
+  $('#siteTitle').textContent=S.meta.title||'יומן הפקה';
+  $('#siteSub').textContent=S.meta.subtitle||'תהליך יצירת סרט, מהרעיון ועד המסך';
+  document.title=S.meta.title||'יומן הפקה';
+  renderMode();
+  const m=$('#main');
+  if(S.err==='config'){m.innerHTML=`<div class="empty-state"><h3>האתר עוד לא מחובר למסד הנתונים</h3><p>צריך למלא בקובץ config.js את כתובת הפרויקט ואת המפתח מ־Supabase.</p></div>`;return}
+  if(S.err==='load'){m.innerHTML=`<div class="empty-state"><h3>לא הצלחנו לטעון את הנתונים</h3><p>בדוק את החיבור ונסה לרענן. אם זה נמשך, ייתכן שהפרויקט ב־Supabase הושהה ויש להפעיל אותו מחדש.</p></div>`;return}
+  if(!S.ready){m.innerHTML=`<p class="load">${S.err==='slow'?'החיבור לנתונים מתעכב… ננסה שוב ברקע.':'טוען את השרטוטים…'}</p>`;return}
+  m.innerHTML=S.cur?project():home();
+}
+
+function route(){
+  const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;
+  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view='log';subEntries();window.scrollTo(0,0)}
+  render();
+}
+function subEntries(){
+  if(unsubE){unsubE();unsubE=null}
+  if(!S.cur||!db)return;
+  const pid=S.cur;
+  try{unsubE=db.collection(`projects/${pid}/entries`).onSnapshot(s=>{S.entries[pid]=s.docs.map(d=>({id:d.id,...d.data()}));if(S.cur===pid)render()},()=>{})}catch(e){}
+}
+
+/* ---------- forms ---------- */
+function openModal(html){$('#panel').innerHTML=html;$('#modal').classList.add('on');setTimeout(()=>$('#panel input, #panel textarea')?.focus(),30)}
+function closeModal(){$('#modal').classList.remove('on');F=null}
+const val=n=>$(`#panel [name="${n}"]`)?.value??'';
+
+function projectForm(p){
+  F={kind:'p',id:p?.id||null,coverId:p?.coverId||''};
+  openModal(`<h2>${p?'עריכת פרויקט':'פרויקט חדש'}</h2>
+  <div class="f"><label for="pt">שם הפרויקט</label><input id="pt" name="title" value="${esc(p?.title)}" maxlength="120"></div>
+  <div class="f"><label for="pl">תקציר / לוגליין</label><textarea id="pl" name="logline" maxlength="1200">${esc(p?.logline)}</textarea></div>
+  <div class="f"><label for="ps">סטטוס</label><select id="ps" name="status">${STATUS.map(s=>`<option${(p?.status||'רעיון')===s?' selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="f"><span class="flab">התקדמות לפי שלב</span>${STAGES.map(([k,l])=>{const v=clamp(p?.stages?.[k]);return `<div class="rng"><label for="r-${k}">${l}</label><input type="range" id="r-${k}" name="st-${k}" min="0" max="100" step="5" value="${v}"><output id="o-${k}">${v}%</output></div>`}).join('')}</div>
+  ${assets?`<div class="f"><span class="flab">תמונת שער</span><div id="cov">${coverEd()}</div><input type="file" accept="image/*" data-up="cover" aria-label="העלאת תמונת שער"></div>`:''}
+  <div class="acts"><div><button class="btn pri" data-act="saveProject">שמירה</button><button class="btn" data-act="close">ביטול</button></div>${p?'<button class="btn warn" data-act="delProject">מחיקת הפרויקט</button>':''}</div>`);
+}
+function coverEd(){return F.coverId?`<div class="thumbs"><div><img src="${esc(src(F.coverId))}" alt=""><button class="btn" data-act="rmCover">הסרת תמונה</button></div></div>`:'<p class="note">אין תמונה עדיין.</p>'}
+
+function entryForm(e){
+  F={kind:'e',id:e?.id||null,images:(e?.images||[]).map(i=>({...i})),links:(e?.links||[]).map(l=>({...l}))};
+  if(!F.links.length)F.links.push({label:'',url:''});
+  openModal(`<h2>${e?'עריכת עדכון':'עדכון חדש'}</h2>
+  <div class="f2"><div class="f"><label for="ed">תאריך</label><input type="date" id="ed" name="date" value="${esc(e?.date||today())}"></div>
+  <div class="f"><label for="eh">כותרת העדכון</label><input id="eh" name="headline" value="${esc(e?.headline)}" maxlength="140" placeholder="למשל: הקלטת הקריינות לפרק 2"></div></div>
+  <div class="f"><label for="es">סיכום</label><textarea id="es" name="summary">${esc(e?.summary)}</textarea><p class="note">אפשר להדביק כאן (או בשדה תסריט) תסריט שלם, והוא יסודר לבד: שורה שמתחילה במספר ואחריו פנים/חוץ פותחת סצנה, שורה שמתחילה ב־• היא תיאור תמונה, וכל שאר השורות הן קריינות.</p></div>
+  <div class="f2">${STAGES.map(([k,l])=>`<div class="f"><label for="e-${k}">${l}</label><textarea id="e-${k}" name="${k}">${esc(e?.[k])}</textarea></div>`).join('')}</div>
+  <div class="f"><label for="en">השלב הבא</label><textarea id="en" name="next" style="min-height:64px">${esc(e?.next)}</textarea></div>
+  ${assets?`<div class="f"><span class="flab">תמונות (סטילס, סטוריבורד, פריימים)</span><div id="imgs">${imgsEd()}</div><input type="file" accept="image/*" multiple data-up="imgs" aria-label="העלאת תמונות"></div>`:''}
+  <div class="f"><span class="flab">קישורים (קריינות, טיוטות וידאו, מסמכים) — כתובות https בלבד</span><div id="lnk">${linksEd()}</div><button class="btn" data-act="addLink">+ קישור</button></div>
+  <div class="acts"><div><button class="btn pri" data-act="saveEntry">שמירה</button><button class="btn" data-act="close">ביטול</button></div>${e?'<button class="btn warn" data-act="delEntry">מחיקת העדכון</button>':''}</div>`);
+}
+function imgsEd(){return F.images.length?`<div class="thumbs">${F.images.map((i,n)=>`<div><img src="${esc(src(i.id))}" alt=""><input data-cap="${n}" value="${esc(i.cap)}" placeholder="כיתוב" aria-label="כיתוב לתמונה"><button class="btn" data-act="rmImg" data-i="${n}">הסרה</button></div>`).join('')}</div>`:'<p class="note">אין תמונות בעדכון הזה.</p>'}
+function linksEd(){return F.links.map((l,n)=>`<div class="lrow"><input data-ll="${n}" value="${esc(l.label)}" placeholder="שם (למשל: טייק קריינות 3)" aria-label="שם הקישור"><input data-lu="${n}" value="${esc(l.url)}" placeholder="https://" dir="ltr" aria-label="כתובת"><button class="btn" data-act="rmLink" data-i="${n}" aria-label="הסרת קישור">×</button></div>`).join('')}
+function syncF(){if(!F||F.kind!=='e')return;document.querySelectorAll('#panel [data-cap]').forEach(i=>{const x=F.images[+i.dataset.cap];if(x)x.cap=i.value});document.querySelectorAll('#panel [data-ll]').forEach(i=>{const x=F.links[+i.dataset.ll];if(x)x.label=i.value});document.querySelectorAll('#panel [data-lu]').forEach(i=>{const x=F.links[+i.dataset.lu];if(x)x.url=i.value})}
+
+function siteForm(){
+  F={kind:'s'};
+  openModal(`<h2>הגדרות האתר</h2>
+  <div class="f"><label for="st">שם האתר</label><input id="st" name="title" value="${esc(S.meta.title||'יומן הפקה')}" maxlength="80"></div>
+  <div class="f"><label for="ss">שורת משנה</label><input id="ss" name="subtitle" value="${esc(S.meta.subtitle||'תהליך יצירת סרט, מהרעיון ועד המסך')}" maxlength="160"></div>
+  <div class="box"><h3>העברת הנתונים מהאתר הקודם</h3><p class="note">בחר את קובץ ה־HTML שייצאת מהגרסה הקודמת (production-site.html). כל הפרויקטים, העדכונים והתמונות יועתקו לכאן.</p><label class="btn" style="margin-top:12px">בחירת קובץ לייבוא<input type="file" accept=".html,.htm,.json" data-imp="1" hidden></label></div>
+  <div class="box"><h3>גיבוי</h3><p class="note">הורדת קובץ JSON עם כל הטקסטים והנתונים (בלי קובצי התמונות עצמם). שמור עותק מדי פעם.</p><button class="btn" data-act="backup" style="margin-top:12px">הורדת גיבוי</button></div>
+  <div class="acts"><div><button class="btn pri" data-act="saveSite">שמירה</button><button class="btn" data-act="close">ביטול</button></div></div>`);
+}
+
+async function busy(btn,fn){if(btn.disabled)return;btn.disabled=true;try{await fn()}catch(e){toast(e?.code==='quota_exceeded'?'נגמר המקום במאגר. מחק פריטים ישנים ונסה שוב.':'השמירה נכשלה. נסה שוב.')}finally{btn.disabled=false}}
+
+async function saveProject(){
+  const stages={};STAGES.forEach(([k])=>stages[k]=clamp(val('st-'+k)));
+  const title=val('title').trim();if(!title){toast('צריך שם לפרויקט');return}
+  const now=Date.now();const old=S.projects.find(p=>p.id===F.id);
+  const data={title,logline:val('logline').trim(),status:val('status'),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
+  const isNew=!F.id;const id=F.id||uid('p');
+  await db.doc('projects/'+id).set(data);
+  closeModal();if(isNew)location.hash='p-'+id;toast('נשמר');
+}
+async function saveEntry(){
+  syncF();const pid=S.cur;
+  const date=val('date')||today();
+  const data={date,headline:val('headline').trim(),summary:val('summary').trim(),next:val('next').trim(),images:F.images.map(i=>({id:i.id,cap:String(i.cap||'').slice(0,200)})),links:F.links.filter(l=>safeUrl(l.url)).map(l=>({label:String(l.label||'').slice(0,80),url:safeUrl(l.url)})),updated:Date.now()};
+  STAGES.forEach(([k])=>data[k]=val(k).trim());
+  const bad=F.links.filter(l=>l.url.trim()&&!safeUrl(l.url)).length;
+  const id=F.id||uid('e');
+  await db.doc(`projects/${pid}/entries/${id}`).set(data);
+  const list=(S.entries[pid]||[]).filter(x=>x.id!==id).concat([{id,...data}]);
+  const lastDate=list.map(x=>x.date).sort().pop()||'';
+  await db.doc('projects/'+pid).update({lastDate,entryCount:list.length,updated:Date.now()});
+  S.sel=id;closeModal();toast(bad?'נשמר. קישורים שאינם https לא נשמרו.':'העדכון נשמר');
+}
+async function delEntry(){
+  const pid=S.cur,id=F.id;
+  await db.doc(`projects/${pid}/entries/${id}`).delete();
+  const list=(S.entries[pid]||[]).filter(x=>x.id!==id);
+  await db.doc('projects/'+pid).update({lastDate:list.map(x=>x.date).sort().pop()||'',entryCount:list.length,updated:Date.now()});
+  S.sel=null;closeModal();toast('העדכון נמחק');
+}
+async function delProject(){
+  const pid=F.id;
+  const snap=await db.collection(`projects/${pid}/entries`).get();
+  for(const d of snap.docs) await db.doc(`projects/${pid}/entries/${d.id}`).delete();
+  await db.doc('projects/'+pid).delete();
+  closeModal();location.hash='';toast('הפרויקט נמחק');
+}
+async function saveMedia(fn){
+  const p=proj();if(!p)return;
+  const media={images:(p.media?.images||[]).map(x=>({...x})),videos:(p.media?.videos||[]).map(x=>({...x}))};
+  fn(media);await db.doc('projects/'+p.id).update({media,updated:Date.now()});
+}
+function vlinkForm(){
+  F={kind:'v'};
+  openModal(`<h2>קישור לסרטון</h2><div class="f"><label for="vc">כותרת</label><input id="vc" name="cap" maxlength="140" placeholder="למשל: אנימטיק סצנה 3"></div><div class="f"><label for="vu">כתובת (https)</label><input id="vu" name="url" dir="ltr" placeholder="https://"></div><div class="acts"><div><button class="btn pri" data-act="saveVlink">הוספה</button><button class="btn" data-act="close">ביטול</button></div></div>`);
+}
+async function saveVlink(){
+  const u=safeUrl(val('url'));if(!u){toast('צריך כתובת שמתחילה ב־https://');return}
+  const cap=val('cap').trim().slice(0,140);
+  await saveMedia(m=>m.videos.push({k:uid('v'),url:u,cap,added:Date.now()}));closeModal();toast('הסרטון נוסף');
+}
+async function saveSite(){await db.doc('site/meta').set({title:val('title').trim()||'יומן הפקה',subtitle:val('subtitle').trim()});closeModal();toast('נשמר')}
+
+async function upload(kind,files){
+  if(!assets||!files.length)return;
+  if(kind==='mimg'||kind==='mvid'){
+    const done=[];
+    for(const f of files){
+      if(f.size>MAXMB*1024*1024){toast('הקובץ '+(f.name||'')+` גדול מ־${MAXMB}MB. אפשר להוסיף אותו כקישור.`);continue}
+      toast('מעלה '+(f.name||'קובץ')+'…');
+      try{const r=await assets.upload(f);done.push(r.id)}catch(e){toast('ההעלאה נכשלה: '+(f.name||'קובץ'))}
+    }
+    if(done.length){try{await saveMedia(m=>done.forEach(id=>kind==='mimg'?m.images.push({id,cap:'',added:Date.now()}):m.videos.push({k:uid('v'),id,cap:'',added:Date.now()})));toast('הועלה')}catch(e){toast('השמירה נכשלה')}}
+    return;
+  }
+  syncF();toast('מעלה…');
+  for(const f of files){
+    try{const r=await assets.upload(f);if(kind==='cover'){F.coverId=r.id;$('#cov').innerHTML=coverEd()}else{F.images.push({id:r.id,cap:''});$('#imgs').innerHTML=imgsEd()}}
+    catch(e){toast('ההעלאה נכשלה: '+(f.name||'קובץ'));return}
+  }
+  toast('הועלה');
+}
+
+/* ---------- Supabase adapter ---------- */
+const cache=new Map(),listeners=new Set();
+const parentOf=p=>p.split('/').slice(0,-1).join('/');
+function notify(){listeners.forEach(f=>{try{f()}catch(e){console.error(e)}})}
+const mkSnap=p=>{const d=cache.get(p);return{id:p.split('/').pop(),exists:d!==undefined,data:()=>d}};
+function collSnap(c){const docs=[];cache.forEach((d,p)=>{if(parentOf(p)===c)docs.push(mkSnap(p))});return{docs,size:docs.length,empty:!docs.length}}
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+function deepMerge(a,b){const o={...(a||{})};for(const k in b)o[k]=isObj(b[k])&&isObj(o[k])?deepMerge(o[k],b[k]):b[k];return o}
+async function put(path,data){const{error}=await sb.from('docs').upsert({path,collection:parentOf(path),data,updated_at:new Date().toISOString()});if(error)throw error;cache.set(path,data);notify()}
+const DB={
+  doc:path=>({
+    set:d=>put(path,JSON.parse(JSON.stringify(d))),
+    update:async d=>{if(!cache.has(path))throw{code:'invalid_argument'};return put(path,deepMerge(cache.get(path),JSON.parse(JSON.stringify(d))))},
+    delete:async()=>{const{error}=await sb.from('docs').delete().eq('path',path);if(error)throw error;cache.delete(path);notify()},
+    onSnapshot(next){const f=()=>next(mkSnap(path));listeners.add(f);if(loaded)f();return()=>listeners.delete(f)}
+  }),
+  collection:c=>({
+    get:async()=>collSnap(c),
+    onSnapshot(next){const f=()=>next(collSnap(c));listeners.add(f);if(loaded)f();return()=>listeners.delete(f)}
+  })
+};
+const ASSETS={
+  async upload(f){const ext=(String(f.name||'').split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const path=uid('f')+'.'+ext;const{error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined,cacheControl:'31536000',upsert:false});if(error)throw error;return{id:path}},
+  async delete(id){await sb.storage.from(BUCKET).remove([id])}
+};
+async function loadAll(){
+  const rows=[];
+  for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  cache.clear();rows.forEach(r=>cache.set(r.path,r.data));loaded=true;notify();
+}
+async function checkEditor(session){
+  let ok=false;
+  if(session){try{const{data,error}=await sb.rpc('is_editor');ok=!error&&data===true}catch(e){}}
+  const was=S.canEdit;S.canEdit=ok;assets=ok?ASSETS:null;
+  if(ok&&!was)S.edit=true;if(!ok)S.edit=false;
+  render();return ok;
+}
+function loginForm(){
+  F={kind:'l'};
+  openModal(`<h2>כניסת עורך</h2><div class="f"><label for="le">אימייל</label><input id="le" name="email" type="email" dir="ltr" autocomplete="username"></div><div class="f"><label for="lp">סיסמה</label><input id="lp" name="pass" type="password" dir="ltr" autocomplete="current-password"></div><div class="acts"><div><button class="btn pri" data-act="doLogin">כניסה</button><button class="btn" data-act="close">ביטול</button></div></div>`);
+}
+async function doLogin(){
+  const{data,error}=await sb.auth.signInWithPassword({email:val('email').trim(),password:val('pass')});
+  if(error){toast('האימייל או הסיסמה שגויים');return}
+  const ok=await checkEditor(data.session);closeModal();
+  toast(ok?'נכנסת כעורך':'נכנסת, אבל המשתמש הזה לא מוגדר כעורך בהגדרות');
+}
+async function doLogout(){await sb.auth.signOut();await checkEditor(null);toast('יצאת ממצב עורך')}
+
+function backup(){
+  const out={meta:S.meta,projects:S.projects,entries:{}};
+  S.projects.forEach(p=>out.entries[p.id]=collSnap(`projects/${p.id}/entries`).docs.map(d=>({id:d.id,...d.data()})));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=`production-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function importFile(file){
+  let d;
+  try{
+    const txt=await file.text();
+    if(/^\s*[{[]/.test(txt))d=JSON.parse(txt);
+    else{const doc=new DOMParser().parseFromString(txt,'text/html');const sn=doc.getElementById('snapshot');if(!sn)throw 0;d=JSON.parse(sn.textContent)}
+  }catch(e){toast('לא מצאתי נתונים בקובץ הזה');return}
+  const projects=Array.isArray(d.projects)?d.projects:[];const entries=d.entries||{};const blobs=d.blobs||{};
+  const map={};let n=0;const ids=Object.keys(blobs);
+  for(const id of ids){
+    const u=blobs[id];if(typeof u!=='string'||!/^data:(image|video)\//.test(u))continue;
+    toast(`מעלה קבצים ${++n}/${ids.length}…`);
+    try{const b=await (await fetch(u)).blob();const ext=(b.type.split('/')[1]||'bin').replace(/[^a-z0-9]/g,'').slice(0,5);const r=await ASSETS.upload(new File([b],'x.'+ext,{type:b.type}));map[id]=r.id}catch(e){}
+  }
+  const m=id=>id&&map[id]?map[id]:'';
+  const strip=o=>{const c={...o};delete c.id;return c};
+  if(d.meta&&isObj(d.meta)&&Object.keys(d.meta).length)await DB.doc('site/meta').set(d.meta);
+  let pc=0,ec=0;
+  for(const p of projects){
+    if(!p||!/^[A-Za-z0-9_-]+$/.test(String(p.id||'')))continue;
+    const data=strip(p);data.coverId=m(p.coverId);
+    if(isObj(p.media))data.media={images:(p.media.images||[]).map(i=>({...i,id:m(i.id)})).filter(i=>i.id),videos:(p.media.videos||[]).map(v=>v.id?{...v,id:m(v.id)}:{...v}).filter(v=>v.id||safeUrl(v.url))};
+    await DB.doc('projects/'+p.id).set(data);pc++;
+    for(const e of (entries[p.id]||[])){
+      if(!e||!/^[A-Za-z0-9_-]+$/.test(String(e.id||'')))continue;
+      const ed=strip(e);ed.images=(e.images||[]).map(i=>({...i,id:m(i.id)})).filter(i=>i.id);
+      await DB.doc(`projects/${p.id}/entries/${e.id}`).set(ed);ec++;
+    }
+  }
+  closeModal();toast(`הייבוא הושלם: ${pc} פרויקטים, ${ec} עדכונים, ${Object.keys(map).length} קבצים`);
+}
+
+/* ---------- lightbox ---------- */
+function lbOpen(kind,i){const p=proj();if(!p)return;const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
+function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
+function lbStep(d){LB.i=(LB.i+d+LB.list.length)%LB.list.length;lbRender()}
+function lbClose(){$('#lb').classList.remove('on');LB=null}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act]');
+  if(!t){if(ev.target.id==='modal')closeModal();if(ev.target.id==='lb')lbClose();return}
+  const a=t.dataset.act;const p=proj();
+  if(a==='mode'){S.edit=t.dataset.v==='1';render()}
+  else if(a==='sel'){S.sel=t.dataset.id;render();document.querySelector('.tab[aria-selected=true]')?.focus()}
+  else if(a==='newProject')projectForm(null);
+  else if(a==='editProject'&&p)projectForm(p);
+  else if(a==='newEntry')entryForm(null);
+  else if(a==='editEntry'){const e=entriesOf(S.cur).find(x=>x.id===S.sel);if(e)entryForm(e)}
+  else if(a==='editSite')siteForm();
+  else if(a==='close')closeModal();
+  else if(a==='saveProject')busy(t,saveProject);
+  else if(a==='saveEntry')busy(t,saveEntry);
+  else if(a==='saveSite')busy(t,saveSite);
+  else if(a==='backup')backup();
+  else if(a==='login')loginForm();
+  else if(a==='doLogin')busy(t,doLogin);
+  else if(a==='logout')doLogout();
+  else if(a==='delEntry'||a==='delProject'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת למחיקה סופית';return}busy(t,a==='delEntry'?delEntry:delProject)}
+  else if(a==='rmCover'){F.coverId='';$('#cov').innerHTML=coverEd()}
+  else if(a==='rmImg'){syncF();F.images.splice(+t.dataset.i,1);$('#imgs').innerHTML=imgsEd()}
+  else if(a==='addLink'){syncF();F.links.push({label:'',url:''});$('#lnk').innerHTML=linksEd()}
+  else if(a==='rmLink'){syncF();F.links.splice(+t.dataset.i,1);$('#lnk').innerHTML=linksEd()}
+  else if(a==='jump')t.closest('.script')?.querySelector(`[data-sc="${+t.dataset.i}"]`)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  else if(a==='lb')lbOpen(t.dataset.src,+t.dataset.i);
+  else if(a==='view'){S.view=t.dataset.v;render()}
+  else if(a==='gotoEntry'){S.view='log';S.sel=t.dataset.id;render();window.scrollTo({top:0})}
+  else if(a==='vlink')vlinkForm();
+  else if(a==='saveVlink')busy(t,saveVlink);
+  else if(a==='mdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}const kd=t.dataset.kind,id=t.dataset.id,k=t.dataset.k;busy(t,async()=>{let gone=null;await saveMedia(m=>{if(kd==='img'){m.images=m.images.filter(x=>x.id!==id);gone=id}else{const v=m.videos.find(x=>x.k===k);gone=v?.id||null;m.videos=m.videos.filter(x=>x.k!==k)}});if(gone&&assets){try{await assets.delete(gone)}catch(e){}}toast('נמחק')})}
+  else if(a==='lbClose')lbClose();
+  else if(a==='lbPrev')lbStep(-1);
+  else if(a==='lbNext')lbStep(1);
+});
+document.addEventListener('input',ev=>{const n=ev.target.name||'';if(n.startsWith('st-')){const o=$('#o-'+n.slice(3));if(o)o.textContent=ev.target.value+'%'}});
+document.addEventListener('change',ev=>{if(ev.target.dataset?.imp&&ev.target.files[0]){const f=ev.target.files[0];ev.target.value='';toast('מייבא…');importFile(f).catch(()=>toast('הייבוא נכשל באמצע. אפשר להריץ שוב.'));return}const mc=ev.target.dataset?.mcap;if(mc){const v=ev.target.value.slice(0,200),id=ev.target.dataset.id,k=ev.target.dataset.k;saveMedia(m=>{const it=mc==='img'?m.images.find(x=>x.id===id):m.videos.find(x=>x.k===k);if(it)it.cap=v}).then(()=>toast('הכיתוב נשמר'),()=>toast('השמירה נכשלה'));return}const k=ev.target.dataset?.up;if(k){upload(k,[...ev.target.files]);ev.target.value=''}});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Enter'&&F?.kind==='l'&&ev.target.closest?.('#panel')){ev.preventDefault();$('[data-act=doLogin]')?.click();return}
+  if(ev.key==='Escape'){if(LB)lbClose();else if($('#modal').classList.contains('on'))closeModal();return}
+  if(LB&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){lbStep(ev.key==='ArrowLeft'?1:-1);return}
+  if(ev.target.closest?.('#tabs')&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){
+    const es=entriesOf(S.cur);const i=es.findIndex(x=>x.id===S.sel);const j=Math.max(0,Math.min(es.length-1,i+(ev.key==='ArrowLeft'?1:-1)));
+    if(es[j]&&j!==i){ev.preventDefault();S.sel=es[j].id;render();const tb=document.querySelector('.tab[aria-selected=true]');tb?.focus();tb?.scrollIntoView({block:'nearest',inline:'nearest'})}
+  }
+});
+window.addEventListener('hashchange',route);
+
+/* ---------- blueprint draw-in ---------- */
+document.querySelectorAll('.draw :is(rect,line,polygon,path,circle,polyline):not(.dash)').forEach((el,i)=>{el.setAttribute('pathLength','1');el.style.animationDelay=Math.min(i*45,1600)+'ms'});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('.draw').classList.add('go');
+
+/* ---------- init ---------- */
+async function init(){
+  if(!window.supabase||!CFG.url||!CFG.key||/XXXX|PASTE/.test(CFG.url+CFG.key)){S.err='config';S.ready=true;render();return}
+  sb=window.supabase.createClient(CFG.url,CFG.key);db=DB;
+  db.doc('site/meta').onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};render()});
+  db.collection('projects').onSnapshot(s=>{S.projects=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;S.err='';render()});
+  const timer=setTimeout(()=>{if(!S.ready){S.err='slow';render()}},10000);
+  try{await loadAll()}catch(e){clearTimeout(timer);S.err='load';S.ready=true;render();return}
+  clearTimeout(timer);
+  sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
+    if(pl.eventType==='DELETE'){if(pl.old?.path)cache.delete(pl.old.path)}else if(pl.new?.path)cache.set(pl.new.path,pl.new.data);
+    notify();
+  }).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll().catch(()=>{})});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'||ev==='TOKEN_REFRESHED')checkEditor(session)});
+  try{const{data}=await sb.auth.getSession();await checkEditor(data.session)}catch(e){}
+  S.cur=undefined;route();
+}
+S.cur=null;
+init();
+}
+</script>
+</body>
+</html>
