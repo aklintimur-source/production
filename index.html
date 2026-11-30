@@ -1460,8 +1460,8 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 }
 
 /* ---------- gate ---------- */
-const ROLES={research:{label:'תחקירן',email:'researcher@production.local'},manager:{label:'מנהל',email:'manager@production.local'},committee:{label:'ועדה רוחנית',email:'committee@production.local'}};
-const PW_PREFIX='prod-';
+const ROLES={research:{label:'תחקירן',email:'researcher@production.local',len:6},manager:{label:'מנהל',email:'manager@production.local',len:6},committee:{label:'ועדה רוחנית',email:'committee@production.local',len:8}};
+const PW_PREFIX='';
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
 const roleTag=r=>r?`<span class="roletag">${esc(r)}</span>`:'';
 let gateBusy=false,gateRole=null;
@@ -1479,7 +1479,7 @@ async function tryGate(){
   setTimeout(()=>{hideGate();startApp()},380);
 }
 document.querySelectorAll('.rolebtn').forEach(b=>b.addEventListener('click',()=>pickRole(b.dataset.role)));
-$('#pw').addEventListener('input',e=>{const p=e.target;p.classList.remove('err');$('#lockMsg').textContent='';drawStars(p.value.length);if(p.value.length>=4)tryGate()});
+$('#pw').addEventListener('input',e=>{const p=e.target;p.classList.remove('err');$('#lockMsg').textContent='';drawStars(p.value.length);if(gateRole&&p.value.length>=ROLES[gateRole].len)tryGate()});
 $('#lockbox').addEventListener('submit',e=>{e.preventDefault();tryGate()});
 /* ---------- init ---------- */
 async function init(){
