@@ -1210,9 +1210,9 @@ const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;retu
 const avatar=n=>`<span class="ava" style="--h:${hue(n)}" aria-hidden="true">${esc(String(n||'?').trim().charAt(0)||'?')}</span>`;
 function researchCount(){return RS.pid===S.cur?RS.rows.filter(r=>!r.parent_id).length:0}
 function composer(){
-  const name=lsGet('rs_name');
+  const name=fixedName()||lsGet('rs_name');const fx=!!fixedName();
   return `<div class="rcomp"><h3>פריט תחקיר חדש</h3>
-  <div class="f2"><div class="f"><label for="rc-name">השם שלך</label><input id="rc-name" data-keep maxlength="60" value="${esc(name)}" autocomplete="name"></div>
+  <div class="f2"><div class="f"><label for="rc-name">השם שלך</label><input id="rc-name" data-keep maxlength="60" value="${esc(name)}" autocomplete="name"${fx?' readonly':''}></div>
   <div class="f"><span class="flab">סוג</span><div class="kinds" role="radiogroup" aria-label="סוג">${KINDS.map(k=>`<label class="kchip"><input type="radio" name="rc-kind" value="${k}" data-keep-radio>${k}</label>`).join('')}</div></div></div>
   <div class="f"><label for="rc-title">כותרת (לא חובה)</label><input id="rc-title" data-keep maxlength="140" placeholder="למשל: הלוויה ב־1984 — דיווח בעיתון דבר"></div>
   <div class="f"><label for="rc-body">המידע</label><textarea id="rc-body" data-keep maxlength="6000" placeholder="מה מצאת? מאיפה זה? כמה שיותר פרטים."></textarea></div>
@@ -1223,11 +1223,11 @@ function composer(){
 function postCard(r,replies){
   const link=safeUrl(r.link);
   const rp=RS.rep===r.id;
-  return `<article class="rpost${r.pinned?' pinned':''}"><header class="rhead">${avatar(r.author)}<div class="rwho"><b>${esc(r.author)}${roleTag(r.role)}</b><span>${esc(relTime(r.created_at))}</span></div><div class="rtags">${r.pinned?'<span class="rpin">מוצמד</span>':''}${r.kind?`<span class="rkind">${esc(r.kind)}</span>`:''}</div></header>
+  return `<article class="rpost${r.pinned?' pinned':''}"><header class="rhead">${avatar(r.author)}<div class="rwho"><b>${esc(r.author)}${roleTag(r.role,r.author)}</b><span>${esc(relTime(r.created_at))}</span></div><div class="rtags">${r.pinned?'<span class="rpin">מוצמד</span>':''}${r.kind?`<span class="rkind">${esc(r.kind)}</span>`:''}</div></header>
   ${r.title?`<h3>${esc(r.title)}</h3>`:''}<p class="rbody">${esc(r.body)}</p>${link?`<a class="rlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}
   <div class="ractions"><button class="rbtn" data-act="rreply" data-id="${esc(r.id)}">${rp?'סגירת תגובה':'תגובה'}${replies.length?` · ${replies.length}`:''}</button>${S.canEdit?`<button class="rbtn" data-act="rpin" data-id="${esc(r.id)}">${r.pinned?'ביטול הצמדה':'הצמדה'}</button><button class="rbtn warn" data-act="rdel" data-id="${esc(r.id)}">מחיקה</button>`:''}</div>
-  ${replies.length?`<div class="replies">${replies.map(x=>`<div class="reply"><header class="rhead">${avatar(x.author)}<div class="rwho"><b>${esc(x.author)}${roleTag(x.role)}</b><span>${esc(relTime(x.created_at))}</span></div>${S.canEdit?`<button class="rbtn warn" data-act="rdel" data-id="${esc(x.id)}">מחיקה</button>`:''}</header><p class="rbody">${esc(x.body)}</p>${safeUrl(x.link)?`<a class="rlink" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(safeUrl(x.link).replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}</div>`).join('')}</div>`:''}
-  ${rp?`<div class="rreplybox"><div class="f2"><div class="f"><label for="rp-name-${esc(r.id)}">השם שלך</label><input id="rp-name-${esc(r.id)}" data-keep maxlength="60" value="${esc(lsGet('rs_name'))}"></div><div class="f"><label for="rp-link-${esc(r.id)}">קישור (לא חובה)</label><input id="rp-link-${esc(r.id)}" data-keep dir="ltr" maxlength="500" placeholder="https://"></div></div><div class="f"><label for="rp-body-${esc(r.id)}">תגובה</label><textarea id="rp-body-${esc(r.id)}" data-keep maxlength="6000" style="min-height:70px"></textarea></div><button class="btn pri sm" data-act="rsend" data-id="${esc(r.id)}">שליחת תגובה</button></div>`:''}</article>`;
+  ${replies.length?`<div class="replies">${replies.map(x=>`<div class="reply"><header class="rhead">${avatar(x.author)}<div class="rwho"><b>${esc(x.author)}${roleTag(x.role,x.author)}</b><span>${esc(relTime(x.created_at))}</span></div>${S.canEdit?`<button class="rbtn warn" data-act="rdel" data-id="${esc(x.id)}">מחיקה</button>`:''}</header><p class="rbody">${esc(x.body)}</p>${safeUrl(x.link)?`<a class="rlink" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(safeUrl(x.link).replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}</div>`).join('')}</div>`:''}
+  ${rp?`<div class="rreplybox"><div class="f2"><div class="f"><label for="rp-name-${esc(r.id)}">השם שלך</label><input id="rp-name-${esc(r.id)}" data-keep maxlength="60" value="${esc(fixedName()||lsGet('rs_name'))}"${fixedName()?' readonly':''}></div><div class="f"><label for="rp-link-${esc(r.id)}">קישור (לא חובה)</label><input id="rp-link-${esc(r.id)}" data-keep dir="ltr" maxlength="500" placeholder="https://"></div></div><div class="f"><label for="rp-body-${esc(r.id)}">תגובה</label><textarea id="rp-body-${esc(r.id)}" data-keep maxlength="6000" style="min-height:70px"></textarea></div><button class="btn pri sm" data-act="rsend" data-id="${esc(r.id)}">שליחת תגובה</button></div>`:''}</article>`;
 }
 function researchView(p){
   if(RS.pid!==p.id||!RS.loaded){if(RS.pid!==p.id||!RS.busy){RS.busy=true;loadResearch(p.id).finally(()=>RS.busy=false)}return `<p class="load">טוען את התחקיר…</p>`}
@@ -1247,7 +1247,7 @@ async function rInsert(row){
   if(Date.now()-RS.last<4000){toast('רגע… אפשר לפרסם שוב בעוד כמה שניות');return false}
   const{error}=await sb.from('research').insert(row);
   if(error){toast('הפרסום נכשל. בדוק את הפרטים ונסה שוב.');return false}
-  RS.last=Date.now();lsSet('rs_name',row.author);await loadResearch(S.cur);return true;
+  RS.last=Date.now();if(!fixedName())lsSet('rs_name',row.author);await loadResearch(S.cur);return true;
 }
 async function rPost(){
   if(($('#rc-web')?.value||'').trim())return;
@@ -1271,7 +1271,9 @@ async function rSend(id){
 const CH={pid:null,rows:[],loaded:false,err:'',last:0,renaming:false,stick:true};
 const CHAT_ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><circle cx="9" cy="10.5" r="1"/><circle cx="12" cy="10.5" r="1"/><circle cx="15" cy="10.5" r="1"/></svg>';
 const SEND_ICON='<svg viewBox="0 0 24 24"><path d="M20 12L4 4l3 8-3 8z"/></svg>';
-const chatName=()=>lsGet('chat_name');
+const FIXED_NAMES={'תחקירן':'תחקירן','מנהל':'עידן','ועדה רוחנית':'הרב ענבה'};
+const fixedName=()=>!S.canEdit&&FIXED_NAMES[S.role]||'';
+const chatName=()=>fixedName()||lsGet('chat_name');
 const seenKey=pid=>'chat_seen_'+pid;
 const wOpen=()=>{const v=lsGet('chat_widget');return v?v==='1':innerWidth>700};
 function wpid(){const vis=S.projects.filter(p=>S.edit||!p.private);const pick=lsGet('chat_wpid');if(pick&&vis.some(p=>p.id===pick))return pick;
@@ -1303,9 +1305,9 @@ function chatInner(){
   const me=chatName();let lastDay='',prev=null;
   const msgs=CH.rows.map(r=>{const day=dayLabel(r.created_at);let out='';if(day!==lastDay){out+=`<div class="cday"><span>${esc(day)}</span></div>`;lastDay=day;prev=null}
     const mine=me&&r.author===me;const cont=prev&&prev.author===r.author&&(new Date(r.created_at)-new Date(prev.created_at))<5*60e3;prev=r;
-    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role)}</span>`:''}<div class="cbub"><p>${esc(r.body)}</p><time>${esc(hm(r.created_at))}</time></div></div>`}).join('');
+    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${esc(r.body)}</p><time>${esc(hm(r.created_at))}</time></div></div>`}).join('');
   const entry=!me||CH.renaming?`<div class="cname"><label for="chat-name">${CH.renaming?'השם החדש שלך':'כדי לכתוב בצ\'אט, כתוב את השם שלך (פעם אחת בלבד)'}</label><div class="crow"><input id="chat-name" data-keep maxlength="40" value="${esc(CH.renaming?me:'')}" placeholder="השם שלך" autocomplete="name"><button class="btn cbtn" data-act="cname">${CH.renaming?'שמירה':'כניסה לצ\'אט'}</button>${CH.renaming?'<button class="btn" data-act="cnamex">ביטול</button>':''}</div></div>`
-    :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · <button class="clink" data-act="crename">החלפת שם</button><span class="chint"> · Enter לשליחה, Shift+Enter לשורה חדשה</span></p>`;
+    :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · ${fixedName()?'<span>שם קבוע</span>':'<button class="clink" data-act="crename">החלפת שם</button>'}<span class="chint"> · Enter לשליחה, Shift+Enter לשורה חדשה</span></p>`;
   return `<div class="cscroll" id="cscroll">${msgs||'<p class="cempty">כאן יופיעו ההודעות. ההודעות נשמרות תמיד ולא נמחקות.</p>'}</div>${entry}`;
 }
 function chatView(p){
@@ -1341,7 +1343,7 @@ function commentsBlock(e){
   if(CM.pid!==S.cur||!CM.loaded||CM.err==='missing')return '';
   const list=CM.rows.filter(c=>c.entry_id===e.id);const me=chatName();const fid='cm-'+e.id;
   return `<section class="cmts" aria-label="הערות"><h3 class="cmh">הערות${list.length?` <span>${list.length}</span>`:''}</h3>
-  ${list.map(c=>`<div class="cmt">${avatar(c.author)}<div class="cmb"><div class="cmw"><b>${esc(c.author)}</b>${roleTag(c.role)}<span>${esc(relTime(c.created_at))}</span>${S.canEdit?`<button class="rbtn warn" data-act="cmdel" data-id="${esc(c.id)}">מחיקה</button>`:''}</div><p>${esc(c.body)}</p></div></div>`).join('')}
+  ${list.map(c=>`<div class="cmt">${avatar(c.author)}<div class="cmb"><div class="cmw"><b>${esc(c.author)}</b>${roleTag(c.role,c.author)}<span>${esc(relTime(c.created_at))}</span>${S.canEdit?`<button class="rbtn warn" data-act="cmdel" data-id="${esc(c.id)}">מחיקה</button>`:''}</div><p>${esc(c.body)}</p></div></div>`).join('')}
   <div class="cmform">${me?'':`<input id="${fid}-n" data-keep maxlength="40" placeholder="השם שלך" aria-label="השם שלך" class="cmname">`}<div class="cmrow"><textarea id="${fid}" data-keep rows="1" maxlength="3000" placeholder="${list.length?'הוספת הערה…':'יש לך הערה על העדכון? כתוב כאן…'}" aria-label="הערה"></textarea><button class="btn sm" data-act="cmsend" data-id="${esc(e.id)}">שליחה</button></div>${me?`<p class="cmme">מגיב בתור <b>${esc(me)}</b></p>`:''}</div></section>`;
 }
 async function cmSend(eid){
@@ -1351,7 +1353,7 @@ async function cmSend(eid){
   if(Date.now()-CM.last<2000)return;CM.last=Date.now();
   const{error}=await sb.from('comments').insert({project_id:S.cur,entry_id:eid,author:me,body:body.slice(0,3000)});
   if(error){toast('ההערה לא נשלחה. נסה שוב.');return}
-  lsSet('chat_name',me);keep.delete(fid);keep.delete(fid+'-n');await loadComments(S.cur);toast('ההערה נוספה, תודה!');
+  if(!fixedName())lsSet('chat_name',me);keep.delete(fid);keep.delete(fid+'-n');await loadComments(S.cur);toast('ההערה נוספה, תודה!');
 }
 /* ---------- soft UI sounds ---------- */
 const SND={ctx:null,on:lsGet('snd')!=='0',lastHover:null,lastT:0};
@@ -1463,7 +1465,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 const ROLES={research:{label:'תחקירן',email:'researcher@production.local',len:6},manager:{label:'מנהל',email:'manager@production.local',len:6},committee:{label:'ועדה רוחנית',email:'committee@production.local',len:8}};
 const PW_PREFIX='';
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
-const roleTag=r=>r?`<span class="roletag">${esc(r)}</span>`:'';
+const roleTag=(r,a)=>r&&r!==a?`<span class="roletag">${esc(r)}</span>`:'';
 let gateBusy=false,gateRole=null;
 function roleFromEmail(e){e=String(e||'').toLowerCase();for(const k in ROLES)if(ROLES[k].email===e)return ROLES[k].label;return''}
 function pickRole(k){gateRole=k;document.querySelectorAll('.rolebtn').forEach(b=>{const on=b.dataset.role===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
