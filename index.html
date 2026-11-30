@@ -80,6 +80,30 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .tblock div:first-child{border-inline-start:0}
 .tblock dt{font-size:13px;color:var(--dim)}
 .tblock dd{margin:0;font-weight:500;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:7px}
+.chip .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.chip.hot{border-color:rgba(255,154,31,.7);color:#ffc27a}
+.chip.hot .dot{background:#ff9a1f;box-shadow:0 0 8px #ff9a1f;animation:blink 1.2s ease-in-out infinite}
+.chip.done{background:rgba(61,220,132,.14);color:#7ff0b0;border-color:rgba(61,220,132,.6);font-weight:500}
+.chip.done .dot{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.sheet.is-done{border-color:rgba(61,220,132,.45)}
+.sheet.is-done::before,.sheet.is-done::after{border-color:#3ddc84}
+.sheet.is-done .mt i,.stages.is-done .mt i{background:#3ddc84!important;box-shadow:0 0 8px rgba(61,220,132,.6)!important}
+.stages.is-done .stage b{color:#7ff0b0!important}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2;box-shadow:none}}
+.feat{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);margin-bottom:28px;background:var(--glass);border:1px solid rgba(255,154,31,.55);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 0 1px rgba(255,154,31,.12),0 30px 60px rgba(0,0,0,.35);transition:transform .25s,box-shadow .25s}
+.feat:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(255,154,31,.4),0 0 40px rgba(255,154,31,.15),0 30px 60px rgba(0,0,0,.4)}
+.feat .cover{aspect-ratio:auto;height:100%;min-height:320px;border-bottom:0;border-inline-start:1px solid var(--faint)}
+.feat .cover.blank svg{width:26%}
+.fbody{padding:clamp(20px,3vw,36px) clamp(20px,3vw,36px) 0;display:flex;flex-direction:column;gap:14px}
+.fbody h3{font-size:clamp(34px,5vw,56px)}
+.fbody p{margin:0;color:var(--dim);font-size:17px;max-width:55ch}
+.fbody .meters{margin:4px 0 18px}
+.fbody .tblock{margin:auto calc(-1 * clamp(20px,3vw,36px)) 0}
+.lamp-row{display:flex;align-items:center;gap:12px}
+.lamp-row b{color:#ffc27a;font-size:18px;font-weight:700}
+.fst{font-size:13px;color:var(--dim);border:1px solid var(--faint);border-radius:999px;padding:2px 10px}
+.lamp{width:16px;height:16px;border-radius:50%;background:#ff9a1f;box-shadow:0 0 0 5px rgba(255,154,31,.18),0 0 22px #ff9a1f;animation:blink 1.2s ease-in-out infinite;flex:none}
 .add{min-height:300px;display:grid;place-items:center;border-style:dashed;cursor:pointer;font-size:20px;font-family:"Frank Ruhl Libre",serif;background:rgba(4,24,50,.35)}
 /* dimension-line meters */
 .meters{display:grid;gap:8px}
@@ -223,9 +247,9 @@ input[type=file]{padding:8px}
 .foot button{background:none;border:0;color:var(--dim);cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .load{color:var(--dim);padding:60px 0;text-align:center}
 @media(max-width:900px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.scene{grid-template-columns:1fr}.snum{border-inline-end:0;border-bottom:1px solid var(--faint);font-size:28px;padding:10px 16px;text-align:start}.sbody{padding:14px 16px 16px}.vo p{font-size:18px}.phead{grid-template-columns:1fr}.phead .cover{order:-1}.roles{grid-template-columns:1fr}.f2{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}}
+@media(max-width:700px){.feat{grid-template-columns:1fr}.feat .cover{order:-1;min-height:0;aspect-ratio:16/9;border-inline-start:0;border-bottom:1px solid var(--faint)}.scene{grid-template-columns:1fr}.snum{border-inline-end:0;border-bottom:1px solid var(--faint);font-size:28px;padding:10px 16px;text-align:start}.sbody{padding:14px 16px 16px}.vo p{font-size:18px}.phead{grid-template-columns:1fr}.phead .cover{order:-1}.roles{grid-template-columns:1fr}.f2{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}}
 @media(max-width:600px){.brand p{font-size:13px}.brand svg{width:34px;height:34px}.org img{height:38px}.top{padding:10px 14px}.stage b{font-size:32px}}
-@media(prefers-reduced-motion:reduce){.draw.go *{animation:none!important;stroke-dasharray:none!important}.sheet,.mt i{transition:none}}
+@media(prefers-reduced-motion:reduce){.lamp,.chip .dot{animation:none!important}.draw.go *{animation:none!important;stroke-dasharray:none!important}.sheet,.mt i{transition:none}}
 </style>
 </head>
 <body>
@@ -383,7 +407,8 @@ function rich(t){
   return `${pre?`<p class="pl pre">${esc(pre)}</p>`:''}<div class="script">${scenes.length>2?`<nav class="scidx" aria-label="מעבר לסצנה">${scenes.map((s,i)=>`<button data-act="jump" data-i="${i}" aria-label="סצנה ${esc(s.n)}">${esc(s.n)}</button>`).join('')}<span>${scenes.length} סצנות</span></nav>`:''}${scenes.map((s,i)=>`<section class="scene" data-sc="${i}"><div class="snum">${esc(s.n.padStart(2,'0'))}</div><div class="sbody">${s.parts.length?`<div class="shead">${s.parts.map((p,j)=>`<span${j===0?' class="k"':''}>${esc(p)}</span>`).join('')}</div>`:''}${s.blocks.map(b=>b.t==='v'?`<div class="vis"><span class="tag">${CAM}תמונה</span>${b.x.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:`<blockquote class="vo"><span class="tag">${MIC}קריינות</span>${b.x.map(x=>`<p>${esc(x)}</p>`).join('')}</blockquote>`).join('')}</div></section>`).join('')}</div>`;
 }
 function meters(st){return `<div class="meters">${STAGES.map(([k,l])=>{const v=clamp(st?.[k]);return `<div class="m${v===100?' full':''}"><span class="ml">${l}</span><span class="mt"><i style="width:${v}%"></i></span><span class="mv">${v}%</span></div>`}).join('')}</div>`}
-function chip(s){const i=STATUS.indexOf(s);return `<span class="chip${i===2||i===3?' hot':''}${i===4?' done':''}">${esc(s||'רעיון')}</span>`}
+const WORK=['פיתוח','בהפקה','פוסט־פרודקשן'];const isWork=s=>WORK.includes(s),isDone=s=>s==='הושלם';
+function chip(s){return `<span class="chip${isWork(s)?' hot':''}${isDone(s)?' done':''}">${isWork(s)||isDone(s)?'<i class="dot"></i>':''}${esc(s||'רעיון')}</span>`}
 function cover(id,big){const u=src(id);return u?`<div class="cover"><img src="${esc(u)}" alt="" loading="lazy"></div>`:`<div class="cover blank"><svg viewBox="0 0 64 64"><use href="#glyph"/></svg></div>`}
 
 function renderMode(){
@@ -398,9 +423,12 @@ function renderMode(){
 const pDate=p=>{const d=String(p.date||p.lastDate||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;return p.created?new Date(p.created).toLocaleDateString('en-CA'):''};
 function home(){
   const ps=[...S.projects].sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
-  const head=`<div class="sechead"><div><h2>הפרויקטים</h2><p>${ps.length?`${ps.length} ${ps.length===1?'פרויקט':'פרויקטים'} על שולחן השרטוט`:''}</p></div>${S.edit?`<div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div>`:''}</div>`;
+  const head=`<div class="sechead"><div><h2>הפרויקטים</h2></div>${S.edit?`<div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div>`:''}</div>`;
   if(!ps.length) return head+`<div class="empty-state"><h3>${S.edit?'השולחן עוד ריק':'עוד אין פרויקטים להצגה'}</h3><p>${S.edit?'צור את הפרויקט הראשון: שם, תקציר ותמונת שער. אחר כך מוסיפים עדכונים לפי תאריכים.':'ברגע שיעלו פרויקטים הם יופיעו כאן.'}</p>${S.edit?'<button class="btn pri" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
-  return head+`<div class="grid">${ps.map(p=>`<a class="sheet" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body">${chip(p.status)}<h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
+  const live=ps.find(p=>isWork(p.status));const rest=ps.filter(p=>p!==live);
+  const tb=p=>`<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl>`;
+  const feat=live?`<a class="feat" href="#p-${esc(live.id)}"><div class="fbody"><div class="lamp-row"><span class="lamp" aria-hidden="true"></span><b>בעבודה</b><span class="fst">${esc(live.status)}</span></div><h3>${esc(live.title||'ללא שם')}</h3>${live.logline?`<p>${esc(live.logline)}</p>`:''}${meters(live.stages)}${tb(live)}</div>${cover(live.coverId)}</a>`:'';
+  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>`<a class="sheet${isDone(p.status)?' is-done':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body">${chip(p.status)}<h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
 }
 
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -428,7 +456,7 @@ function project(){
   const es=entriesOf(p.id),sc=scriptOf(es),mi=mImgs(p),mv=mVids(p);
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
   <section class="phead"><div>${chip(p.status)}<h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
-  <section class="stages" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
+  <section class="stages${isDone(p.status)?' is-done':''}" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
   <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['img','תמונות',mi.length],['vid','סרטונים',mv.length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
   if(S.view==='script')return h+scriptView(sc);
   if(S.view==='img')return h+imgView(mi);
