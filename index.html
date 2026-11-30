@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>יומן הפקה</title>
+<title>תימור דוד | סרטים</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,13 @@ button{font:inherit;color:inherit}
 .brand svg{width:42px;height:42px;flex:none}
 .brand h1{font-size:clamp(22px,3vw,30px);font-weight:900}
 .brand p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.tend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.org{display:flex;align-items:center}
+.org img{filter:drop-shadow(0 0 14px rgba(120,170,255,.18))}
+.org img{height:54px;width:auto;display:block}
+.brand h1 .sep{color:var(--red);font-weight:500;margin:0 2px}
+.brand h1 .lt{font-weight:500;color:var(--line)}
+.brand p{font-family:"Frank Ruhl Libre",serif;font-style:normal;letter-spacing:.01em}
 .mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seg{display:flex;border:1px solid var(--faint);border-radius:999px;padding:3px;background:rgba(0,0,0,.2)}
 .seg button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;color:var(--dim)}
@@ -217,7 +224,7 @@ input[type=file]{padding:8px}
 .load{color:var(--dim);padding:60px 0;text-align:center}
 @media(max-width:900px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.scene{grid-template-columns:1fr}.snum{border-inline-end:0;border-bottom:1px solid var(--faint);font-size:28px;padding:10px 16px;text-align:start}.sbody{padding:14px 16px 16px}.vo p{font-size:18px}.phead{grid-template-columns:1fr}.phead .cover{order:-1}.roles{grid-template-columns:1fr}.f2{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}}
-@media(max-width:600px){.brand p{display:none}.top{padding:10px 14px}.stage b{font-size:32px}}
+@media(max-width:600px){.brand p{font-size:13px}.brand svg{width:34px;height:34px}.org img{height:38px}.top{padding:10px 14px}.stage b{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.draw.go *{animation:none!important;stroke-dasharray:none!important}.sheet,.mt i{transition:none}}
 </style>
 </head>
@@ -310,9 +317,9 @@ input[type=file]{padding:8px}
 <header class="top">
   <a class="brand" href="#">
     <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#glyph"/></svg>
-    <div><h1 id="siteTitle">יומן הפקה</h1><p id="siteSub">תהליך יצירת סרט, מהרעיון ועד המסך</p></div>
+    <div><h1 id="siteTitle">תימור דוד <span class="sep">|</span> <span class="lt">סרטים</span></h1><p id="siteSub">צבא של אחד, אחד של צבא</p></div>
   </a>
-  <div class="mode" id="mode"></div>
+  <div class="tend"><div class="mode" id="mode"></div><span class="org"><img src="data:image/png;base64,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" alt="2000 — מחברים את עם ישראל" width="140" height="62"></span></div>
 </header>
 
 <main id="main"><p class="load">טוען את השרטוטים…</p></main>
@@ -320,7 +327,7 @@ input[type=file]{padding:8px}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status"></div>
-<footer class="foot"><span>מתעדכן בזמן אמת</span><button data-act="login" id="loginBtn">כניסת עורך</button></footer>
+<footer class="foot"><span></span><button data-act="login" id="loginBtn">כניסת עורך</button></footer>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -382,16 +389,18 @@ function cover(id,big){const u=src(id);return u?`<div class="cover"><img src="${
 function renderMode(){
   const m=$('#mode');
   if(S.canEdit) m.innerHTML=`<div class="seg" role="group" aria-label="מצב"><button data-act="mode" data-v="1" aria-pressed="${S.edit}">עריכה</button><button data-act="mode" data-v="0" aria-pressed="${!S.edit}">תצוגת צופה</button></div>`;
-  else m.innerHTML=`<span class="badge"><i></i>עדכון חי</span>`;
+  else m.innerHTML='';
+  if(lastUpd){const d=new Date(lastUpd);if(!isNaN(d))m.insertAdjacentHTML('afterbegin',`<span class="badge">עדכון אחרון: ${esc(d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))} · ${esc(d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'}))}</span>`)}
   if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="logout">יציאה</button>');
   const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;
 }
 
+const pDate=p=>{const d=String(p.date||p.lastDate||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;return p.created?new Date(p.created).toLocaleDateString('en-CA'):''};
 function home(){
-  const ps=[...S.projects].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const ps=[...S.projects].sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
   const head=`<div class="sechead"><div><h2>הפרויקטים</h2><p>${ps.length?`${ps.length} ${ps.length===1?'פרויקט':'פרויקטים'} על שולחן השרטוט`:''}</p></div>${S.edit?`<div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div>`:''}</div>`;
   if(!ps.length) return head+`<div class="empty-state"><h3>${S.edit?'השולחן עוד ריק':'עוד אין פרויקטים להצגה'}</h3><p>${S.edit?'צור את הפרויקט הראשון: שם, תקציר ותמונת שער. אחר כך מוסיפים עדכונים לפי תאריכים.':'ברגע שיעלו פרויקטים הם יופיעו כאן.'}</p>${S.edit?'<button class="btn pri" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
-  return head+`<div class="grid">${ps.map(p=>`<a class="sheet" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body">${chip(p.status)}<h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>עדכון אחרון</dt><dd>${esc(fmt(p.lastDate))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
+  return head+`<div class="grid">${ps.map(p=>`<a class="sheet" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body">${chip(p.status)}<h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmt(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div></dl></div></a>`).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`;
 }
 
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -441,10 +450,14 @@ function project(){
   return h;
 }
 
+const OLD_T=['יומן הפקה',''],OLD_S=['תהליך יצירת סרט, מהרעיון ועד המסך',''];
+const siteTitle=()=>OLD_T.includes(String(S.meta.title||'').trim())?'תימור דוד | סרטים':S.meta.title;
+const siteSub=()=>OLD_S.includes(String(S.meta.subtitle||'').trim())?'צבא של אחד, אחד של צבא':S.meta.subtitle;
 function render(){
-  $('#siteTitle').textContent=S.meta.title||'יומן הפקה';
-  $('#siteSub').textContent=S.meta.subtitle||'תהליך יצירת סרט, מהרעיון ועד המסך';
-  document.title=S.meta.title||'יומן הפקה';
+  const T=siteTitle(),ST=siteSub();
+  $('#siteTitle').innerHTML=T.split('|').map((x,i)=>i?`<span class="lt">${esc(x.trim())}</span>`:esc(x.trim())).join(' <span class="sep">|</span> ');
+  $('#siteSub').textContent=ST;
+  document.title=T;
   renderMode();
   const m=$('#main');
   if(S.err==='config'){m.innerHTML=`<div class="empty-state"><h3>האתר עוד לא מחובר למסד הנתונים</h3><p>צריך למלא בקובץ config.js את כתובת הפרויקט ואת המפתח מ־Supabase.</p></div>`;return}
@@ -475,6 +488,7 @@ function projectForm(p){
   openModal(`<h2>${p?'עריכת פרויקט':'פרויקט חדש'}</h2>
   <div class="f"><label for="pt">שם הפרויקט</label><input id="pt" name="title" value="${esc(p?.title)}" maxlength="120"></div>
   <div class="f"><label for="pl">תקציר / לוגליין</label><textarea id="pl" name="logline" maxlength="1200">${esc(p?.logline)}</textarea></div>
+  <div class="f"><label for="pd">תאריך הפרויקט</label><input type="date" id="pd" name="date" value="${esc(p?pDate(p):today())}"><p class="note">לפי התאריך הזה נקבע הסדר בעמוד הראשי: החדש ביותר ראשון.</p></div>
   <div class="f"><label for="ps">סטטוס</label><select id="ps" name="status">${STATUS.map(s=>`<option${(p?.status||'רעיון')===s?' selected':''}>${s}</option>`).join('')}</select></div>
   <div class="f"><span class="flab">התקדמות לפי שלב</span>${STAGES.map(([k,l])=>{const v=clamp(p?.stages?.[k]);return `<div class="rng"><label for="r-${k}">${l}</label><input type="range" id="r-${k}" name="st-${k}" min="0" max="100" step="5" value="${v}"><output id="o-${k}">${v}%</output></div>`}).join('')}</div>
   ${assets?`<div class="f"><span class="flab">תמונת שער</span><div id="cov">${coverEd()}</div><input type="file" accept="image/*" data-up="cover" aria-label="העלאת תמונת שער"></div>`:''}
@@ -502,8 +516,8 @@ function syncF(){if(!F||F.kind!=='e')return;document.querySelectorAll('#panel [d
 function siteForm(){
   F={kind:'s'};
   openModal(`<h2>הגדרות האתר</h2>
-  <div class="f"><label for="st">שם האתר</label><input id="st" name="title" value="${esc(S.meta.title||'יומן הפקה')}" maxlength="80"></div>
-  <div class="f"><label for="ss">שורת משנה</label><input id="ss" name="subtitle" value="${esc(S.meta.subtitle||'תהליך יצירת סרט, מהרעיון ועד המסך')}" maxlength="160"></div>
+  <div class="f"><label for="st">שם האתר</label><input id="st" name="title" value="${esc(siteTitle())}" maxlength="80"></div>
+  <div class="f"><label for="ss">שורת משנה</label><input id="ss" name="subtitle" value="${esc(siteSub())}" maxlength="160"></div>
   <div class="box"><h3>העברת הנתונים מהאתר הקודם</h3><p class="note">בחר את קובץ ה־HTML שייצאת מהגרסה הקודמת (production-site.html). כל הפרויקטים, העדכונים והתמונות יועתקו לכאן.</p><label class="btn" style="margin-top:12px">בחירת קובץ לייבוא<input type="file" accept=".html,.htm,.json" data-imp="1" hidden></label></div>
   <div class="box"><h3>גיבוי</h3><p class="note">הורדת קובץ JSON עם כל הטקסטים והנתונים (בלי קובצי התמונות עצמם). שמור עותק מדי פעם.</p><button class="btn" data-act="backup" style="margin-top:12px">הורדת גיבוי</button></div>
   <div class="acts"><div><button class="btn pri" data-act="saveSite">שמירה</button><button class="btn" data-act="close">ביטול</button></div></div>`);
@@ -515,7 +529,8 @@ async function saveProject(){
   const stages={};STAGES.forEach(([k])=>stages[k]=clamp(val('st-'+k)));
   const title=val('title').trim();if(!title){toast('צריך שם לפרויקט');return}
   const now=Date.now();const old=S.projects.find(p=>p.id===F.id);
-  const data={title,logline:val('logline').trim(),status:val('status'),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
+  const data={title,logline:val('logline').trim(),status:val('status'),date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
+  if(old?.media)data.media=JSON.parse(JSON.stringify(old.media));
   const isNew=!F.id;const id=F.id||uid('p');
   await db.doc('projects/'+id).set(data);
   closeModal();if(isNew)location.hash='p-'+id;toast('נשמר');
@@ -561,7 +576,7 @@ async function saveVlink(){
   const cap=val('cap').trim().slice(0,140);
   await saveMedia(m=>m.videos.push({k:uid('v'),url:u,cap,added:Date.now()}));closeModal();toast('הסרטון נוסף');
 }
-async function saveSite(){await db.doc('site/meta').set({title:val('title').trim()||'יומן הפקה',subtitle:val('subtitle').trim()});closeModal();toast('נשמר')}
+async function saveSite(){await db.doc('site/meta').set({title:val('title').trim()||'תימור דוד | סרטים',subtitle:val('subtitle').trim()});closeModal();toast('נשמר')}
 
 async function upload(kind,files){
   if(!assets||!files.length)return;
@@ -584,19 +599,20 @@ async function upload(kind,files){
 }
 
 /* ---------- Supabase adapter ---------- */
-const cache=new Map(),listeners=new Set();
+const cache=new Map(),listeners=new Set(),stamps=new Map();let lastUpd=0;
+function stamp(p,t){const v=Date.parse(t);if(!isNaN(v)){stamps.set(p,v);if(v>lastUpd)lastUpd=v}}
 const parentOf=p=>p.split('/').slice(0,-1).join('/');
 function notify(){listeners.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 const mkSnap=p=>{const d=cache.get(p);return{id:p.split('/').pop(),exists:d!==undefined,data:()=>d}};
 function collSnap(c){const docs=[];cache.forEach((d,p)=>{if(parentOf(p)===c)docs.push(mkSnap(p))});return{docs,size:docs.length,empty:!docs.length}}
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function deepMerge(a,b){const o={...(a||{})};for(const k in b)o[k]=isObj(b[k])&&isObj(o[k])?deepMerge(o[k],b[k]):b[k];return o}
-async function put(path,data){const{error}=await sb.from('docs').upsert({path,collection:parentOf(path),data,updated_at:new Date().toISOString()});if(error)throw error;cache.set(path,data);notify()}
+async function put(path,data){const{error}=await sb.from('docs').upsert({path,collection:parentOf(path),data,updated_at:new Date().toISOString()});if(error)throw error;cache.set(path,data);stamp(path,new Date().toISOString());notify()}
 const DB={
   doc:path=>({
     set:d=>put(path,JSON.parse(JSON.stringify(d))),
     update:async d=>{if(!cache.has(path))throw{code:'invalid_argument'};return put(path,deepMerge(cache.get(path),JSON.parse(JSON.stringify(d))))},
-    delete:async()=>{const{error}=await sb.from('docs').delete().eq('path',path);if(error)throw error;cache.delete(path);notify()},
+    delete:async()=>{const{error}=await sb.from('docs').delete().eq('path',path);if(error)throw error;cache.delete(path);stamp(path,new Date().toISOString());notify()},
     onSnapshot(next){const f=()=>next(mkSnap(path));listeners.add(f);if(loaded)f();return()=>listeners.delete(f)}
   }),
   collection:c=>({
@@ -610,8 +626,8 @@ const ASSETS={
 };
 async function loadAll(){
   const rows=[];
-  for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
-  cache.clear();rows.forEach(r=>cache.set(r.path,r.data));loaded=true;notify();
+  for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data,updated_at').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  cache.clear();rows.forEach(r=>{cache.set(r.path,r.data);stamp(r.path,r.updated_at)});loaded=true;notify();
 }
 async function checkEditor(session){
   let ok=false;
@@ -739,7 +755,7 @@ async function init(){
   try{await loadAll()}catch(e){clearTimeout(timer);S.err='load';S.ready=true;render();return}
   clearTimeout(timer);
   sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
-    if(pl.eventType==='DELETE'){if(pl.old?.path)cache.delete(pl.old.path)}else if(pl.new?.path)cache.set(pl.new.path,pl.new.data);
+    if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
     notify();
   }).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll().catch(()=>{})});
