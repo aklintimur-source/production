@@ -155,6 +155,26 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .play svg{width:22px;height:22px;fill:var(--ink)}
 .host{font-size:13px;color:var(--dim)}
 .scsrc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px;color:var(--dim);font-size:14px}
+.board{display:grid;gap:22px}
+.bscene{background:var(--glass);border:1px solid rgba(191,224,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bhead{display:flex;gap:16px;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--faint)}
+.bnum{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:36px;line-height:1;color:var(--line);min-width:52px;font-variant-numeric:tabular-nums}
+.bmeta{display:grid;gap:8px}
+.bmeta b{font-size:18px}
+.bctx{margin:0;color:var(--dim);font-size:14px;line-height:1.6;max-width:90ch}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;padding:16px 20px 20px}
+.frame{margin:0;display:flex;flex-direction:column;gap:6px}
+.fimg{position:relative;border:1px solid rgba(191,224,255,.35);background:#03142b}
+.fimg img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;cursor:zoom-in}
+.shot{position:absolute;top:6px;right:6px;background:rgba(3,20,43,.82);border:1px solid var(--faint);border-radius:3px;padding:0 7px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--line)}
+.frame figcaption{font-size:14px;color:#cfe0f3}
+.fedit{display:grid;gap:6px}
+.fedit input,.fedit select{font-size:14px;padding:6px 8px}
+.frow{display:flex;gap:6px}
+.frow select{flex:1}
+.fname{font-size:12px;color:var(--dim);direction:ltr;text-align:right;overflow-wrap:anywhere}
+.addf{aspect-ratio:16/9;border:1px dashed rgba(191,224,255,.45);display:grid;place-items:center;cursor:pointer;color:var(--line);background:rgba(4,24,50,.35)}
+.addf:hover{border-color:var(--line);background:rgba(191,224,255,.06)}
 .tabsw{display:flex;align-items:stretch;gap:10px;margin-bottom:0}
 .tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;flex:1;scrollbar-width:thin}
 .tab{scroll-snap-align:start;flex:none;display:grid;justify-items:center;gap:0;min-width:84px;padding:10px 12px;border:1px solid var(--faint);background:var(--glass);cursor:pointer;border-radius:2px;backdrop-filter:blur(8px)}
@@ -437,6 +457,33 @@ function scriptOf(es){
   for(const e of es){for(const k of ['script','summary',...STAGES.map(x=>x[0])]){if(e[k]&&hasScenes(e[k]))return{e,k}}}
   const e=es.find(x=>x.script&&x.script.trim());return e?{e,k:'script'}:null;
 }
+const sceneKey=n=>{const v=parseInt(n,10);return isNaN(v)?'':String(v)};
+const ORD=['','ראשונה','שנייה','שלישית','רביעית','חמישית','שישית','שביעית','שמינית','תשיעית','עשירית'];
+const sceneName=k=>k?`סצנה ${ORD[+k]||k}`:'';
+const sceneFromName=n=>{const m=String(n||'').replace(/\.[^.]+$/,'').match(/(\d{1,3})/);return m?String(parseInt(m[1],10)):''};
+const natCmp=(x,y)=>String(x.name||'').localeCompare(String(y.name||''),undefined,{numeric:true,sensitivity:'base'})||(x.added||0)-(y.added||0);
+function boardGroups(p,sc){
+  const scenes=sc?parseScript(sc.e[sc.k]).scenes:[];
+  const fr=(p.media?.board||[]).filter(x=>src(x.id));
+  const map=new Map();
+  scenes.forEach(s=>{const key=sceneKey(s.n);if(!key||map.has(key))return;const vis=s.blocks.find(b=>b.t==='v');map.set(key,{key,parts:s.parts,ctx:vis?vis.x.join(' '):'',frames:[]})});
+  fr.forEach(f=>{const key=sceneKey(f.scene);if(!key)return;if(!map.has(key))map.set(key,{key,parts:[],ctx:'',frames:[]});map.get(key).frames.push(f)});
+  const groups=[...map.values()].sort((x,y)=>+x.key-+y.key);
+  groups.push({key:'',parts:[],ctx:'',frames:fr.filter(f=>!sceneKey(f.scene)),extra:true});
+  groups.forEach(g=>g.frames.sort(natCmp));
+  let i=0;groups.forEach(g=>g.frames.forEach(f=>f._i=i++));
+  return{groups,scenes,flat:groups.flatMap(g=>g.frames)};
+}
+function boardView(p,sc){
+  const{groups,flat}=boardGroups(p,sc);
+  const keys=groups.filter(g=>!g.extra).map(g=>g.key);
+  const opts=cur=>[`<option value=""${!sceneKey(cur)?' selected':''}>ללא סצנה</option>`].concat(keys.map(k=>`<option value="${k}"${sceneKey(cur)===k?' selected':''}>${esc(sceneName(k))}</option>`)).join('');
+  const show=groups.filter(g=>g.frames.length||(S.edit&&!g.extra));
+  const bar=S.edit&&assets?`<div class="mbar"><label class="btn pri">+ העלאת פריימים<input type="file" accept="image/*" multiple data-up="mboard" data-auto="1" hidden></label><p class="note">השיוך לסצנה נעשה לפי שם הקובץ: Scene_01 → סצנה ראשונה, Scene_02 → סצנה שנייה. אפשר לבחור הרבה קבצים יחד.</p></div>`:'';
+  if(!show.length)return bar+`<div class="empty-state"><h3>עוד אין סטוריבורד</h3><p>${S.edit?'העלה את תמונות הסצנות. קובץ בשם Scene_01 ייכנס אוטומטית לסצנה הראשונה.':'הפריימים של הסצנות יופיעו כאן.'}</p></div>`;
+  return bar+`<div class="board">${show.map(g=>`<section class="bscene"><header class="bhead"><span class="bnum">${g.extra?'＋':esc(g.key.padStart(2,'0'))}</span><div class="bmeta"><b>${g.extra?'פריימים בלי סצנה':esc(sceneName(g.key))}</b>${g.parts.length?`<div class="shead">${g.parts.map((x,j)=>`<span${j===0?' class="k"':''}>${esc(x)}</span>`).join('')}</div>`:''}${g.ctx?`<p class="bctx">${esc(g.ctx.length>220?g.ctx.slice(0,220)+'…':g.ctx)}</p>`:''}</div></header>
+  <div class="frames">${g.frames.map((f,j)=>`<figure class="frame"><div class="fimg"><img src="${esc(src(f.id))}" alt="${esc(f.cap||f.name||'')}" loading="lazy" data-act="lb" data-src="b" data-i="${f._i}"><span class="shot">${g.extra?j+1:g.key+'.'+(j+1)}</span></div>${S.edit?`<div class="fedit"><input data-mcap="board" data-k="${esc(f.k)}" value="${esc(f.cap)}" placeholder="תיאור השוט" aria-label="תיאור השוט"><div class="frow"><select data-mscene="${esc(f.k)}" aria-label="שיוך לסצנה">${opts(f.scene)}</select><button class="btn warn sm" data-act="mdel" data-kind="board" data-k="${esc(f.k)}">מחיקה</button></div>${f.name?`<span class="fname">${esc(f.name)}</span>`:''}</div>`:f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:''}</figure>`).join('')}${S.edit&&assets&&!g.extra?`<label class="frame addf"><input type="file" accept="image/*" multiple data-up="mboard" data-scene="${esc(g.key)}" hidden><span>+ פריימים ל${esc(sceneName(g.key))}</span></label>`:''}</div></section>`).join('')}</div>`;
+}
 const mImgs=p=>(p.media?.images||[]).filter(x=>src(x.id));
 const mVids=p=>(p.media?.videos||[]).filter(v=>v.id?src(v.id):safeUrl(v.url));
 function scriptView(sc){
@@ -458,8 +505,9 @@ function project(){
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
   <section class="phead"><div>${chip(p.status)}<h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span></div></div>${cover(p.coverId)}</section>
   <section class="stages${isDone(p.status)?' is-done':''}" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
-  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['img','תמונות',mi.length],['vid','סרטונים',mv.length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
+  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
   if(S.view==='script')return h+scriptView(sc);
+  if(S.view==='board')return h+boardView(p,sc);
   if(S.view==='img')return h+imgView(mi);
   if(S.view==='vid')return h+vidView(mv);
   if(!S.sel||!es.find(e=>e.id===S.sel)) S.sel=es[0]?.id||null;
@@ -593,7 +641,7 @@ async function delProject(){
 }
 async function saveMedia(fn){
   const p=proj();if(!p)return;
-  const media={images:(p.media?.images||[]).map(x=>({...x})),videos:(p.media?.videos||[]).map(x=>({...x}))};
+  const media={images:(p.media?.images||[]).map(x=>({...x})),videos:(p.media?.videos||[]).map(x=>({...x})),board:(p.media?.board||[]).map(x=>({...x}))};
   fn(media);await db.doc('projects/'+p.id).update({media,updated:Date.now()});
 }
 function vlinkForm(){
@@ -607,16 +655,16 @@ async function saveVlink(){
 }
 async function saveSite(){await db.doc('site/meta').set({title:val('title').trim()||'תימור דוד | סרטים',subtitle:val('subtitle').trim()});closeModal();toast('נשמר')}
 
-async function upload(kind,files){
+async function upload(kind,files,scene=''){
   if(!assets||!files.length)return;
-  if(kind==='mimg'||kind==='mvid'){
+  if(kind==='mimg'||kind==='mvid'||kind==='mboard'){
     const done=[];
-    for(const f of files){
+    for(const f of files.slice().sort((x,y)=>String(x.name).localeCompare(String(y.name),undefined,{numeric:true}))){
       if(f.size>MAXMB*1024*1024){toast('הקובץ '+(f.name||'')+` גדול מ־${MAXMB}MB. אפשר להוסיף אותו כקישור.`);continue}
       toast('מעלה '+(f.name||'קובץ')+'…');
-      try{const r=await assets.upload(f);done.push(r.id)}catch(e){toast('ההעלאה נכשלה: '+(f.name||'קובץ'))}
+      try{const r=await assets.upload(f);done.push({id:r.id,name:String(f.name||'').slice(0,120)})}catch(e){toast('ההעלאה נכשלה: '+(f.name||'קובץ'))}
     }
-    if(done.length){try{await saveMedia(m=>done.forEach(id=>kind==='mimg'?m.images.push({id,cap:'',added:Date.now()}):m.videos.push({k:uid('v'),id,cap:'',added:Date.now()})));toast('הועלה')}catch(e){toast('השמירה נכשלה')}}
+    if(done.length){try{await saveMedia(m=>done.forEach(({id,name})=>kind==='mimg'?m.images.push({id,cap:'',added:Date.now()}):kind==='mboard'?m.board.push({k:uid('b'),id,name,cap:'',scene:scene==='auto'?sceneFromName(name):String(scene||''),added:Date.now()}):m.videos.push({k:uid('v'),id,cap:'',added:Date.now()})));toast('הועלה')}catch(e){toast('השמירה נכשלה')}}
     return;
   }
   syncF();toast('מעלה…');
@@ -704,7 +752,7 @@ async function importFile(file){
   for(const p of projects){
     if(!p||!/^[A-Za-z0-9_-]+$/.test(String(p.id||'')))continue;
     const data=strip(p);data.coverId=m(p.coverId);
-    if(isObj(p.media))data.media={images:(p.media.images||[]).map(i=>({...i,id:m(i.id)})).filter(i=>i.id),videos:(p.media.videos||[]).map(v=>v.id?{...v,id:m(v.id)}:{...v}).filter(v=>v.id||safeUrl(v.url))};
+    if(isObj(p.media))data.media={images:(p.media.images||[]).map(i=>({...i,id:m(i.id)})).filter(i=>i.id),videos:(p.media.videos||[]).map(v=>v.id?{...v,id:m(v.id)}:{...v}).filter(v=>v.id||safeUrl(v.url)),board:(p.media.board||[]).map(b=>({...b,id:m(b.id)})).filter(b=>b.id)};
     await DB.doc('projects/'+p.id).set(data);pc++;
     for(const e of (entries[p.id]||[])){
       if(!e||!/^[A-Za-z0-9_-]+$/.test(String(e.id||'')))continue;
@@ -716,7 +764,7 @@ async function importFile(file){
 }
 
 /* ---------- lightbox ---------- */
-function lbOpen(kind,i){const p=proj();if(!p)return;const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
+function lbOpen(kind,i){const p=proj();if(!p)return;const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
 function lbStep(d){LB.i=(LB.i+d+LB.list.length)%LB.list.length;lbRender()}
 function lbClose(){$('#lb').classList.remove('on');LB=null}
@@ -752,13 +800,13 @@ document.addEventListener('click',ev=>{
   else if(a==='gotoEntry'){S.view='log';S.sel=t.dataset.id;render();window.scrollTo({top:0})}
   else if(a==='vlink')vlinkForm();
   else if(a==='saveVlink')busy(t,saveVlink);
-  else if(a==='mdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}const kd=t.dataset.kind,id=t.dataset.id,k=t.dataset.k;busy(t,async()=>{let gone=null;await saveMedia(m=>{if(kd==='img'){m.images=m.images.filter(x=>x.id!==id);gone=id}else{const v=m.videos.find(x=>x.k===k);gone=v?.id||null;m.videos=m.videos.filter(x=>x.k!==k)}});if(gone&&assets){try{await assets.delete(gone)}catch(e){}}toast('נמחק')})}
+  else if(a==='mdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}const kd=t.dataset.kind,id=t.dataset.id,k=t.dataset.k;busy(t,async()=>{let gone=null;await saveMedia(m=>{if(kd==='img'){m.images=m.images.filter(x=>x.id!==id);gone=id}else if(kd==='board'){const v=m.board.find(x=>x.k===k);gone=v?.id||null;m.board=m.board.filter(x=>x.k!==k)}else{const v=m.videos.find(x=>x.k===k);gone=v?.id||null;m.videos=m.videos.filter(x=>x.k!==k)}});if(gone&&assets){try{await assets.delete(gone)}catch(e){}}toast('נמחק')})}
   else if(a==='lbClose')lbClose();
   else if(a==='lbPrev')lbStep(-1);
   else if(a==='lbNext')lbStep(1);
 });
 document.addEventListener('input',ev=>{const n=ev.target.name||'';if(n.startsWith('st-')){const o=$('#o-'+n.slice(3));if(o)o.textContent=ev.target.value+'%'}});
-document.addEventListener('change',ev=>{if(ev.target.dataset?.imp&&ev.target.files[0]){const f=ev.target.files[0];ev.target.value='';toast('מייבא…');importFile(f).catch(()=>toast('הייבוא נכשל באמצע. אפשר להריץ שוב.'));return}const mc=ev.target.dataset?.mcap;if(mc){const v=ev.target.value.slice(0,200),id=ev.target.dataset.id,k=ev.target.dataset.k;saveMedia(m=>{const it=mc==='img'?m.images.find(x=>x.id===id):m.videos.find(x=>x.k===k);if(it)it.cap=v}).then(()=>toast('הכיתוב נשמר'),()=>toast('השמירה נכשלה'));return}const k=ev.target.dataset?.up;if(k){upload(k,[...ev.target.files]);ev.target.value=''}});
+document.addEventListener('change',ev=>{if(ev.target.dataset?.imp&&ev.target.files[0]){const f=ev.target.files[0];ev.target.value='';toast('מייבא…');importFile(f).catch(()=>toast('הייבוא נכשל באמצע. אפשר להריץ שוב.'));return}const mc=ev.target.dataset?.mcap;if(mc){const v=ev.target.value.slice(0,200),id=ev.target.dataset.id,k=ev.target.dataset.k;saveMedia(m=>{const it=mc==='img'?m.images.find(x=>x.id===id):mc==='board'?m.board.find(x=>x.k===k):m.videos.find(x=>x.k===k);if(it)it.cap=v}).then(()=>toast('הכיתוב נשמר'),()=>toast('השמירה נכשלה'));return}const ms=ev.target.dataset?.mscene;if(ms){const v=ev.target.value;saveMedia(m=>{const it=m.board.find(x=>x.k===ms);if(it)it.scene=v}).then(()=>toast('השיוך עודכן'),()=>toast('השמירה נכשלה'));return}const k=ev.target.dataset?.up;if(k){upload(k,[...ev.target.files],ev.target.dataset.auto?'auto':(ev.target.dataset.scene||''));ev.target.value=''}});
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'&&F?.kind==='l'&&ev.target.closest?.('#panel')){ev.preventDefault();$('[data-act=doLogin]')?.click();return}
   if(ev.key==='Escape'){if(LB)lbClose();else if($('#modal').classList.contains('on'))closeModal();return}
