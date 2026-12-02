@@ -665,6 +665,22 @@ button.tl-l:focus-visible,.tl-ed button:focus-visible{outline:2px solid var(--re
 .vday li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--faint);font-size:14px}.vday li:first-child{border-top:0}
 .vday time{font-family:var(--fm);color:var(--red);font-size:13px}.vday li small{color:var(--dim);font-size:12px;text-align:left}
 @media(max-width:600px){.vday li{grid-template-columns:46px minmax(0,1fr)}.vday li small{grid-column:2;text-align:right}}
+.ask{margin:0 0 28px}
+.askf{display:flex;align-items:center;gap:10px;padding:7px;padding-inline-start:18px;border:1px solid rgba(79,216,255,.45);border-radius:999px;background:linear-gradient(180deg,rgba(10,36,70,.78),rgba(3,16,34,.84));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 4px rgba(79,216,255,.06),0 18px 40px rgba(0,0,0,.3);transition:border-color .2s,box-shadow .2s}
+.askf:focus-within{border-color:#4fd8ff;box-shadow:0 0 0 4px rgba(79,216,255,.16),0 18px 40px rgba(0,0,0,.3)}
+.askic svg{width:22px;height:22px;fill:#4fd8ff;display:block;filter:drop-shadow(0 0 6px rgba(79,216,255,.6))}
+.askf input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink);font:inherit;font-size:16px;padding:10px 0;outline:none}
+.askf input::placeholder{color:#7fa3c6}
+.asks{width:44px;height:44px;border-radius:50%;border:0;background:#4fd8ff;color:#03121f;display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .15s}
+.asks:hover{transform:scale(1.06)}.asks:disabled{opacity:.5;cursor:wait;transform:none}
+.asks svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aska{position:relative;margin-top:12px;padding:18px 22px;border:1px solid var(--edge);border-radius:18px;background:rgba(3,16,34,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fin .25s ease}
+.askq{margin:0 0 10px;padding-inline-end:70px;color:var(--dim);font-size:14px}.askq span{color:#4fd8ff}
+.askt{line-height:1.8;font-size:16px}.askt p{margin:0 0 8px}.askt p:last-child{margin:0}.askt ul{margin:0 0 8px;padding-inline-start:22px}.askt b{color:#fff}
+.askerr{margin:0;color:#ffb3a3}
+.askdots{display:flex;gap:6px;padding:8px 0}.askdots i{width:8px;height:8px;border-radius:50%;background:#4fd8ff;animation:blink 1s ease-in-out infinite}.askdots i:nth-child(2){animation-delay:.2s}.askdots i:nth-child(3){animation-delay:.4s}
+.askx{position:absolute;top:12px;left:12px}
+@media(max-width:600px){.askf input{font-size:15px}.aska{padding:14px 16px}}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uprow input[type=file]{flex:1 1 220px}
 .pico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .sndb{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:border-color .18s,background .18s}
@@ -934,7 +950,7 @@ function homeInner(){
   const live=ps.find(p=>isWork(p.status)&&!p.private);const rest=ps.filter(p=>p!==live);
   const tb=tblock;
   const feat=live?lockWrap(`<a class="feat" href="#p-${esc(live.id)}"><div class="fbody"><div class="lamp-row"><span class="lamp" aria-hidden="true"></span><b>בעבודה</b><span class="fst">${esc(live.status)}</span></div><h3>${esc(live.title||'ללא שם')}</h3>${live.logline?`<p>${esc(live.logline)}</p>`:''}${meters(live.stages)}${tb(live)}</div>${cover(live.coverId)}</a>`,live):'';
-  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>lockWrap(`<a class="sheet${isDone(p.status)?' is-done':''}${p.private?' is-priv':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}${lockBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}${tblock(p)}</div></a>`,p)).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
+  return head+askBar()+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>lockWrap(`<a class="sheet${isDone(p.status)?' is-done':''}${p.private?' is-priv':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}${lockBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}${tblock(p)}</div></a>`,p)).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
 }
 
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -1707,6 +1723,45 @@ async function openVisitLog(){
   const days=new Map();for(const r of data){const k=new Date(r.created_at).toLocaleDateString('en-CA');if(!days.has(k))days.set(k,[]);days.get(k).push(r)}
   box.innerHTML=[...days].map(([k,rs])=>`<section class="vday"><h4>${esc(dayLabel(rs[0].created_at))} <span>${esc(new Date(rs[0].created_at).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'}))}</span><em>${rs.length} כניסות</em></h4><ol>${rs.map(r=>`<li><time>${esc(hm(r.created_at))}</time><b>${esc(whoName(r))}</b><small>${esc(r.device||'')}</small></li>`).join('')}</ol></section>`).join('');
 }
+/* ---------- ask the site (AI assistant via Edge Function "ask") ---------- */
+const ASK={q:'',a:'',busy:false,err:'',hist:[]};
+const cutT=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
+const SPARK='<svg viewBox="0 0 24 24"><path d="M12 2.5l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path d="M19 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg>',SEND_IC='<svg viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></svg>';
+function askEntries(pid){const pre='projects/'+pid+'/entries/';const out=[];for(const[k,v]of cache)if(k.startsWith(pre)&&v)out.push(v);return out.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.updated||0)-(a.updated||0))}
+function askContext(){
+  const ps=[...S.projects].filter(p=>S.canEdit||!p.private).sort((a,b)=>pDate(b).localeCompare(pDate(a)));
+  const st=stNow();
+  const L=[`היום: ${new Date().toLocaleDateString('he-IL')} · מי ששואל: ${S.canEdit?'העורך':(S.role||'צופה')}`,`רמזור העורך: ${STL[st.state].t}`,`מספר פרויקטים: ${ps.length}`];
+  for(const p of ps){
+    L.push(`\n## ${p.title||'ללא שם'}`);
+    L.push(`סטטוס: ${p.status||'רעיון'}${p.locked?' · נעול':''}${p.private?' · פרטי (רק העורך רואה)':''}${pDate(p)?' · תאריך: '+pDate(p):''}${durTxt(p)?' · אורך: '+durTxt(p):''}${+p.hours?' · שעות עבודה: '+hrsTxt(p):''}`);
+    if(p.logline)L.push('תקציר: '+cutT(p.logline,500));
+    L.push('התקדמות לפי שלב: '+STAGES.map(([k,l])=>`${l} ${clamp(p.stages?.[k])}%`).join(', ')+` · התקדמות כוללת ${avg(p.stages)}%`);
+    const sc=storyOf(p);if(sc.length)L.push(`עלילה: ${sc.length} סצנות (${sc.slice(0,20).map((s,i)=>(i+1)+'. '+cutT(s.title,60)).join('; ')})`);
+    if(p.film&&safeUrl(p.film.url))L.push('הסרט הגמור: יש קישור בלשונית "הסרט"');
+    const es=askEntries(p.id).slice(0,10);
+    if(es.length){L.push('עדכונים אחרונים ביומן:');for(const e of es){const hid=e.hide||[];const parts=STAGES.filter(([k])=>e[k]&&!hid.includes(k)).map(([k,l])=>l+': '+cutT(e[k],220));L.push(`- ${e.date||''}${e.headline?' · '+cutT(e.headline,120):''}${e.summary?' — '+cutT(e.summary,400):''}${parts.length?' | '+parts.join(' | '):''}${e.next?' | מה הלאה: '+cutT(e.next,200):''}${hid.length?' | לא רלוונטי: '+hid.map(k=>(STAGES.find(x=>x[0]===k)||[])[1]).filter(Boolean).join(', '):''}`)}}
+    else L.push('אין עדכונים ביומן.');
+  }
+  return L.join('\n').slice(0,38000);
+}
+async function askSend(){
+  const inp=$('#ask-q');const q=(inp?.value||'').trim();if(!q||ASK.busy)return;
+  ASK.busy=true;ASK.err='';ASK.q=q;ASK.a='';keep.set('ask-q','');if(inp)inp.value='';render();
+  try{
+    if(!sb?.functions)throw new Error('fail');
+    const{data,error}=await sb.functions.invoke('ask',{body:{question:q,context:askContext(),history:ASK.hist.slice(-6)}});
+    if(error){let code='';try{const j=await error.context?.json?.();code=j?.error||''}catch(e){}throw new Error(code||'fail')}
+    if(!data?.answer)throw new Error('fail');
+    ASK.a=String(data.answer);ASK.hist.push({role:'user',content:q},{role:'assistant',content:ASK.a});ASK.hist=ASK.hist.slice(-6);
+  }catch(e){ASK.err=e.message==='nokey'?'העוזר עוד לא חובר לשירות. העורך צריך להוסיף מפתח OpenAI.':e.message==='openai'?'השירות לא ענה כרגע. נסו שוב בעוד רגע.':'לא הצלחנו לקבל תשובה. נסו שוב.'}
+  finally{ASK.busy=false;render();setTimeout(()=>$('#ask-q')?.focus({preventScroll:true}),30)}
+}
+function askMd(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*(?:[-•*]|\d+[.)])\s+/.test(l)?'<li>'+l.replace(/^\s*(?:[-•*]|\d+[.)])\s+/,'')+'</li>':l.trim()?'<p>'+l+'</p>':'').join('').replace(/(?:<li>.*?<\/li>)+/g,m=>'<ul>'+m+'</ul>')}
+function askBar(){
+  const show=ASK.busy||ASK.a||ASK.err;
+  return `<section class="ask" aria-label="שאלו את העוזר"><form class="askf" data-ask><span class="askic" aria-hidden="true">${SPARK}</span><input id="ask-q" data-keep maxlength="1000" autocomplete="off" enterkeyhint="send" placeholder="שאלו כל דבר על הפרויקטים… למשל: מה זה אומר שהקריינות ב־50%?" aria-label="שאלה על הפרויקטים"><button class="asks" type="submit" ${ASK.busy?'disabled':''} aria-label="שליחת השאלה">${SEND_IC}</button></form>${show?`<div class="aska" aria-live="polite">${!ASK.busy?'<button class="rbtn askx" data-act="askclear">ניקוי</button>':''}${ASK.q?`<p class="askq"><span>שאלת:</span> ${esc(ASK.q)}</p>`:''}${ASK.busy?'<div class="askdots" aria-label="חושב…"><i></i><i></i><i></i></div>':ASK.err?`<p class="askerr">${esc(ASK.err)}</p>`:`<div class="askt">${askMd(ASK.a)}</div>`}</div>`:''}</section>`;
+}
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;if(kind==='s'){const all=(storyOf(p)[S.ss]?.refs||[]).map((r,j)=>({id:r.id,cap:'\u2066@Image'+(j+1)+'\u2069'+(r.label?' · '+r.label:'')}));i=all.slice(0,i).filter(x=>src(x.id)).length;LB={list:all.filter(x=>src(x.id)),i};if(!LB.list[i]||!src(all.filter(x=>src(x.id))[i]?.id)){LB=null;return}lbRender();$('#lb').classList.add('on');return}const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
@@ -1734,6 +1789,7 @@ document.addEventListener('click',ev=>{
   else if(a==='login')loginForm();
   else if(a==='doLogin')busy(t,doLogin);
   else if(a==='logout')doLogout();
+  else if(a==='askclear'){ASK.q='';ASK.a='';ASK.err='';ASK.hist=[];render()}
   else if(a==='onl'){PR.open=!PR.open;renderMode()}
   else if(a==='vlog')openVisitLog();
   else if(a==='delEntry'||a==='delProject'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת למחיקה סופית';return}busy(t,a==='delEntry'?delEntry:delProject)}
@@ -1845,6 +1901,7 @@ async function tryGate(){
 document.querySelectorAll('.rolebtn').forEach(b=>b.addEventListener('click',()=>pickRole(b.dataset.role)));
 $('#pw').addEventListener('input',e=>{const p=e.target;p.classList.remove('err');$('#lockMsg').textContent='';drawStars(p.value.length);if(gateRole&&p.value.length>=ROLES[gateRole].len)tryGate()});
 $('#lockbox').addEventListener('submit',e=>{e.preventDefault();tryGate()});
+document.addEventListener('submit',e=>{if(e.target.matches&&e.target.matches('[data-ask]')){e.preventDefault();askSend()}});
 /* ---------- init ---------- */
 async function init(){
   if(!window.supabase||!CFG.url||!CFG.key||/XXXX|PASTE/.test(CFG.url+CFG.key)){S.err='config';S.ready=true;render();return}
