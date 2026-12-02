@@ -703,6 +703,26 @@ button.tl-l:focus-visible,.tl-ed button:focus-visible{outline:2px solid var(--re
 .mnwhere{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:13px}
 .mnok{min-width:170px;font-size:16px;padding:12px 22px}
 @media(prefers-reduced-motion:reduce){.mnbox,.mnbell{animation:none}}
+.mnov{background:rgba(30,2,6,.78)}
+.mnbox{border-color:#ff4d5e;background:linear-gradient(180deg,rgba(96,10,20,.98),rgba(38,4,10,.99));box-shadow:0 0 0 6px rgba(255,77,94,.14),0 0 60px rgba(255,40,60,.25),0 40px 100px rgba(0,0,0,.6)}
+.mnwarn{width:86px;margin:0 auto 12px;filter:drop-shadow(0 0 18px rgba(255,204,0,.55));animation:mnshake .9s ease .4s 2}
+.mnwarn svg{display:block;width:100%;height:auto}
+@keyframes mnshake{15%{transform:rotate(-8deg)}30%{transform:rotate(7deg)}45%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}}
+.mnbox h2{color:#fff}
+.mnsub{color:#ffc2c8}
+.mnbox li{border-color:rgba(255,120,130,.35);background:rgba(20,2,6,.55)}
+.mnbox .mnwho time,.mnbox .mnwhere{color:#ffb3ba}
+.mnbox .mtag{color:#ffd84d;background:rgba(255,204,0,.16)}
+.mnfoot{display:grid;justify-items:center;gap:14px}
+.mnack{display:flex;align-items:center;gap:12px;padding:12px 18px;border:2px dashed rgba(255,204,0,.6);border-radius:14px;background:rgba(255,204,0,.07);color:#fff;font-size:16px;font-weight:600;cursor:pointer;text-align:right;transition:border-color .2s,background .2s}
+.mnack.on{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.12)}
+.mnack input{width:22px;height:22px;accent-color:#22c55e;flex:none;cursor:pointer}
+.mnok{min-width:170px;background:#ff4d5e;border-color:#ff4d5e;color:#fff;font-weight:600}
+.mnok:disabled,.mnbox [data-mngo]:disabled{opacity:.4;cursor:not-allowed}
+.mndone{display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:rgba(34,197,94,.15);border:1px solid #22c55e;animation:mnpop .4s cubic-bezier(.2,1.5,.4,1)}
+.mndone svg{width:30px;height:30px}.mndone b{color:#4ade80;font-size:20px;font-weight:600}
+body.mnlock{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.mnwarn,.mndone{animation:none}}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uprow input[type=file]{flex:1 1 220px}
 .pico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .sndb{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:border-color .18s,background .18s}
@@ -1083,7 +1103,7 @@ function project(){
   if(!e) return h+`<div class="empty-state"><h3>עוד אין עדכונים</h3><p>${S.edit?'כל עדכון הוא לשונית לפי תאריך: מה התקדם בהפקה, בתסריט, בקריינות ובתמונות.':'העדכונים הראשונים יופיעו כאן בקרוב.'}</p>${S.edit?'<button class="btn pri" data-act="newEntry">+ עדכון ראשון</button>':''}</div>`;
   const hid=Array.isArray(e.hide)?e.hide:[];
   const roles=STAGES.filter(([k])=>!hid.includes(k)&&(S.edit||e[k]));
-  const hiddenRow=S.edit&&hid.length?`<p class="hidrow">לא רלוונטי בעדכון הזה: ${STAGES.filter(([k])=>hid.includes(k)).map(([k,l])=>`<button class="hidchip" data-act="unhideRole" data-k="${k}" title="החזרה">${l} ↺</button>`).join('')}</p>`:'';
+  const hiddenRow='';
   const imgs=(e.images||[]).filter(i=>src(i.id));
   const links=(e.links||[]).filter(l=>safeUrl(l.url));
   h+=`<article class="entry" role="tabpanel"><div class="ehead"><span class="edate">${esc(fmtLong(e.date))}</span>${S.edit?'<button class="btn" data-act="editEntry">עריכת העדכון</button>':''}</div>
@@ -1825,13 +1845,22 @@ const BELL='<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.
 function showMentions(list){
   $('#mnov')?.remove();const n=list.length,me=myRole();
   const where=r=>{const p=S.projects.find(x=>x.id===r.project_id);return (p?.title?'“'+p.title+'” · ':'')+(r.kind==='chat'?'בצ\'אט':'בהערה ביומן')};
-  const el=document.createElement('div');el.id='mnov';el.className='mnov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','mnh');
-  el.innerHTML=`<div class="mnbox"><div class="mnbell" aria-hidden="true">${BELL}</div><h2 id="mnh">תייגו אותך${n>1?` · ${n} פעמים`:''}</h2><p class="mnsub">${n>1?'ענו לך':'מישהו ענה לך'} בזמן שלא היית באתר</p><ol>${list.slice(0,6).map(r=>`<li><div class="mnwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}<time>${esc(dayLabel(r.created_at))} · ${esc(hm(r.created_at))}</time></div><p class="mnbody">${mtagHtml(cutT(r.body,500))}</p><div class="mnwhere"><span>${esc(where(r))}</span><button class="btn sm" data-mngo="${esc(r.kind)}" data-pid="${esc(r.project_id)}">מעבר להודעה ←</button></div></li>`).join('')}</ol>${n>6?`<p class="note">ועוד ${n-6} תיוגים קודמים</p>`:''}<button class="btn pri mnok" data-mnok>הבנתי</button></div>`;
-  document.body.append(el);setTimeout(()=>el.querySelector('[data-mnok]')?.focus(),60);
-  const done=()=>{lsSet('mention_seen_'+me,String(Date.now()));el.remove();document.removeEventListener('keydown',esc_)};
-  const esc_=e=>{if(e.key==='Escape')done()};document.addEventListener('keydown',esc_);
-  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-mnok]')){done();return}const g=e.target.closest('[data-mngo]');if(g){const kind=g.dataset.mngo,pid=g.dataset.pid;done();location.hash='#p-'+pid;setTimeout(()=>{S.view=kind==='chat'?'chat':'log';render()},120)}});
+  const el=document.createElement('div');el.id='mnov';el.className='mnov';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','mnh');
+  el.innerHTML=`<div class="mnbox"><div class="mnwarn" aria-hidden="true">${WARN_IC}</div><h2 id="mnh">תייגו אותך${n>1?` · ${n} פעמים`:''}</h2><p class="mnsub">${n>1?'ענו לך':'מישהו ענה לך'} בזמן שלא היית באתר</p><ol>${list.slice(0,6).map(r=>`<li><div class="mnwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}<time>${esc(dayLabel(r.created_at))} · ${esc(hm(r.created_at))}</time></div><p class="mnbody">${mtagHtml(cutT(r.body,500))}</p><div class="mnwhere"><span>${esc(where(r))}</span><button class="btn sm" data-mngo="${esc(r.kind)}" data-pid="${esc(r.project_id)}" disabled>מעבר להודעה ←</button></div></li>`).join('')}</ol>${n>6?`<p class="note">ועוד ${n-6} תיוגים קודמים</p>`:''}<div class="mnfoot"><label class="mnack"><input type="checkbox" id="mnchk"><span>קיבלתי את ההתראה, אני מאשר שקראתי</span></label><button class="btn mnok" data-mnok disabled>אישור</button></div></div>`;
+  document.body.append(el);document.body.classList.add('mnlock');setTimeout(()=>$('#mnchk')?.focus(),80);
+  const chk=el.querySelector('#mnchk');
+  chk.addEventListener('change',()=>{el.querySelectorAll('[data-mnok],[data-mngo]').forEach(b=>b.disabled=!chk.checked);el.querySelector('.mnack').classList.toggle('on',chk.checked)});
+  let acked=false;
+  const ack=async()=>{if(acked)return;acked=true;lsSet('mention_seen_'+me,String(Date.now()));try{await sb.from('access_log').insert({device:`אישר קריאת ${n>1?n+' תיוגים':'תיוג'}`})}catch(e){}};
+  const close=()=>{el.remove();document.body.classList.remove('mnlock')};
+  el.addEventListener('click',async e=>{
+    if(!chk.checked)return;
+    if(e.target.closest('[data-mnok]')){await ack();el.querySelector('.mnfoot').innerHTML=`<div class="mndone" role="status">${OK_IC}<b>תועד</b></div>`;setTimeout(close,1500);return}
+    const g=e.target.closest('[data-mngo]');if(g){const kind=g.dataset.mngo,pid=g.dataset.pid;await ack();close();location.hash='#p-'+pid;setTimeout(()=>{S.view=kind==='chat'?'chat':'log';render()},120)}
+  });
 }
+const WARN_IC='<svg viewBox="0 0 64 58"><path d="M28.5 4.5a4 4 0 0 1 7 0l26 46a4 4 0 0 1-3.5 6H6a4 4 0 0 1-3.5-6z" fill="#ffcc00" stroke="#b38600" stroke-width="2" stroke-linejoin="round"/><path d="M32 19v19" stroke="#2b1d00" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#2b1d00"/></svg>';
+const OK_IC='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#22c55e"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;if(kind==='s'){const all=(storyOf(p)[S.ss]?.refs||[]).map((r,j)=>({id:r.id,cap:'\u2066@Image'+(j+1)+'\u2069'+(r.label?' · '+r.label:'')}));i=all.slice(0,i).filter(x=>src(x.id)).length;LB={list:all.filter(x=>src(x.id)),i};if(!LB.list[i]||!src(all.filter(x=>src(x.id))[i]?.id)){LB=null;return}lbRender();$('#lb').classList.add('on');return}const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
