@@ -681,6 +681,28 @@ button.tl-l:focus-visible,.tl-ed button:focus-visible{outline:2px solid var(--re
 .askdots{display:flex;gap:6px;padding:8px 0}.askdots i{width:8px;height:8px;border-radius:50%;background:#4fd8ff;animation:blink 1s ease-in-out infinite}.askdots i:nth-child(2){animation-delay:.2s}.askdots i:nth-child(3){animation-delay:.4s}
 .askx{position:absolute;top:12px;left:12px}
 @media(max-width:600px){.askf input{font-size:15px}.aska{padding:14px 16px}}
+.mtag{color:#4fd8ff;font-weight:600;background:rgba(79,216,255,.13);border-radius:5px;padding:0 3px}
+.mine .mtag{color:#03121f;background:rgba(255,255,255,.55)}
+.mpop{position:fixed;z-index:80;min-width:220px;max-width:280px;padding:6px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(180deg,rgba(10,30,56,.98),rgba(3,14,30,.99));box-shadow:0 18px 40px rgba(0,0,0,.5);display:grid;gap:2px;animation:fin .15s ease}
+.mph{margin:2px 8px 4px;color:var(--dim);font-size:11px}
+.mpop button{display:flex;align-items:center;gap:9px;padding:7px 9px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:right;cursor:pointer}
+.mpop button.on,.mpop button:hover{background:rgba(79,216,255,.15)}
+.mpop .ava{width:26px;height:26px;font-size:12px;flex:none}.mpop b{font-weight:600}.mpop small{color:var(--dim);margin-inline-start:auto;font-size:12px}
+.mnov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(1,8,18,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fin .25s ease}
+.mnbox{width:min(640px,100%);max-height:88vh;overflow:auto;padding:32px 30px 26px;border:1px solid rgba(79,216,255,.55);border-radius:26px;background:linear-gradient(180deg,rgba(12,38,72,.98),rgba(3,14,30,.99));box-shadow:0 0 0 6px rgba(79,216,255,.08),0 40px 100px rgba(0,0,0,.6);text-align:center;animation:mnpop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes mnpop{from{opacity:0;transform:translateY(26px) scale(.93)}}
+.mnbell{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(79,216,255,.15);color:#4fd8ff;box-shadow:0 0 30px rgba(79,216,255,.35);animation:mnring 1.1s ease .45s 2}
+.mnbell svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes mnring{20%{transform:rotate(15deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.mnbox h2{margin:0;font-size:clamp(28px,4.4vw,40px);font-weight:300;line-height:1.2}
+.mnsub{margin:8px 0 22px;color:var(--dim);font-size:15px}
+.mnbox ol{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px;text-align:right}
+.mnbox li{padding:16px 18px;border:1px solid var(--edge);border-radius:16px;background:rgba(2,12,26,.62)}
+.mnwho{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mnwho b{font-weight:600}.mnwho time{margin-inline-start:auto;color:var(--dim);font-size:12px}
+.mnbody{margin:12px 0;font-size:18px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+.mnwhere{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:13px}
+.mnok{min-width:170px;font-size:16px;padding:12px 22px}
+@media(prefers-reduced-motion:reduce){.mnbox,.mnbell{animation:none}}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uprow input[type=file]{flex:1 1 220px}
 .pico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .sndb{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:border-color .18s,background .18s}
@@ -1452,7 +1474,7 @@ function chatInner(){
   const me=chatName();let lastDay='',prev=null;
   const msgs=CH.rows.map(r=>{const day=dayLabel(r.created_at);let out='';if(day!==lastDay){out+=`<div class="cday"><span>${esc(day)}</span></div>`;lastDay=day;prev=null}
     const mine=me&&r.author===me;const cont=prev&&prev.author===r.author&&(new Date(r.created_at)-new Date(prev.created_at))<5*60e3;prev=r;
-    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${esc(r.body)}</p><time>${esc(hm(r.created_at))}</time></div></div>`}).join('');
+    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${mtagHtml(r.body)}</p><time>${esc(hm(r.created_at))}</time></div></div>`}).join('');
   const entry=!me||CH.renaming?`<div class="cname"><label for="chat-name">${CH.renaming?'השם החדש שלך':'כדי לכתוב בצ\'אט, כתוב את השם שלך (פעם אחת בלבד)'}</label><div class="crow"><input id="chat-name" data-keep maxlength="40" value="${esc(CH.renaming?me:'')}" placeholder="השם שלך" autocomplete="name"><button class="btn cbtn" data-act="cname">${CH.renaming?'שמירה':'כניסה לצ\'אט'}</button>${CH.renaming?'<button class="btn" data-act="cnamex">ביטול</button>':''}</div></div>`
     :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · ${fixedName()?'<span>שם קבוע</span>':'<button class="clink" data-act="crename">החלפת שם</button>'}<span class="chint"> · Enter לשליחה, Shift+Enter לשורה חדשה</span></p>`;
   return `<div class="cscroll" id="cscroll">${msgs||'<p class="cempty">כאן יופיעו ההודעות. ההודעות נשמרות תמיד ולא נמחקות.</p>'}</div>${entry}`;
@@ -1490,7 +1512,7 @@ function commentsBlock(e){
   if(CM.pid!==S.cur||!CM.loaded||CM.err==='missing')return '';
   const list=CM.rows.filter(c=>c.entry_id===e.id);const me=chatName();const fid='cm-'+e.id;
   return `<section class="cmts" aria-label="הערות"><h3 class="cmh">הערות${list.length?` <span>${list.length}</span>`:''}</h3>
-  ${list.map(c=>`<div class="cmt">${avatar(c.author)}<div class="cmb"><div class="cmw"><b>${esc(c.author)}</b>${roleTag(c.role,c.author)}<span>${esc(relTime(c.created_at))}</span>${S.canEdit?`<button class="rbtn warn" data-act="cmdel" data-id="${esc(c.id)}">מחיקה</button>`:''}</div><p>${esc(c.body)}</p></div></div>`).join('')}
+  ${list.map(c=>`<div class="cmt">${avatar(c.author)}<div class="cmb"><div class="cmw"><b>${esc(c.author)}</b>${roleTag(c.role,c.author)}<span>${esc(relTime(c.created_at))}</span>${S.canEdit?`<button class="rbtn warn" data-act="cmdel" data-id="${esc(c.id)}">מחיקה</button>`:''}</div><p>${mtagHtml(c.body)}</p></div></div>`).join('')}
   <div class="cmform">${me?'':`<input id="${fid}-n" data-keep maxlength="40" placeholder="השם שלך" aria-label="השם שלך" class="cmname">`}<div class="cmrow"><textarea id="${fid}" data-keep rows="1" maxlength="3000" placeholder="${list.length?'הוספת הערה…':'יש לך הערה על העדכון? כתוב כאן…'}" aria-label="הערה"></textarea><button class="btn sm" data-act="cmsend" data-id="${esc(e.id)}">שליחה</button></div>${me?`<p class="cmme">מגיב בתור <b>${esc(me)}</b></p>`:''}</div></section>`;
 }
 async function cmSend(eid){
@@ -1762,6 +1784,54 @@ function askBar(){
   const show=ASK.busy||ASK.a||ASK.err;
   return `<section class="ask" aria-label="שאלו את העוזר"><form class="askf" data-ask><span class="askic" aria-hidden="true">${SPARK}</span><input id="ask-q" data-keep maxlength="1000" autocomplete="off" enterkeyhint="send" placeholder="שאלו כל דבר על הפרויקטים… למשל: מה זה אומר שהקריינות ב־50%?" aria-label="שאלה על הפרויקטים"><button class="asks" type="submit" ${ASK.busy?'disabled':''} aria-label="שליחת השאלה">${SEND_IC}</button></form>${show?`<div class="aska" aria-live="polite">${!ASK.busy?'<button class="rbtn askx" data-act="askclear">ניקוי</button>':''}${ASK.q?`<p class="askq"><span>שאלת:</span> ${esc(ASK.q)}</p>`:''}${ASK.busy?'<div class="askdots" aria-label="חושב…"><i></i><i></i><i></i></div>':ASK.err?`<p class="askerr">${esc(ASK.err)}</p>`:`<div class="askt">${askMd(ASK.a)}</div>`}</div>`:''}</section>`;
 }
+/* ---------- @mentions: autocomplete in chat + comments, big popup on next visit ---------- */
+const MTAGS=[{role:'תחקירן',t:'@תחקירן',al:[]},{role:'מנהל',t:'@מנהל',al:['@עידן']},{role:'ועדה רוחנית',t:'@ועדה רוחנית',al:['@הרב ענבה','@הרב']},{role:'עורך',t:'@עורך',al:['@תימור']}];
+const myRole=()=>S.canEdit?'עורך':(S.role||'');
+const mName=r=>r==='עורך'?'תימור':(FIXED_NAMES[r]&&FIXED_NAMES[r]!==r?FIXED_NAMES[r]:'');
+function mentionRoles(body){const s=String(body||'');const out=new Set();for(const m of MTAGS)if([m.t,...m.al].some(x=>s.includes(x)))out.add(m.role);return out}
+const MT_RE=new RegExp('('+MTAGS.flatMap(m=>[m.t,...m.al]).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+const mtagHtml=body=>esc(body).replace(MT_RE,'<b class="mtag">$1</b>');
+const MP={el:null,ta:null,start:0,opts:[],i:0};
+function mpClose(){MP.el?.remove();MP.el=null;MP.ta=null;MP.i=0}
+function mpCheck(ta){
+  const pos=ta.selectionStart,before=ta.value.slice(0,pos);const m=before.match(/(^|\s)@([^\s@]{0,14})$/);if(!m){mpClose();return}
+  const q=m[2],me=myRole();const opts=MTAGS.filter(x=>x.role!==me&&[x.t,...x.al].some(a=>a.slice(1).startsWith(q)));if(!opts.length){mpClose();return}
+  if(MP.ta!==ta)MP.i=0;MP.ta=ta;MP.start=pos-q.length-1;MP.opts=opts;MP.i=Math.min(MP.i,opts.length-1);mpDraw();
+}
+function mpDraw(){
+  if(!MP.ta||!MP.ta.isConnected){mpClose();return}
+  if(!MP.el){MP.el=document.createElement('div');MP.el.className='mpop';MP.el.setAttribute('role','listbox');MP.el.setAttribute('aria-label','תיוג');document.body.append(MP.el);MP.el.addEventListener('mousedown',e=>{const b=e.target.closest('[data-mi]');if(b){e.preventDefault();mpPick(+b.dataset.mi)}})}
+  MP.el.innerHTML='<p class="mph">תיוג</p>'+MP.opts.map((o,i)=>`<button type="button" data-mi="${i}" role="option" aria-selected="${i===MP.i}" class="${i===MP.i?'on':''}"><span class="ava" style="--h:${hue(o.role)}">${esc(o.role.charAt(0))}</span><b>${esc(o.t)}</b>${mName(o.role)?`<small>${esc(mName(o.role))}</small>`:''}</button>`).join('');
+  const r=MP.ta.getBoundingClientRect(),h=MP.el.offsetHeight,w=MP.el.offsetWidth;
+  MP.el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';MP.el.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px';
+}
+function mpPick(i){const o=MP.opts[i],ta=MP.ta;if(!o||!ta)return;const pos=ta.selectionStart,v=ta.value;ta.value=v.slice(0,MP.start)+o.t+' '+v.slice(pos);const np=MP.start+o.t.length+1;mpClose();ta.focus();ta.setSelectionRange(np,np);ta.dispatchEvent(new Event('input',{bubbles:true}))}
+const MN={busy:false,t:0};
+const mSeenKey=()=>'mention_seen_'+myRole();
+async function checkMentions(){
+  const role=myRole();if(!sb||!role||MN.busy)return;MN.busy=true;
+  try{
+    const seen=+(lsGet(mSeenKey())||0)||Date.now()-7*864e5;const iso=new Date(seen).toISOString();
+    const [a,b]=await Promise.all([
+      sb.from('chat').select('id,project_id,author,role,body,created_at').gt('created_at',iso).order('created_at',{ascending:false}).limit(300),
+      sb.from('comments').select('id,project_id,entry_id,author,role,body,created_at').gt('created_at',iso).order('created_at',{ascending:false}).limit(300)]);
+    const list=[...(a.data||[]).map(r=>({...r,kind:'chat'})),...(b.data||[]).map(r=>({...r,kind:'cmt'}))]
+      .filter(r=>r.role!==role&&mentionRoles(r.body).has(role)).sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at));
+    if(list.length)showMentions(list);
+  }catch(e){}finally{MN.busy=false}
+}
+function mentionLive(r){if(!r||!r.body)return;const me=myRole();if(me&&r.role!==me&&mentionRoles(r.body).has(me)){clearTimeout(MN.t);MN.t=setTimeout(checkMentions,700)}}
+const BELL='<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+function showMentions(list){
+  $('#mnov')?.remove();const n=list.length,me=myRole();
+  const where=r=>{const p=S.projects.find(x=>x.id===r.project_id);return (p?.title?'“'+p.title+'” · ':'')+(r.kind==='chat'?'בצ\'אט':'בהערה ביומן')};
+  const el=document.createElement('div');el.id='mnov';el.className='mnov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','mnh');
+  el.innerHTML=`<div class="mnbox"><div class="mnbell" aria-hidden="true">${BELL}</div><h2 id="mnh">תייגו אותך${n>1?` · ${n} פעמים`:''}</h2><p class="mnsub">${n>1?'ענו לך':'מישהו ענה לך'} בזמן שלא היית באתר</p><ol>${list.slice(0,6).map(r=>`<li><div class="mnwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}<time>${esc(dayLabel(r.created_at))} · ${esc(hm(r.created_at))}</time></div><p class="mnbody">${mtagHtml(cutT(r.body,500))}</p><div class="mnwhere"><span>${esc(where(r))}</span><button class="btn sm" data-mngo="${esc(r.kind)}" data-pid="${esc(r.project_id)}">מעבר להודעה ←</button></div></li>`).join('')}</ol>${n>6?`<p class="note">ועוד ${n-6} תיוגים קודמים</p>`:''}<button class="btn pri mnok" data-mnok>הבנתי</button></div>`;
+  document.body.append(el);setTimeout(()=>el.querySelector('[data-mnok]')?.focus(),60);
+  const done=()=>{lsSet('mention_seen_'+me,String(Date.now()));el.remove();document.removeEventListener('keydown',esc_)};
+  const esc_=e=>{if(e.key==='Escape')done()};document.addEventListener('keydown',esc_);
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-mnok]')){done();return}const g=e.target.closest('[data-mngo]');if(g){const kind=g.dataset.mngo,pid=g.dataset.pid;done();location.hash='#p-'+pid;setTimeout(()=>{S.view=kind==='chat'?'chat':'log';render()},120)}});
+}
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;if(kind==='s'){const all=(storyOf(p)[S.ss]?.refs||[]).map((r,j)=>({id:r.id,cap:'\u2066@Image'+(j+1)+'\u2069'+(r.label?' · '+r.label:'')}));i=all.slice(0,i).filter(x=>src(x.id)).length;LB={list:all.filter(x=>src(x.id)),i};if(!LB.list[i]||!src(all.filter(x=>src(x.id))[i]?.id)){LB=null;return}lbRender();$('#lb').classList.add('on');return}const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
@@ -1904,6 +1974,11 @@ $('#lockbox').addEventListener('submit',e=>{e.preventDefault();tryGate()});
 /* editor code: type digits on the login screen (or tap the logo on a phone) */
 document.addEventListener('keydown',e=>{const g=$('#gate');if(!g||g.hidden||gateRole||e.ctrlKey||e.metaKey||e.altKey||!/^\d$/.test(e.key))return;e.preventDefault();pickRole('editor');const p=$('#pw');p.value=e.key;drawStars(1)});
 $('.gbrand')?.addEventListener('click',()=>{if(!gateRole)pickRole('editor')});
+/* @mention autocomplete */
+document.addEventListener('input',e=>{const ta=e.target;if(ta.matches&&ta.matches('#chat-input,textarea[id^="cm-"]'))mpCheck(ta)});
+document.addEventListener('keydown',e=>{if(!MP.el||e.target!==MP.ta)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();MP.i=(MP.i+(e.key==='ArrowDown'?1:-1)+MP.opts.length)%MP.opts.length;mpDraw()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();mpPick(MP.i)}else if(e.key==='Escape'){e.stopPropagation();mpClose()}},true);
+document.addEventListener('focusout',e=>{if(e.target===MP.ta)setTimeout(()=>{if(MP.ta&&document.activeElement!==MP.ta)mpClose()},150)});
+addEventListener('resize',()=>{if(MP.el)mpDraw()});
 document.addEventListener('submit',e=>{if(e.target.matches&&e.target.matches('[data-ask]')){e.preventDefault();askSend()}});
 /* ---------- init ---------- */
 async function init(){
@@ -1924,8 +1999,8 @@ async function startApp(){
   const timer=setTimeout(()=>{if(!S.ready){S.err='slow';render()}},10000);
   try{await loadAll()}catch(e){clearTimeout(timer);S.err='load';S.ready=true;render();return}
   clearTimeout(timer);
-  let ct=null;sb.channel('comments-live').on('postgres_changes',{event:'*',schema:'public',table:'comments'},pl=>{const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(ct);ct=setTimeout(()=>loadComments(S.cur),250)}).subscribe();
-  sb.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>{todayAdd(pl.new);chatAppend(pl.new)}).subscribe();
+  let ct=null;sb.channel('comments-live').on('postgres_changes',{event:'*',schema:'public',table:'comments'},pl=>{if(pl.eventType==='INSERT')mentionLive(pl.new);const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(ct);ct=setTimeout(()=>loadComments(S.cur),250)}).subscribe();
+  sb.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>{todayAdd(pl.new);mentionLive(pl.new);chatAppend(pl.new)}).subscribe();
   let rt=null;sb.channel('research-live').on('postgres_changes',{event:'*',schema:'public',table:'research'},pl=>{const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(rt);rt=setTimeout(()=>loadResearch(S.cur),300)}).subscribe();
   sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
     if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
@@ -1933,7 +2008,7 @@ async function startApp(){
   }).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadAll().catch(()=>{});markSeen();render();}});
   try{const{data}=await sb.auth.getSession();await checkEditor(data.session)}catch(e){}
-  startPresence();logVisit().catch(()=>{});
+  startPresence();logVisit().catch(()=>{});setTimeout(()=>checkMentions(),1500);
   S.cur=undefined;route();
 }
 S.cur=null;
