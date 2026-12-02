@@ -1363,9 +1363,10 @@ function actx(){if(!SND.ctx){try{const C=window.AudioContext||window.webkitAudio
 function tone(f,d,v,f2){if(!SND.on)return;const c=SND.ctx;if(!c||c.state!=='running')return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
   o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2||f*1.18,t+d);lp.type='lowpass';lp.frequency.value=2400;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(lp).connect(g).connect(c.destination);o.start(t);o.stop(t+d+.03)}
+function thump(f,d,v){if(!SND.on)return;const c=SND.ctx;if(!c||c.state!=='running')return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+d);lp.type='lowpass';lp.frequency.value=480;lp.Q.value=.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(lp).connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
 const HOT='button,a[href],[data-act],label.btn,.kchip,.sheet,.feat,.tab,select';
-document.addEventListener('pointerdown',ev=>{const c=actx();if(c&&c.state==='suspended')c.resume().catch(()=>{});const t=ev.target.closest(HOT);if(!t||t.closest('.is-locked'))return;setTimeout(()=>tone(540,.14,.05,720),0)},true);
-document.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse')return;const t=ev.target.closest(HOT);if(!t||t===SND.lastHover)return;SND.lastHover=t;const n=performance.now();if(n-SND.lastT<70)return;SND.lastT=n;tone(1320,.05,.012,1500)},true);
+document.addEventListener('pointerdown',ev=>{const c=actx();if(c&&c.state==='suspended')c.resume().catch(()=>{});const t=ev.target.closest(HOT);if(!t||t.closest('.is-locked'))return;setTimeout(()=>thump(190,.07,.06),0);if(ev.pointerType==='touch'&&SND.on&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}},true);
+document.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse')return;const t=ev.target.closest(HOT);if(!t||t===SND.lastHover)return;SND.lastHover=t;const n=performance.now();if(n-SND.lastT<70)return;SND.lastT=n;thump(120,.04,.035)},true);
 document.addEventListener('pointerout',ev=>{if(SND.lastHover&&!SND.lastHover.contains(ev.relatedTarget))SND.lastHover=null},true);
 sndUI();
 /* ---------- lightbox ---------- */
