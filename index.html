@@ -1649,9 +1649,9 @@ function statusBox(){
   if(!st.visible&&!ed)return '';
   const L=STL[st.state];const food=st.state==='food';
   const lamp=(c,label)=>ed?`<button class="tl-l ${c}${L.c===c?' on':''}" data-act="stset" data-v="${c}" aria-pressed="${st.state===c}" title="${label}" aria-label="${label}"></button>`:`<span class="tl-l ${c}${L.c===c?' on':''}"></span>`;
-  return `<aside class="tl${food?' food':''}${st.visible?'':' hid'}" aria-label="סטטוס העורך">${food?`<div class="tl-pz">${PIZZA}</div>`:''}<div class="tl-box"><div class="tl-body" aria-hidden="${ed?'false':'true'}">${lamp('red','לא עובד')}${lamp('orange','בהפסקה')}${lamp('green','זמין ובאתר')}</div><p class="tl-t ${L.c}" role="status">${L.t}</p>${st.at?`<small class="tl-at">מ־${esc(stTime(st.at))}</small>`:''}${ed?`<div class="tl-ed"><button class="tl-food${food?' on':''}" data-act="stset" data-v="food" aria-pressed="${food}">🍕 הפסקת אוכל</button><button class="tl-vis" data-act="stvis" aria-pressed="${st.visible}">${st.visible?'מוצג לכולם':'מוסתר מכולם'}</button></div>`:''}</div></aside>`;
+  return `<aside class="tl${food?' food':''}${st.visible?'':' hid'}" aria-label="סטטוס העורך">${food?`<div class="tl-pz">${PIZZA}</div>`:''}<div class="tl-box"><div class="tl-body" aria-hidden="${ed?'false':'true'}">${lamp('red','לא עובד')}${lamp('orange','בהפסקה')}${lamp('green','זמין ובאתר')}</div><p class="tl-t ${L.c}" role="status">${L.t}</p>${ed?`<div class="tl-ed"><button class="tl-food${food?' on':''}" data-act="stset" data-v="food" aria-pressed="${food}">🍕 הפסקת אוכל</button><button class="tl-vis" data-act="stvis" aria-pressed="${st.visible}">${st.visible?'מוצג לכולם':'מוסתר מכולם'}</button></div>`:''}</div></aside>`;
 }
-function stSave(patch){if(!S.canEdit)return;const cur=stNow();const next={state:cur.state,visible:cur.visible,at:cur.at,...patch};S.status=next;render();db.doc('site/status').set(next).catch(()=>toast('השמירה נכשלה'))}
+function stSave(patch){if(!S.canEdit)return;const cur=stNow();const next={state:cur.state,visible:cur.visible,...patch};S.status=next;render();db.doc('site/status').set(next).catch(()=>toast('השמירה נכשלה'))}
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;if(kind==='s'){const all=(storyOf(p)[S.ss]?.refs||[]).map((r,j)=>({id:r.id,cap:'\u2066@Image'+(j+1)+'\u2069'+(r.label?' · '+r.label:'')}));i=all.slice(0,i).filter(x=>src(x.id)).length;LB={list:all.filter(x=>src(x.id)),i};if(!LB.list[i]||!src(all.filter(x=>src(x.id))[i]?.id)){LB=null;return}lbRender();$('#lb').classList.add('on');return}const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
@@ -1715,7 +1715,7 @@ document.addEventListener('click',ev=>{
   else if(a==='sparse')busy(t,parseSave);
   else if(a==='sdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת למחיקה';return}const i=F?.i;busy(t,async()=>{await saveStory(sc=>sc.splice(i,1));closeModal();S.ss=Math.max(0,i-1);toast('הסצנה נמחקה');render()})}
   else if(a==='srdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='שוב להסרה';return}const i=S.ss,j=+t.dataset.i;busy(t,async()=>{await saveStory(sc=>{sc[i]?.refs?.splice(j,1)});toast('הרפרנס הוסר')})}
-  else if(a==='stset'){if(STL[t.dataset.v])stSave({state:t.dataset.v,at:Date.now()})}
+  else if(a==='stset'){if(STL[t.dataset.v])stSave({state:t.dataset.v})}
   else if(a==='stvis')stSave({visible:!stNow().visible});
   else if(a==='pasteimg'){pasteFromButton(t.dataset.pk)}
   else if(a==='music'){MU.on=!MU.on;lsSet('music',MU.on?'1':'0');musUI();if(MU.on)musStart();else musStop()}
