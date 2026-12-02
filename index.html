@@ -1008,6 +1008,7 @@ const OLD_T=['יומן הפקה',''],OLD_S=['תהליך יצירת סרט, מה�
 const siteTitle=()=>OLD_T.includes(String(S.meta.title||'').trim())?'תימור דוד | סרטים':S.meta.title;
 const siteSub=()=>OLD_S.includes(String(S.meta.subtitle||'').trim())?'צבא של אחד, אחד של צבא':S.meta.subtitle;
 function render(){
+  migratePrompts();
   const T=siteTitle(),ST=siteSub();
   $('#siteTitle').innerHTML=T.split('|').map((x,i)=>i?`<span class="lt">${esc(x.trim())}</span>`:esc(x.trim())).join(' <span class="sep">|</span> ');
   $('#siteSub').textContent=ST;
@@ -1512,19 +1513,37 @@ function storyView(p){
   if(!sc.length)return bar+`<div class="empty-state"><h3>${ed?'עוד אין עלילה':'העלילה עוד לא הוזנה'}</h3><p>${ed?'אפשר לייבא תיקיית הפקה או להדביק את קובץ הפרומפטים. כל סצנה מקבלת את הפרומפט שלה ואת הרפרנסים לפי המספרים.':'הפרומפטים והרפרנסים של כל סצנה יופיעו כאן.'}</p></div>`;
   S.ss=Math.max(0,Math.min(S.ss|0,sc.length-1));const s=sc[S.ss];const refs=s.refs||[];
   const hasVo=!!(s.narration||s.note);if(!['refs','prompt','vo'].includes(S.st)||(S.st==='vo'&&!hasVo))S.st='refs';
-  const shots=shotMap(s.prompt);
+  const canP=S.canEdit,pr=canP?promptOf(p,s):'';if(S.st==='prompt'&&!canP)S.st='refs';
+  const shots=pr?shotMap(pr):(Array.isArray(s.shots)?s.shots:[]).map(x=>({t:String(x.t||''),n:+x.n||0,d:''}));
   const list=`<nav class="slist" aria-label="סצנות">${sc.map((x,i)=>`<button class="srow${i===S.ss?' on':''}" data-act="ssel" data-i="${i}"${i===S.ss?' aria-current="true"':''}><span class="snum">${pad2(i+1)}</span><span class="stx"><b>${esc(x.title||'סצנה '+(i+1))}</b>${x.range?`<small dir="ltr">${esc(x.range)}</small>`:''}</span><span class="sct" title="רפרנסים">${(x.refs||[]).length}</span></button>`).join('')}</nav>`;
   const head=`<header class="shead"><div><span class="seye">סצנה ${pad2(S.ss+1)} מתוך ${pad2(sc.length)}</span><h3>${esc(s.title||'')}</h3>${s.range?`<span class="srange">${CLOCK}<bdi dir="ltr">${esc(s.range)}</bdi></span>`:''}</div><div class="snav"><button class="btn sm" data-act="sstep" data-d="-1" ${S.ss?'':'disabled'} aria-label="הסצנה הקודמת">${ARR_P}</button><button class="btn sm" data-act="sstep" data-d="1" ${S.ss<sc.length-1?'':'disabled'} aria-label="הסצנה הבאה">${ARR_N}</button></div></header>`;
-  const tabs=`<div class="stool"><div class="stabs" role="tablist" aria-label="חומרי הסצנה">${[['refs','רפרנסים',refs.length],['prompt','פרומפט',shots.length||''],...(hasVo?[['vo','קריינות','']]:[])].map(([k,l,n])=>`<button role="tab" aria-selected="${S.st===k}" data-act="stab" data-v="${k}">${l}${n!==''?`<span>${n}</span>`:''}</button>`).join('')}</div><div class="sacts">${s.prompt?`<button class="btn pri" data-act="scopy">${COPY_IC}העתקת הפרומפט</button>`:''}${refs.some(r=>src(r.id))?`<button class="btn" data-act="sdlall">${DL_IC}הורדת כל הרפרנסים</button>`:''}${ed?`<button class="btn" data-act="sedit">עריכת הסצנה</button>`:''}</div></div>`;
+  const tabs=`<div class="stool"><div class="stabs" role="tablist" aria-label="חומרי הסצנה">${[['refs','רפרנסים',refs.length],...(canP?[['prompt','פרומפט',shots.length||'']]:[]),...(hasVo?[['vo','קריינות','']]:[])].map(([k,l,n])=>`<button role="tab" aria-selected="${S.st===k}" data-act="stab" data-v="${k}">${l}${n!==''?`<span>${n}</span>`:''}</button>`).join('')}</div><div class="sacts">${pr?`<button class="btn pri" data-act="scopy">${COPY_IC}העתקת הפרומפט</button>`:''}${refs.some(r=>src(r.id))?`<button class="btn" data-act="sdlall">${DL_IC}הורדת כל הרפרנסים</button>`:''}${ed?`<button class="btn" data-act="sedit">עריכת הסצנה</button>`:''}</div></div>`;
   const map=shots.length?`<div class="smapw"><span class="flab">סדר השוטים</span><ol class="smap">${shots.map(x=>{const r=refs[x.n-1];const ok=r&&src(r.id);return `<li><button data-act="slb" data-i="${x.n-1}" ${ok?'':'disabled'} title="${esc(x.d.slice(0,240))}"><span class="smt" dir="ltr">${esc(x.t)} s</span>${ok?`<img src="${esc(src(r.id))}" alt="" loading="lazy">`:'<i class="smiss">חסרה תמונה</i>'}<span class="smi" dir="ltr">@Image${x.n}</span></button></li>`}).join('')}</ol></div>`:'';
   const used=n=>shots.filter(x=>x.n===n).map(x=>x.t+' s');
   const grid=`<ol class="sgrid">${refs.map((r,i)=>{const ok=src(r.id);const tag=`<span class="stag" dir="ltr">@Image${i+1}</span>`;return `<li class="sref">${ok?`<button class="simg" data-act="slb" data-i="${i}" aria-label="הגדלת @Image${i+1}"><img src="${esc(src(r.id))}" alt="${esc(r.label||'')}" loading="lazy">${tag}</button>`:ed?`<label class="simg sfill">${tag}העלאת התמונה<input type="file" accept="image/*" data-simp="fill" data-j="${i}" hidden></label>`:`<div class="simg sfill">${tag}התמונה חסרה</div>`}<div class="scap"><div><b dir="auto">${esc(r.label||refLabel(r.name)||'רפרנס '+(i+1))}</b>${r.kind?`<small>${esc(r.kind)}</small>`:''}${used(i+1).length?`<small class="suse" dir="ltr">${esc(used(i+1).join(' · '))}</small>`:''}</div>${ok?`<button class="btn sm" data-act="sdl" data-i="${i}" title="הורדת התמונה" aria-label="הורדת @Image${i+1}">${DL_IC}</button>`:''}</div>${ed?`<div class="mrow"><input data-sref="${i}" value="${esc(r.label||'')}" placeholder="תיאור" aria-label="תיאור @Image${i+1}"><button class="btn warn sm" data-act="srdel" data-i="${i}">הסרה</button></div>`:''}</li>`}).join('')}${ed?`<li class="sref sadd"><label class="btn pri">+ הוספת רפרנס<input type="file" accept="image/*" multiple data-simp="ref" hidden></label><button class="btn sm" data-act="pasteimg" data-pk="sref">הדבקה מהלוח</button><small>תמונה חדשה מקבלת את המספר הבא: @Image${refs.length+1}</small></li>`:''}</ol>`;
-  const body=S.st==='prompt'?map+(s.prompt?`<pre class="sprompt" dir="ltr" lang="en">${esc(s.prompt).replace(/@Image\s*(\d+)/g,'<b class="itag" data-act="slb" data-i="$1" data-one="1">@Image$1</b>')}</pre>`:'<p class="note">אין פרומפט לסצנה הזו.</p>')
+  const body=S.st==='prompt'?map+(pr?`<pre class="sprompt" dir="ltr" lang="en">${esc(pr).replace(/@Image\s*(\d+)/g,'<b class="itag" data-act="slb" data-i="$1" data-one="1">@Image$1</b>')}</pre>`:'<p class="note">אין פרומפט לסצנה הזו.</p>')
     :S.st==='vo'?`${s.narration?`<div class="voread snarr">${esc(s.narration)}</div>`:''}${s.note?`<div class="snote"><b>הערת עריכה</b>${esc(s.note)}</div>`:''}`
     :map+(refs.length||ed?grid:'<p class="note">אין רפרנסים לסצנה הזו.</p>');
   return bar+`<div class="story">${list}<section class="smain" aria-live="polite">${head}${tabs}${body}</section></div>`;
 }
-async function saveStory(fn,pid){pid=pid||S.cur;const p=S.projects.find(x=>x.id===pid);if(!p)return;const scenes=JSON.parse(JSON.stringify(storyOf(p)));fn(scenes);await db.doc('projects/'+pid).update({story:{scenes,updated:Date.now()},updated:Date.now()})}
+/* prompts live in prompts/<pid>, readable only by the editor (database rule); scenes keep only the shot timing */
+const promptOf=(p,s)=>String(s?.prompt||(p&&s?.k?cache.get('prompts/'+p.id)?.p?.[s.k]:'')||'');
+function fullScenes(p,list){const pm=cache.get('prompts/'+p.id)?.p||{};return JSON.parse(JSON.stringify(list||storyOf(p))).map(s=>({...s,k:s.k||uid('s'),prompt:String(s.prompt||(s.k&&pm[s.k])||'')}))}
+const pubScenes=sc=>sc.map(s=>{const{prompt,...r}=s;return{...r,shots:prompt?shotMap(prompt).map(x=>({t:x.t,n:x.n})):(Array.isArray(s.shots)?s.shots:[])}});
+async function writeStory(pid,scenes,prev){
+  const p=S.projects.find(x=>x.id===pid);if(!p)return;
+  scenes.forEach(s=>{if(!s.k)s.k=uid('s')});
+  const prevFull=prev||(Array.isArray(p.storyPrev?.scenes)?fullScenes(p,p.storyPrev.scenes):null);
+  const pm={};if(prevFull)prevFull.forEach(s=>{if(!s.k)s.k=uid('s');if(s.prompt)pm[s.k]=s.prompt});
+  scenes.forEach(s=>{if(s.prompt)pm[s.k]=s.prompt});
+  await db.doc('prompts/'+pid).set({p:pm,updated:Date.now()});
+  const up={story:{scenes:pubScenes(scenes),updated:Date.now()},updated:Date.now()};
+  if(prevFull)up.storyPrev={scenes:pubScenes(prevFull),updated:prev?(p.story?.updated||0):(p.storyPrev?.updated||0)};
+  await db.doc('projects/'+pid).update(up);
+}
+async function saveStory(fn,pid){pid=pid||S.cur;const p=S.projects.find(x=>x.id===pid);if(!p)return;const scenes=fullScenes(p);fn(scenes);await writeStory(pid,scenes)}
+const MIG=new Set();
+function migratePrompts(){if(!S.canEdit||!db)return;for(const p of S.projects){if(MIG.has(p.id))continue;const leak=[...(p.story?.scenes||[]),...(p.storyPrev?.scenes||[])].some(s=>s&&(Object.prototype.hasOwnProperty.call(s,'prompt')||!s.k));if(!leak)continue;MIG.add(p.id);writeStory(p.id,fullScenes(p)).catch(e=>{console.error(e);MIG.delete(p.id)})}}
 async function copyTxt(v){try{await navigator.clipboard.writeText(v);return true}catch(e){const x=document.createElement('textarea');x.value=v;x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();return ok}}
 async function dlRef(s,i){const r=(s.refs||[])[i];if(!r||!src(r.id))return;const res=await fetch(src(r.id));if(!res.ok)throw new Error('dl');const b=await res.blob();const ext=(String(r.id).split('.').pop()||'jpg');const base=String(r.name||'').replace(/^\d+[_\-\s]*/,'')||('ref.'+ext);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=pad2(i+1)+'_'+base;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function parseFilm(t){const s=String(t||'');if(!/"scenes"\s*:/.test(s))return null;const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return null;try{const o=JSON.parse(s.slice(a,b+1));if(!Array.isArray(o.scenes))return null;return o.scenes.map((x,i)=>({n:+x.id||i+1,title:String(x.title||''),range:String(x.range||''),prompt:String(x.prompt||''),narration:String(x.narration||''),note:String(x.note||''),refs:(Array.isArray(x.refs)?x.refs:[]).map(r=>({file:String(r.file||''),label:String(r.label||''),kind:String(r.kind||'')}))}))}catch(e){return null}}
@@ -1548,8 +1567,7 @@ async function storyImportDir(files){
   await Promise.all([0,1,2].map(async()=>{while(q.length){const r=q.shift();if(r.f.size>MAXMB*1048576){fail++;continue}try{r.id=(await assets.upload(r.f)).id}catch(e){fail++}done++;toast(`מעלה רפרנסים ${done}/${todo.length}`)}}));
   const out=scenes.map((s,i)=>({title:s.title||'סצנה '+(i+1),range:s.range||'',prompt:s.prompt||'',narration:s.narration||'',note:s.note||'',refs:s.refs.map(r=>({id:r.id||'',label:r.label||'',kind:r.kind||'',name:String(r.f?.name||r.file.split('/').pop()||'').slice(0,120)}))}));
   const p=S.projects.find(x=>x.id===pid);if(!p)return;
-  const old=storyOf(p);
-  await db.doc('projects/'+pid).update({story:{scenes:out,updated:Date.now()},...(old.length?{storyPrev:{scenes:old,updated:p.story?.updated||0}}:{}),updated:Date.now()});
+  await writeStory(pid,out,storyOf(p).length?fullScenes(p):null);
   if(S.cur===pid){S.ss=0;S.st='refs'}
   const miss=out.reduce((a,s)=>a+s.refs.filter(r=>!r.id).length,0);
   toast(`העלילה נטענה: ${out.length} סצנות, ${todo.length-fail} רפרנסים${miss?` · ${miss} תמונות חסרות`:''}`);
@@ -1566,7 +1584,7 @@ async function storyFill(f,j){
 function sceneForm(i){
   const p=proj();const s=i==null?{}:storyOf(p)[i];if(!s)return;F={kind:'s',i};
   openModal(`<h2>${i==null?'סצנה חדשה':'עריכת סצנה '+pad2(i+1)}</h2><div class="f2"><div class="f"><label for="s-t">שם הסצנה</label><input id="s-t" name="title" maxlength="140" value="${esc(s.title||'')}"></div><div class="f"><label for="s-r">זמן בסרט</label><input id="s-r" name="range" dir="ltr" maxlength="40" placeholder="00:00–00:30" value="${esc(s.range||'')}"></div></div>
-  <div class="f"><label for="s-p">פרומפט (באנגלית)</label><textarea id="s-p" name="prompt" dir="ltr" rows="12">${esc(s.prompt||'')}</textarea><p class="note">הרפרנסים מסומנים ‎@Image1, @Image2…‎ לפי הסדר. שורה כמו ‎“00–6.5 s | @Image1”‎ נכנסת לסדר השוטים.</p></div>
+  <div class="f"><label for="s-p">פרומפט (באנגלית)</label><textarea id="s-p" name="prompt" dir="ltr" rows="12">${esc(promptOf(p,s))}</textarea><p class="note">הרפרנסים מסומנים ‎@Image1, @Image2…‎ לפי הסדר. שורה כמו ‎“00–6.5 s | @Image1”‎ נכנסת לסדר השוטים.</p></div>
   <div class="f"><label for="s-n">קריינות</label><textarea id="s-n" name="narration" rows="4">${esc(s.narration||'')}</textarea></div>
   <div class="f"><label for="s-o">הערת עריכה</label><textarea id="s-o" name="note" rows="2">${esc(s.note||'')}</textarea></div>
   <div class="acts"><div><button class="btn pri" data-act="ssave">שמירה</button><button class="btn" data-act="close">ביטול</button></div>${i!=null?'<button class="btn warn" data-act="sdel">מחיקת הסצנה</button>':''}</div>`);
@@ -1637,7 +1655,7 @@ document.addEventListener('click',ev=>{
   else if(a==='ssel'){S.ss=+t.dataset.i;render();if(innerWidth<900)$('.smain')?.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='sstep'){S.ss=(S.ss|0)+(+t.dataset.d);render()}
   else if(a==='stab'){S.st=t.dataset.v;render()}
-  else if(a==='scopy'){const s=storyOf(proj())[S.ss];if(s)copyTxt(s.prompt).then(ok=>toast(ok?'הפרומפט של סצנה '+pad2(S.ss+1)+' הועתק':'ההעתקה לא הצליחה'))}
+  else if(a==='scopy'){const s=storyOf(proj())[S.ss];if(s&&S.canEdit)copyTxt(promptOf(proj(),s)).then(ok=>toast(ok?'הפרומפט של סצנה '+pad2(S.ss+1)+' הועתק':'ההעתקה לא הצליחה'))}
   else if(a==='slb')lbOpen('s',+t.dataset.i-(t.dataset.one?1:0));
   else if(a==='sdl'){const s=storyOf(proj())[S.ss];if(s)busy(t,()=>dlRef(s,+t.dataset.i))}
   else if(a==='sdlall'){const s=storyOf(proj())[S.ss];if(s)busy(t,async()=>{const n=(s.refs||[]).length;for(let i=0;i<n;i++){await dlRef(s,i);await new Promise(r=>setTimeout(r,350))}toast('הורדו '+n+' רפרנסים')})}
