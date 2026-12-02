@@ -1880,7 +1880,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 }
 
 /* ---------- gate ---------- */
-const ROLES={research:{label:'תחקירן',email:'researcher@production.local',len:6},manager:{label:'מנהל',email:'manager@production.local',len:6},committee:{label:'ועדה רוחנית',email:'committee@production.local',len:8}};
+const ROLES={research:{label:'תחקירן',email:'researcher@production.local',len:6},manager:{label:'מנהל',email:'manager@production.local',len:6},committee:{label:'ועדה רוחנית',email:'committee@production.local',len:8},editor:{label:'עורך',email:'timor@production.local',len:9}};
 const PW_PREFIX='';
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
 const roleTag=(r,a)=>r&&r!==a?`<span class="roletag">${esc(r)}</span>`:'';
@@ -1901,6 +1901,9 @@ async function tryGate(){
 document.querySelectorAll('.rolebtn').forEach(b=>b.addEventListener('click',()=>pickRole(b.dataset.role)));
 $('#pw').addEventListener('input',e=>{const p=e.target;p.classList.remove('err');$('#lockMsg').textContent='';drawStars(p.value.length);if(gateRole&&p.value.length>=ROLES[gateRole].len)tryGate()});
 $('#lockbox').addEventListener('submit',e=>{e.preventDefault();tryGate()});
+/* editor code: type digits on the login screen (or tap the logo on a phone) */
+document.addEventListener('keydown',e=>{const g=$('#gate');if(!g||g.hidden||gateRole||e.ctrlKey||e.metaKey||e.altKey||!/^\d$/.test(e.key))return;e.preventDefault();pickRole('editor');const p=$('#pw');p.value=e.key;drawStars(1)});
+$('.gbrand')?.addEventListener('click',()=>{if(!gateRole)pickRole('editor')});
 document.addEventListener('submit',e=>{if(e.target.matches&&e.target.matches('[data-ask]')){e.preventDefault();askSend()}});
 /* ---------- init ---------- */
 async function init(){
