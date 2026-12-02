@@ -550,6 +550,16 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 .kchip:hover{border-color:var(--red);color:#fff}
 .scard:hover{border-color:rgba(79,216,255,.6)}
 .shotb:hover{border-color:rgba(79,216,255,.6)}
+.film{max-width:1000px;margin:0 auto 18px;background:linear-gradient(180deg,rgba(10,36,70,.62),rgba(3,16,34,.72));border:1px solid var(--edge);border-radius:16px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 60px rgba(0,0,0,.32);backdrop-filter:blur(16px)}
+.fhead{display:flex;align-items:center;gap:14px;padding:18px 22px}
+.fhead>svg{width:34px;height:34px;stroke:var(--red);fill:none;stroke-width:1.5;flex:none}
+.fhead h3{font-size:28px;font-weight:300}.fhead p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.fhead .dur{margin-inline-start:auto}
+.fplayer{position:relative;aspect-ratio:16/9;background:#000;border-block:1px solid var(--edge)}
+.fplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.factions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px}
+.factions .note{margin:0}
+.filmedit{max-width:1000px;margin:0 auto;border-radius:16px}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uprow input[type=file]{flex:1 1 220px}
 .pico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .sndb{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:border-color .18s,background .18s}
@@ -913,9 +923,10 @@ function project(){
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
   <section class="phead"><div><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}${lockBadge(p)}</div><h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span>${+p.hours>0?`<span class="badge">${esc(hrsTxt(p))} שעות עבודה</span>`:''}</div></div>${cover(p.coverId)}</section>
   <section class="stages${isDone(p.status)?' is-done':''}" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
-  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['res','תחקיר',researchCount()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}${(()=>{const u=unread();return `<button role="tab" class="ptchat" data-act="view" data-v="chat" aria-selected="${S.view==='chat'}">${CHAT_ICON}צ'אט${u?`<span class="ndot" aria-hidden="true"></span><span class="unread" aria-label="${u} הודעות שלא נקראו">${u}</span>`:''}</button>`})()}</nav>`;
+  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['film','הסרט',p.film&&safeUrl(p.film.url)?'▶':'—'],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['res','תחקיר',researchCount()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}${(()=>{const u=unread();return `<button role="tab" class="ptchat" data-act="view" data-v="chat" aria-selected="${S.view==='chat'}">${CHAT_ICON}צ'אט${u?`<span class="ndot" aria-hidden="true"></span><span class="unread" aria-label="${u} הודעות שלא נקראו">${u}</span>`:''}</button>`})()}</nav>`;
   if(S.view==='script')return h+scriptView(sc);
   if(S.view==='chat')return h+chatView(p);
+  if(S.view==='film')return h+filmView(p);
   if(S.view==='res')return h+researchView(p);
   if(S.view==='vo')return h+voView(sc);
   if(S.view==='board')return h+boardView(p,sc);
@@ -1034,6 +1045,7 @@ async function saveProject(){
   const dv=Math.round(+val('duration')||0);
   const data={title,logline:val('logline').trim(),status:val('status'),duration:dv>0&&dv<1000?dv:0,private:!!$('#ppriv')?.checked,locked:!!$('#plock')?.checked,hours:Math.max(0,Math.min(100000,Math.round((+$('#phrs')?.value||0)*10)/10)),date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
   if(old?.media)data.media=JSON.parse(JSON.stringify(old.media));
+  if(old?.film)data.film=JSON.parse(JSON.stringify(old.film));
   const isNew=!F.id;const id=F.id||uid('p');
   await db.doc('projects/'+id).set(data);
   closeModal();if(isNew)location.hash='p-'+id;toast('נשמר');
@@ -1388,7 +1400,7 @@ async function pasteFromButton(kind){
   catch(e){toast('הדפדפן לא איפשר גישה ללוח. נסה Ctrl+V')}
 }
 /* ---------- background music ---------- */
-const TRACKS=[{src:'Hills_Before_Sunrise.mp3',gain:.27},{src:'H_2.mp3',gain:1.7}];
+const TRACKS=[{src:'Hills%20Before%20Sunrise.mp3',gain:.27},{src:'H_2.mp3',gain:1.7}];
 const MU={on:lsGet('music')!=='0',el:null,g:null,i:0,started:false};
 const NOTE_ON='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',NOTE_OFF='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>';
 function musUI(){const b=$('#musBtn');if(b){b.innerHTML=MU.on?NOTE_ON:NOTE_OFF;b.setAttribute('aria-pressed',MU.on);b.title=MU.on?'השתקת מוזיקת הרקע':'הפעלת מוזיקת הרקע'}}
@@ -1407,6 +1419,31 @@ document.addEventListener('pointerdown',()=>{if(MU.on&&(!MU.el||MU.el.paused))mu
 document.addEventListener('keydown',()=>{if(MU.on&&(!MU.el||MU.el.paused))musStart()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musStop();else if(MU.on&&MU.started)musStart()});
 musUI();
+/* ---------- the film (Google Drive link) ---------- */
+function driveId(u){u=String(u||'');let m=u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]{10,})/);return m?m[1]:''}
+function filmView(p){
+  const f=p.film||{};const url=safeUrl(f.url);const id=driveId(url);
+  const FILM_IC='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>';
+  let h='';
+  if(url){
+    h+=`<section class="film"><header class="fhead">${FILM_IC}<div><h3>${esc(f.title||p.title||'הסרט')}</h3>${f.note?`<p>${esc(f.note)}</p>`:''}</div>${isDone(p.status)&&durTxt(p)?`<span class="dur">${CLOCK}${esc(durTxt(p))}</span>`:''}</header>
+    ${id?`<div class="fplayer"><iframe src="https://drive.google.com/file/d/${esc(id)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="${esc(f.title||'הסרט')}"></iframe></div>`:''}
+    <div class="factions"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">${id?'פתיחה בגוגל דרייב':'צפייה בסרט'} ←</a>${id?'<span class="note">אם הנגן לא נטען: הקובץ בדרייב צריך להיות משותף ל"כל מי שיש לו את הקישור".</span>':''}</div></section>`;
+  }else if(!S.edit){
+    return `<div class="empty-state"><h3>הסרט עוד לא עלה</h3><p>כשהסרט יהיה מוכן, הוא יופיע כאן.</p></div>`;
+  }
+  if(S.edit){
+    h+=`<div class="box filmedit"><h3>${url?'עדכון הקישור לסרט':'הוספת הסרט'}</h3><p class="note">מדביקים קישור שיתוף מגוגל דרייב (שיתוף ← "כל מי שיש לו את הקישור" ← העתקת קישור). קישור מדרייב מוצג כנגן ישירות באתר.</p>
+    <div class="f"><label for="film-url">קישור</label><input id="film-url" data-keep dir="ltr" placeholder="https://drive.google.com/file/d/…" value="${esc(f.url||'')}"></div>
+    <div class="f2"><div class="f"><label for="film-title">כותרת (לא חובה)</label><input id="film-title" data-keep maxlength="120" value="${esc(f.title||'')}" placeholder="${esc(p.title||'')}"></div>
+    <div class="f"><label for="film-note">הערה (לא חובה)</label><input id="film-note" data-keep maxlength="200" value="${esc(f.note||'')}" placeholder="למשל: גרסה סופית, 4K"></div></div>
+    <div class="acts" style="margin-top:6px"><div><button class="btn pri" data-act="filmsave">שמירה</button></div>${url?'<button class="btn warn" data-act="filmdel">הסרת הקישור</button>':''}</div></div>`;
+  }
+  return h;
+}
+async function filmSave(){const url=($('#film-url')?.value||'').trim();if(!safeUrl(url)){toast('צריך קישור שמתחיל ב־https://');return}
+  await db.doc('projects/'+S.cur).update({film:{url:safeUrl(url),title:($('#film-title')?.value||'').trim().slice(0,120),note:($('#film-note')?.value||'').trim().slice(0,200),updated:Date.now()},updated:Date.now()});
+  ['film-url','film-title','film-note'].forEach(k=>keep.delete(k));toast('הסרט נשמר')}
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
@@ -1454,6 +1491,8 @@ document.addEventListener('click',ev=>{
   else if(a==='wgo'){S.goChat=true}
   else if(a==='cmsend')busy(t,()=>cmSend(t.dataset.id));
   else if(a==='cmdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('comments').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadComments(S.cur)})}
+  else if(a==='filmsave')busy(t,filmSave);
+  else if(a==='filmdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת להסרה';return}busy(t,async()=>{await db.doc('projects/'+S.cur).update({film:null,updated:Date.now()});keep.delete('film-url');toast('הקישור הוסר')})}
   else if(a==='pasteimg'){pasteFromButton(t.dataset.pk)}
   else if(a==='music'){MU.on=!MU.on;lsSet('music',MU.on?'1':'0');musUI();if(MU.on)musStart();else musStop()}
   else if(a==='snd'){SND.on=!SND.on;lsSet('snd',SND.on?'1':'0');sndUI();if(SND.on)setTimeout(()=>tone(660,.16,.05,880),30)}
