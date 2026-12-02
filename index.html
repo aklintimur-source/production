@@ -729,6 +729,21 @@ body.mnlock{overflow:hidden}
 .cmsg:hover .cdel,.cdel:focus-visible,.cdel.armed{opacity:1;transform:none}
 .cdel.armed{background:#ff4d5e;border-color:#ff4d5e;color:#fff}
 @media(hover:none){.cdel{opacity:.75;transform:none}}
+.rdoc{background:#fbfaf7;color:#1d1d1f;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.6;overflow-wrap:anywhere;overflow-x:auto;white-space:normal}
+.rdoc a{color:#0b57d0;text-decoration:underline}
+.rdoc img{max-width:100%;height:auto}
+.rdoc table{border-collapse:collapse;max-width:100%}.rdoc td,.rdoc th{border:1px solid #d0d0d0;padding:4px 8px}
+.rdoc h1,.rdoc h2,.rdoc h3,.rdoc h4{margin:.5em 0 .3em;color:inherit;line-height:1.3}.rdoc p{margin:0 0 .5em}.rdoc ul,.rdoc ol{padding-inline-start:1.4em;margin:0 0 .5em}
+.rdoc blockquote{border-inline-start:3px solid #c9c9c9;margin:0 0 .5em;padding-inline-start:10px;color:#444}
+.rte{min-height:140px;max-height:60vh;overflow:auto;outline:none;border:1px solid rgba(255,255,255,.18);cursor:text}
+.rte:focus{box-shadow:0 0 0 2px #5ec8ff}
+.rte.empty::before{content:attr(data-ph);color:#8a8a8f;pointer-events:none}
+.rtehint{font-weight:400;opacity:.65;font-size:12px;margin-inline-start:6px}
+button.mtag{font:inherit;cursor:pointer;border:0}
+.mtab{display:inline-flex;align-items:center;gap:4px;background:rgba(94,200,255,.16)!important;color:#7fd4ff!important;border-radius:6px;padding:0 6px;text-decoration:none}
+button.mtab:hover{background:rgba(94,200,255,.3)!important;text-decoration:underline}
+.mtab svg,.mpt svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.mpt{display:grid;place-items:center;background:rgba(94,200,255,.2)!important;color:#7fd4ff}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uprow input[type=file]{flex:1 1 220px}
 .pico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .sndb{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:border-color .18s,background .18s}
@@ -1093,7 +1108,7 @@ function project(){
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
   <section class="phead"><div><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}${lockBadge(p)}</div><h2>${esc(p.title||'ללא שם')}</h2>${p.logline?`<p>${esc(p.logline)}</p>`:''}<div class="prow">${S.edit?'<button class="btn" data-act="editProject">עריכת פרויקט</button>':''}<span class="badge">התקדמות כוללת ${avg(p.stages)}%</span>${+p.hours>0?`<span class="badge">${esc(hrsTxt(p))} שעות עבודה</span>`:''}</div></div>${cover(p.coverId)}</section>
   <section class="stages${isDone(p.status)?' is-done':''}" aria-label="שלבי ההפקה">${STAGES.map(([k,l])=>{const v=clamp(p.stages?.[k]);return `<div class="stage${v===100?' full':''}"><span>${l}</span><b>${v}%</b><span class="mt"><i style="width:${v}%"></i></span></div>`}).join('')}</section>
-  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','יומן עדכונים',es.length],['film','הסרט',p.film&&safeUrl(p.film.url)?'▶':'—'],['story','עלילה',storyOf(p).length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['res','תחקיר',researchCount()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}${(()=>{const u=unread();return `<button role="tab" class="ptchat" data-act="view" data-v="chat" aria-selected="${S.view==='chat'}">${CHAT_ICON}צ'אט${u?`<span class="ndot" aria-hidden="true"></span><span class="unread" aria-label="${u} הודעות שלא נקראו">${u}</span>`:''}</button>`})()}</nav>`;
+  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','עדכון',es.length],['film','הסרט',p.film&&safeUrl(p.film.url)?'▶':'—'],['story','עלילה',storyOf(p).length],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['res','תחקיר',researchCount()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}${(()=>{const u=unread();return `<button role="tab" class="ptchat" data-act="view" data-v="chat" aria-selected="${S.view==='chat'}">${CHAT_ICON}צ'אט${u?`<span class="ndot" aria-hidden="true"></span><span class="unread" aria-label="${u} הודעות שלא נקראו">${u}</span>`:''}</button>`})()}</nav>`;
   if(S.view==='script')return h+scriptView(sc);
   if(S.view==='chat')return h+chatView(p);
   if(S.view==='story')return h+storyView(p);
@@ -1138,9 +1153,11 @@ function render(){
   if(!S.ready){m.innerHTML=`<p class="load">${S.err==='slow'?'החיבור לנתונים מתעכב… ננסה שוב ברקע.':'טוען את השרטוטים…'}</p>`;return}
   const ae=document.activeElement,fid=ae&&m.contains(ae)&&ae.id?ae.id:null,sel=fid&&'selectionStart' in ae?[ae.selectionStart,ae.selectionEnd]:null;
   m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id)keep.set(x.id,x.value)});
+  {const oe=m.querySelector('#rc-body.rte');if(oe)RTE_KEEP=oe}const rsel=(()=>{const s=getSelection();if(!(RTE_KEEP&&s.rangeCount&&RTE_KEEP.contains(s.anchorNode)))return null;const g=s.getRangeAt(0);return[g.startContainer,g.startOffset,g.endContainer,g.endOffset]})();
   const kr=m.querySelector('input[data-keep-radio]:checked');if(m.querySelector('input[data-keep-radio]'))keep.set('rc-kind',kr?kr.value:'');
   m.innerHTML=S.cur?project():home();
   m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id&&keep.has(x.id))x.value=keep.get(x.id)});
+  {const ne=m.querySelector('#rc-body.rte');if(ne&&RTE_KEEP&&ne!==RTE_KEEP){ne.replaceWith(RTE_KEEP);if(rsel){RTE_KEEP.focus({preventScroll:true});try{const g=document.createRange();g.setStart(rsel[0],rsel[1]);g.setEnd(rsel[2],rsel[3]);const s=getSelection();s.removeAllRanges();s.addRange(g)}catch(e){}}}}
   if(keep.get('rc-kind')){const r=m.querySelector(`input[data-keep-radio][value="${CSS.escape(keep.get('rc-kind'))}"]`);if(r)r.checked=true}
   if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   document.body.classList.toggle('cw-open',!S.cur&&wOpen()&&!!m.querySelector('.cw.open'));
@@ -1149,7 +1166,7 @@ function render(){
 
 function route(){
   const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;
-  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view=S.goChat&&pid?'chat':'log';S.goChat=false;S.bs=0;S.bf=0;S.ss=0;S.st='refs';subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid);loadComments(pid)}window.scrollTo(0,0)}
+  if(pid!==S.cur){S.cur=pid;S.sel=null;S.view=pid&&S.goView?S.goView:S.goChat&&pid?'chat':'log';S.goChat=false;S.goView=null;S.bs=0;S.bf=0;S.ss=0;S.st='refs';subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid);loadComments(pid)}window.scrollTo(0,0)}
   render();
 }
 function subEntries(){
@@ -1378,14 +1395,48 @@ async function importFile(file){
 }
 
 const keep=new Map();
+/* ---------- research: rich paste (keeps sizes, bold, colors…) ---------- */
+const RT_TAGS=new Set('P DIV BR SPAN B STRONG I EM U S STRIKE DEL INS SUB SUP SMALL MARK FONT H1 H2 H3 H4 H5 H6 UL OL LI BLOCKQUOTE PRE CODE A HR TABLE THEAD TBODY TFOOT TR TD TH CAPTION COLGROUP COL IMG FIGURE FIGCAPTION'.split(' '));
+const RT_DROP=new Set('SCRIPT STYLE IFRAME OBJECT EMBED NOSCRIPT TEMPLATE SVG MATH FORM INPUT BUTTON SELECT TEXTAREA LINK META TITLE HEAD VIDEO AUDIO CANVAS'.split(' '));
+const RT_CSS=new Set(['font-size','font-weight','font-style','font-family','text-decoration','text-decoration-line','text-align','color','background-color','background','line-height','direction','vertical-align','margin-left','margin-right','margin-top','margin-bottom','padding-left','padding-right','text-indent','list-style-type','border','border-collapse','width']);
+function rtStyle(s){const d=document.createElement('span');d.style.cssText=s||'';const out=[];for(let i=0;i<d.style.length;i++){const k=d.style[i];if(!RT_CSS.has(k))continue;let v=d.style.getPropertyValue(k);if(/url\(|expression|javascript:|@import|[<>]/i.test(v))continue;if(k==='background'&&!/^(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)$/i.test(v.trim()))continue;if(k==='width'&&/vw|vh/.test(v))continue;out.push(k+':'+v)}return out.join(';')}
+function cleanHtml(html){
+  const doc=new DOMParser().parseFromString('<body>'+String(html||'')+'</body>','text/html');
+  const walk=n=>{for(const c of [...n.childNodes]){
+    if(c.nodeType===3)continue;
+    if(c.nodeType!==1){c.remove();continue}
+    const tg=c.tagName.toUpperCase();
+    if(RT_DROP.has(tg)){c.remove();continue}
+    walk(c);
+    if(!RT_TAGS.has(tg)){c.replaceWith(...c.childNodes);continue}
+    const keepA={};
+    const st=rtStyle(c.getAttribute('style'));if(st)keepA.style=st;
+    for(const a of ['dir','align','colspan','rowspan']){const v=c.getAttribute(a);if(v&&/^[\w-]{1,10}$/.test(v))keepA[a]=v}
+    if(tg==='FONT'){const co=c.getAttribute('color'),sz=c.getAttribute('size');if(co&&/^#?[\w]{1,20}$/.test(co))keepA.color=co;if(sz&&/^[+-]?[1-7]$/.test(sz))keepA.size=sz}
+    if(tg==='A'){const h=c.getAttribute('href')||'';if(/^(https?:|mailto:)/i.test(h.trim())){keepA.href=h.trim();keepA.target='_blank';keepA.rel='noopener noreferrer'}}
+    if(tg==='IMG'){const s=(c.getAttribute('src')||'').trim();if(!/^https:\/\//i.test(s)){c.remove();continue}keepA.src=s;keepA.loading='lazy';keepA.referrerpolicy='no-referrer';const al=c.getAttribute('alt');if(al)keepA.alt=al.slice(0,200)}
+    for(const a of [...c.attributes])c.removeAttribute(a.name);
+    for(const[k,v]of Object.entries(keepA))c.setAttribute(k,v);
+  }};
+  walk(doc.body);return doc.body.innerHTML.trim();
+}
+function rtPaste(e){const el=e.target.closest?.('.rte');if(!el)return;const cd=e.clipboardData;if(!cd)return;
+  const html=cd.getData('text/html'),txt=cd.getData('text/plain');e.preventDefault();
+  if(html){document.execCommand('insertHTML',false,cleanHtml(html.replace(/<!--[\s\S]*?-->/g,'')))}
+  else if(txt){document.execCommand('insertText',false,txt)}
+  rtSync(el)}
+function rtSync(el){el.classList.toggle('empty',!el.textContent.trim()&&!el.querySelector('img,hr,table'))}
+document.addEventListener('paste',rtPaste,true);
+document.addEventListener('input',e=>{const el=e.target.closest?.('.rte');if(el)rtSync(el)});
 /* ---------- research forum ---------- */
+let RTE_KEEP=null;
 const RS={pid:null,rows:[],loaded:false,err:'',open:false,rep:null,filter:'',last:0};
 const KINDS=['מקור','עדות','מסמך','קישור','שאלה','רעיון'];
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 async function loadResearch(pid){
   if(!sb||!pid)return;
-  if(RS.pid!==pid){RS.pid=pid;RS.rows=[];RS.loaded=false;RS.err='';RS.open=false;RS.rep=null;RS.filter=''}
+  if(RS.pid!==pid){RTE_KEEP=null;RS.pid=pid;RS.rows=[];RS.loaded=false;RS.err='';RS.open=false;RS.rep=null;RS.filter=''}
   const{data,error}=await sb.from('research').select('*').eq('project_id',pid).order('created_at',{ascending:true}).limit(1000);
   if(RS.pid!==pid)return;
   if(error){RS.err=/does not exist|schema cache|relation/i.test(error.message||'')?'missing':'load';RS.loaded=true}
@@ -1404,7 +1455,7 @@ function composer(){
   <div class="f2"><div class="f"><label for="rc-name">השם שלך</label><input id="rc-name" data-keep maxlength="60" value="${esc(name)}" autocomplete="name"${fx?' readonly':''}></div>
   <div class="f"><span class="flab">סוג</span><div class="kinds" role="radiogroup" aria-label="סוג">${KINDS.map(k=>`<label class="kchip"><input type="radio" name="rc-kind" value="${k}" data-keep-radio>${k}</label>`).join('')}</div></div></div>
   <div class="f"><label for="rc-title">כותרת (לא חובה)</label><input id="rc-title" data-keep maxlength="140" placeholder="למשל: הלוויה ב־1984 — דיווח בעיתון דבר"></div>
-  <div class="f"><label for="rc-body">המידע</label><textarea id="rc-body" data-keep maxlength="6000" placeholder="מה מצאת? מאיפה זה? כמה שיותר פרטים."></textarea></div>
+  <div class="f"><label id="rc-body-l">המידע <small class="rtehint">אפשר להדביק טקסט מעוצב – גדלים, הדגשות וצבעים יישמרו</small></label><div id="rc-body" class="rte rdoc empty" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rc-body-l" data-ph="מה מצאת? מאיפה זה? כמה שיותר פרטים."></div></div>
   <div class="f"><label for="rc-link">קישור למקור (לא חובה)</label><input id="rc-link" data-keep dir="ltr" maxlength="500" placeholder="https://"></div>
   <input class="hp" id="rc-web" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="acts"><div><button class="btn pri" data-act="rpost">פרסום</button><button class="btn" data-act="rclose">ביטול</button></div></div></div>`;
@@ -1413,7 +1464,7 @@ function postCard(r,replies){
   const link=safeUrl(r.link);
   const rp=RS.rep===r.id;
   return `<article class="rpost${r.pinned?' pinned':''}"><header class="rhead">${avatar(r.author)}<div class="rwho"><b>${esc(r.author)}${roleTag(r.role,r.author)}</b><span>${esc(relTime(r.created_at))}</span></div><div class="rtags">${r.pinned?'<span class="rpin">מוצמד</span>':''}${r.kind?`<span class="rkind">${esc(r.kind)}</span>`:''}</div></header>
-  ${r.title?`<h3>${esc(r.title)}</h3>`:''}<p class="rbody">${esc(r.body)}</p>${link?`<a class="rlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}
+  ${r.title?`<h3>${esc(r.title)}</h3>`:''}${r.body_html?`<div class="rbody rdoc">${cleanHtml(r.body_html)}</div>`:`<p class="rbody">${esc(r.body)}</p>`}${link?`<a class="rlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}
   <div class="ractions"><button class="rbtn" data-act="rreply" data-id="${esc(r.id)}">${rp?'סגירת תגובה':'תגובה'}${replies.length?` · ${replies.length}`:''}</button>${S.canEdit?`<button class="rbtn" data-act="rpin" data-id="${esc(r.id)}">${r.pinned?'ביטול הצמדה':'הצמדה'}</button><button class="rbtn warn" data-act="rdel" data-id="${esc(r.id)}">מחיקה</button>`:''}</div>
   ${replies.length?`<div class="replies">${replies.map(x=>`<div class="reply"><header class="rhead">${avatar(x.author)}<div class="rwho"><b>${esc(x.author)}${roleTag(x.role,x.author)}</b><span>${esc(relTime(x.created_at))}</span></div>${S.canEdit?`<button class="rbtn warn" data-act="rdel" data-id="${esc(x.id)}">מחיקה</button>`:''}</header><p class="rbody">${esc(x.body)}</p>${safeUrl(x.link)?`<a class="rlink" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(safeUrl(x.link).replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}</div>`).join('')}</div>`:''}
   ${rp?`<div class="rreplybox"><div class="f2"><div class="f"><label for="rp-name-${esc(r.id)}">השם שלך</label><input id="rp-name-${esc(r.id)}" data-keep maxlength="60" value="${esc(fixedName()||lsGet('rs_name'))}"${fixedName()?' readonly':''}></div><div class="f"><label for="rp-link-${esc(r.id)}">קישור (לא חובה)</label><input id="rp-link-${esc(r.id)}" data-keep dir="ltr" maxlength="500" placeholder="https://"></div></div><div class="f"><label for="rp-body-${esc(r.id)}">תגובה</label><textarea id="rp-body-${esc(r.id)}" data-keep maxlength="6000" style="min-height:70px"></textarea></div><button class="btn pri sm" data-act="rsend" data-id="${esc(r.id)}">שליחת תגובה</button></div>`:''}</article>`;
@@ -1440,13 +1491,16 @@ async function rInsert(row){
 }
 async function rPost(){
   if(($('#rc-web')?.value||'').trim())return;
-  const author=($('#rc-name')?.value||'').trim().slice(0,60),body=($('#rc-body')?.value||'').trim(),title=($('#rc-title')?.value||'').trim().slice(0,140);
+  const rte=$('#rc-body'),bodyHtml=rte?cleanHtml(rte.innerHTML):'',body=(rte?.innerText||'').replace(/\n{3,}/g,'\n\n').trim()||(bodyHtml?'[תוכן מעוצב]':'');
+  const author=($('#rc-name')?.value||'').trim().slice(0,60),title=($('#rc-title')?.value||'').trim().slice(0,140);
   const linkRaw=($('#rc-link')?.value||'').trim(),link=safeUrl(linkRaw);
   const kind=document.querySelector('input[name="rc-kind"]:checked')?.value||null;
   if(!author){toast('צריך לכתוב שם');$('#rc-name')?.focus();return}
   if(!body){toast('צריך לכתוב את המידע');$('#rc-body')?.focus();return}
   if(linkRaw&&!link){toast('הקישור צריך להתחיל ב־https://');return}
-  if(await rInsert({project_id:S.cur,author,body:body.slice(0,6000),title:title||null,link:link||null,kind})){RS.open=false;keep.clear();render();toast('פורסם, תודה!')}
+  if(bodyHtml.length>200000){toast('התוכן ארוך מדי – נסה לפצל לכמה פריטים');return}
+  const row={project_id:S.cur,author,body:body.slice(0,6000),title:title||null,link:link||null,kind};if(bodyHtml&&/<(?!\/?(p|div|br|span)\b)[a-z]|style=/i.test(bodyHtml))row.body_html=bodyHtml;
+  if(await rInsert(row)){RS.open=false;keep.clear();RTE_KEEP=null;render();toast('פורסם, תודה!')}
 }
 async function rSend(id){
   const author=($(`#rp-name-${id}`)?.value||'').trim().slice(0,60),body=($(`#rp-body-${id}`)?.value||'').trim();
@@ -1500,7 +1554,7 @@ function chatInner(){
   const me=chatName();let lastDay='',prev=null;
   const msgs=CH.rows.map(r=>{const day=dayLabel(r.created_at);let out='';if(day!==lastDay){out+=`<div class="cday"><span>${esc(day)}</span></div>`;lastDay=day;prev=null}
     const mine=me&&r.author===me;const cont=prev&&prev.author===r.author&&(new Date(r.created_at)-new Date(prev.created_at))<5*60e3;prev=r;
-    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${mtagHtml(r.body)}</p><time>${esc(hm(r.created_at))}</time>${S.canEdit?`<button class="cdel" data-act="chdel" data-id="${esc(r.id)}" title="מחיקת ההודעה" aria-label="מחיקת ההודעה">${TRASH_IC}</button>`:''}</div></div>`}).join('');
+    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${mtagHtml(r.body,r.project_id)}</p><time>${esc(hm(r.created_at))}</time>${S.canEdit?`<button class="cdel" data-act="chdel" data-id="${esc(r.id)}" title="מחיקת ההודעה" aria-label="מחיקת ההודעה">${TRASH_IC}</button>`:''}</div></div>`}).join('');
   const entry=!me||CH.renaming?`<div class="cname"><label for="chat-name">${CH.renaming?'השם החדש שלך':'כדי לכתוב בצ\'אט, כתוב את השם שלך (פעם אחת בלבד)'}</label><div class="crow"><input id="chat-name" data-keep maxlength="40" value="${esc(CH.renaming?me:'')}" placeholder="השם שלך" autocomplete="name"><button class="btn cbtn" data-act="cname">${CH.renaming?'שמירה':'כניסה לצ\'אט'}</button>${CH.renaming?'<button class="btn" data-act="cnamex">ביטול</button>':''}</div></div>`
     :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · ${fixedName()?'<span>שם קבוע</span>':'<button class="clink" data-act="crename">החלפת שם</button>'}<span class="chint"> · Enter לשליחה, Shift+Enter לשורה חדשה</span></p>`;
   return `<div class="cscroll" id="cscroll">${msgs||'<p class="cempty">כאן יופיעו ההודעות. ההודעות נשמרות תמיד ולא נמחקות.</p>'}</div>${entry}`;
@@ -1538,7 +1592,7 @@ function commentsBlock(e){
   if(CM.pid!==S.cur||!CM.loaded||CM.err==='missing')return '';
   const list=CM.rows.filter(c=>c.entry_id===e.id);const me=chatName();const fid='cm-'+e.id;
   return `<section class="cmts" aria-label="הערות"><h3 class="cmh">הערות${list.length?` <span>${list.length}</span>`:''}</h3>
-  ${list.map(c=>`<div class="cmt">${avatar(c.author)}<div class="cmb"><div class="cmw"><b>${esc(c.author)}</b>${roleTag(c.role,c.author)}<span>${esc(relTime(c.created_at))}</span>${S.canEdit?`<button class="rbtn warn" data-act="cmdel" data-id="${esc(c.id)}">מחיקה</button>`:''}</div><p>${mtagHtml(c.body)}</p></div></div>`).join('')}
+  ${list.map(c=>`<div class="cmt">${avatar(c.author)}<div class="cmb"><div class="cmw"><b>${esc(c.author)}</b>${roleTag(c.role,c.author)}<span>${esc(relTime(c.created_at))}</span>${S.canEdit?`<button class="rbtn warn" data-act="cmdel" data-id="${esc(c.id)}">מחיקה</button>`:''}</div><p>${mtagHtml(c.body,c.project_id||S.cur)}</p></div></div>`).join('')}
   <div class="cmform">${me?'':`<input id="${fid}-n" data-keep maxlength="40" placeholder="השם שלך" aria-label="השם שלך" class="cmname">`}<div class="cmrow"><textarea id="${fid}" data-keep rows="1" maxlength="3000" placeholder="${list.length?'הוספת הערה…':'יש לך הערה על העדכון? כתוב כאן…'}" aria-label="הערה"></textarea><button class="btn sm" data-act="cmsend" data-id="${esc(e.id)}">שליחה</button></div>${me?`<p class="cmme">מגיב בתור <b>${esc(me)}</b></p>`:''}</div></section>`;
 }
 async function cmSend(eid){
@@ -1815,19 +1869,24 @@ const MTAGS=[{role:'תחקירן',t:'@תחקירן',al:[]},{role:'מנהל',t:'@
 const myRole=()=>S.canEdit?'עורך':(S.role||'');
 const mName=r=>r==='עורך'?'תימור':(FIXED_NAMES[r]&&FIXED_NAMES[r]!==r?FIXED_NAMES[r]:'');
 function mentionRoles(body){const s=String(body||'');const out=new Set();for(const m of MTAGS)if([m.t,...m.al].some(x=>s.includes(x)))out.add(m.role);return out}
-const MT_RE=new RegExp('('+MTAGS.flatMap(m=>[m.t,...m.al]).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
-const mtagHtml=body=>esc(body).replace(MT_RE,'<b class="mtag">$1</b>');
+const TTAGS=[{v:'log',t:'@עדכון',al:['@עדכונים','@יומן עדכונים']},{v:'film',t:'@הסרט',al:[]},{v:'story',t:'@עלילה',al:[]},{v:'script',t:'@תסריט',al:[]},{v:'vo',t:'@קריינות',al:[]},{v:'board',t:'@סטוריבורד',al:[]},{v:'img',t:'@תמונות',al:[]},{v:'vid',t:'@סרטונים',al:[]},{v:'res',t:'@תחקיר',al:[]},{v:'chat',t:"@צ'אט",al:['@צאט']}];
+const TT_LABEL={log:'יומן העדכונים',film:'הסרט',story:'העלילה',script:'התסריט',vo:'הקריינות',board:'הסטוריבורד',img:'התמונות',vid:'הסרטונים',res:'התחקיר',chat:"הצ'אט"};
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ALLT=[...MTAGS.flatMap(m=>[m.t,...m.al]).map(x=>({x,k:'r'})),...TTAGS.flatMap(m=>[m.t,...m.al].map(x=>({x,k:'t',v:m.v})))].sort((a,b)=>b.x.length-a.x.length);
+const MT_RE=new RegExp('('+ALLT.map(o=>esc(o.x)).map(reEsc).join('|')+')(?![\\u0590-\\u05FF\\w])','g');
+const mtagHtml=(body,pid)=>esc(body).replace(MT_RE,(m0)=>{const o=ALLT.find(o=>esc(o.x)===m0);if(!o||o.k==='r')return `<b class="mtag">${m0}</b>`;const tt=TTAGS.find(x=>x.v===o.v);return pid?`<button type="button" class="mtag mtab" data-act="gotab" data-v="${o.v}" data-pid="${esc(pid)}" title="מעבר ללשונית ${esc(tt.t.slice(1))}">${TAB_IC}${esc(tt.t)}</button>`:`<b class="mtag mtab">${TAB_IC}${esc(tt.t)}</b>`});
+const TAB_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg>';
 const MP={el:null,ta:null,start:0,opts:[],i:0};
 function mpClose(){MP.el?.remove();MP.el=null;MP.ta=null;MP.i=0}
 function mpCheck(ta){
-  const pos=ta.selectionStart,before=ta.value.slice(0,pos);const m=before.match(/(^|\s)@([^\s@]{0,14})$/);if(!m){mpClose();return}
-  const q=m[2],me=myRole();const opts=MTAGS.filter(x=>x.role!==me&&[x.t,...x.al].some(a=>a.slice(1).startsWith(q)));if(!opts.length){mpClose();return}
+  const pos=ta.selectionStart,before=ta.value.slice(0,pos);const m=before.match(/(^|[\s("'])(?:[ובלמהכש]{1,2})?@([^\s@]{0,14})$/);if(!m){mpClose();return}
+  const q=m[2],me=myRole();const ok=a=>a.slice(1).startsWith(q);const opts=[...MTAGS.filter(x=>x.role!==me&&[x.t,...x.al].some(ok)),...TTAGS.filter(x=>q.length>0&&[x.t,...x.al].some(ok)).map(x=>({tab:x.v,t:x.t}))].slice(0,8);if(!opts.length){mpClose();return}
   if(MP.ta!==ta)MP.i=0;MP.ta=ta;MP.start=pos-q.length-1;MP.opts=opts;MP.i=Math.min(MP.i,opts.length-1);mpDraw();
 }
 function mpDraw(){
   if(!MP.ta||!MP.ta.isConnected){mpClose();return}
   if(!MP.el){MP.el=document.createElement('div');MP.el.className='mpop';MP.el.setAttribute('role','listbox');MP.el.setAttribute('aria-label','תיוג');document.body.append(MP.el);MP.el.addEventListener('mousedown',e=>{const b=e.target.closest('[data-mi]');if(b){e.preventDefault();mpPick(+b.dataset.mi)}})}
-  MP.el.innerHTML='<p class="mph">תיוג</p>'+MP.opts.map((o,i)=>`<button type="button" data-mi="${i}" role="option" aria-selected="${i===MP.i}" class="${i===MP.i?'on':''}"><span class="ava" style="--h:${hue(o.role)}">${esc(o.role.charAt(0))}</span><b>${esc(o.t)}</b>${mName(o.role)?`<small>${esc(mName(o.role))}</small>`:''}</button>`).join('');
+  MP.el.innerHTML='<p class="mph">תיוג</p>'+MP.opts.map((o,i)=>`<button type="button" data-mi="${i}" role="option" aria-selected="${i===MP.i}" class="${i===MP.i?'on':''}">${o.tab?`<span class="ava mpt">${TAB_IC}</span><b>${esc(o.t)}</b><small>לשונית</small>`:`<span class="ava" style="--h:${hue(o.role)}">${esc(o.role.charAt(0))}</span><b>${esc(o.t)}</b>${mName(o.role)?`<small>${esc(mName(o.role))}</small>`:''}`}</button>`).join('');
   const r=MP.ta.getBoundingClientRect(),h=MP.el.offsetHeight,w=MP.el.offsetWidth;
   MP.el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';MP.el.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px';
 }
@@ -1919,6 +1978,7 @@ document.addEventListener('click',ev=>{
   else if(a==='rdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('research').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadResearch(S.cur)})}
   else if(a==='wtoggle'){CHW=!CHW;lsSet('chat_seen_all',String(Date.now()));CH.stick=true;markSeen();render();if(wOpen())setTimeout(()=>$('#chat-input')?.focus(),40)}
   else if(a==='wgo'){S.goChat=true}
+  else if(a==='gotab'){const v=t.dataset.v,pid=t.dataset.pid||S.cur;if(!pid)return;if(pid!==S.cur){S.goView=v;location.hash='p-'+pid}else{S.view=v;render();document.querySelector('.pnav')?.scrollIntoView({behavior:'smooth',block:'start'})}}
   else if(a==='cmsend')busy(t,()=>cmSend(t.dataset.id));
   else if(a==='cmdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('comments').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadComments(S.cur)})}
   else if(a==='filmsave')busy(t,filmSave);
