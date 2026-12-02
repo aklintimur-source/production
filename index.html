@@ -723,6 +723,12 @@ button.tl-l:focus-visible,.tl-ed button:focus-visible{outline:2px solid var(--re
 .mndone svg{width:30px;height:30px}.mndone b{color:#4ade80;font-size:20px;font-weight:600}
 body.mnlock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.mnwarn,.mndone{animation:none}}
+.cbub{position:relative}
+.cdel{position:absolute;top:-10px;inset-inline-start:-10px;display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:999px;border:1px solid rgba(255,120,130,.5);background:#2a0a10;color:#ff8a95;font:inherit;font-size:12px;font-weight:600;cursor:pointer;opacity:0;transform:scale(.85);transition:opacity .15s,transform .15s}
+.cdel svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmsg:hover .cdel,.cdel:focus-visible,.cdel.armed{opacity:1;transform:none}
+.cdel.armed{background:#ff4d5e;border-color:#ff4d5e;color:#fff}
+@media(hover:none){.cdel{opacity:.75;transform:none}}
 .uprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.uprow input[type=file]{flex:1 1 220px}
 .pico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .sndb{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:border-color .18s,background .18s}
@@ -1494,7 +1500,7 @@ function chatInner(){
   const me=chatName();let lastDay='',prev=null;
   const msgs=CH.rows.map(r=>{const day=dayLabel(r.created_at);let out='';if(day!==lastDay){out+=`<div class="cday"><span>${esc(day)}</span></div>`;lastDay=day;prev=null}
     const mine=me&&r.author===me;const cont=prev&&prev.author===r.author&&(new Date(r.created_at)-new Date(prev.created_at))<5*60e3;prev=r;
-    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${mtagHtml(r.body)}</p><time>${esc(hm(r.created_at))}</time></div></div>`}).join('');
+    return out+`<div class="cmsg${mine?' mine':''}${cont?' cont':''}">${!mine&&!cont?`<span class="cwho">${avatar(r.author)}<b>${esc(r.author)}</b>${roleTag(r.role,r.author)}</span>`:''}<div class="cbub"><p>${mtagHtml(r.body)}</p><time>${esc(hm(r.created_at))}</time>${S.canEdit?`<button class="cdel" data-act="chdel" data-id="${esc(r.id)}" title="מחיקת ההודעה" aria-label="מחיקת ההודעה">${TRASH_IC}</button>`:''}</div></div>`}).join('');
   const entry=!me||CH.renaming?`<div class="cname"><label for="chat-name">${CH.renaming?'השם החדש שלך':'כדי לכתוב בצ\'אט, כתוב את השם שלך (פעם אחת בלבד)'}</label><div class="crow"><input id="chat-name" data-keep maxlength="40" value="${esc(CH.renaming?me:'')}" placeholder="השם שלך" autocomplete="name"><button class="btn cbtn" data-act="cname">${CH.renaming?'שמירה':'כניסה לצ\'אט'}</button>${CH.renaming?'<button class="btn" data-act="cnamex">ביטול</button>':''}</div></div>`
     :`<div class="ccomp"><textarea id="chat-input" data-keep rows="1" maxlength="2000" placeholder="כתוב הודעה…" aria-label="הודעה"></textarea><button class="csend" data-act="csend" aria-label="שליחה">${SEND_ICON}</button></div><p class="cme">כותב בתור <b>${esc(me)}</b> · ${fixedName()?'<span>שם קבוע</span>':'<button class="clink" data-act="crename">החלפת שם</button>'}<span class="chint"> · Enter לשליחה, Shift+Enter לשורה חדשה</span></p>`;
   return `<div class="cscroll" id="cscroll">${msgs||'<p class="cempty">כאן יופיעו ההודעות. ההודעות נשמרות תמיד ולא נמחקות.</p>'}</div>${entry}`;
@@ -1861,6 +1867,9 @@ function showMentions(list){
 }
 const WARN_IC='<svg viewBox="0 0 64 58"><path d="M28.5 4.5a4 4 0 0 1 7 0l26 46a4 4 0 0 1-3.5 6H6a4 4 0 0 1-3.5-6z" fill="#ffcc00" stroke="#b38600" stroke-width="2" stroke-linejoin="round"/><path d="M32 19v19" stroke="#2b1d00" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#2b1d00"/></svg>';
 const OK_IC='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#22c55e"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* ---------- editor: delete chat messages ---------- */
+const TRASH_IC='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+function chatRemove(id){if(!id)return;const had=CH.rows.some(x=>x.id===id);CH.rows=CH.rows.filter(x=>x.id!==id);if(TODAY.ids.delete(id)||had)render()}
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;if(kind==='s'){const all=(storyOf(p)[S.ss]?.refs||[]).map((r,j)=>({id:r.id,cap:'\u2066@Image'+(j+1)+'\u2069'+(r.label?' · '+r.label:'')}));i=all.slice(0,i).filter(x=>src(x.id)).length;LB={list:all.filter(x=>src(x.id)),i};if(!LB.list[i]||!src(all.filter(x=>src(x.id))[i]?.id)){LB=null;return}lbRender();$('#lb').classList.add('on');return}const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
@@ -1930,6 +1939,7 @@ document.addEventListener('click',ev=>{
   else if(a==='srdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='שוב להסרה';return}const i=S.ss,j=+t.dataset.i;busy(t,async()=>{await saveStory(sc=>{sc[i]?.refs?.splice(j,1)});toast('הרפרנס הוסר')})}
   else if(a==='stset'){if(STL[t.dataset.v])stSave({state:t.dataset.v})}
   else if(a==='stvis')stSave({visible:!stNow().visible});
+  else if(a==='chdel'){if(!S.canEdit)return;if(!t.dataset.armed){t.dataset.armed='1';t.classList.add('armed');t.textContent='למחוק?';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.classList.remove('armed');t.innerHTML=TRASH_IC}},3500);return}const id=t.dataset.id;busy(t,async()=>{const{data,error}=await sb.from('chat').delete().eq('id',id).select('id');if(error||!data?.length){toast('המחיקה נכשלה');return}chatRemove(id);toast('ההודעה נמחקה')})}
   else if(a==='pasteimg'){pasteFromButton(t.dataset.pk)}
   else if(a==='music'){MU.on=!MU.on;lsSet('music',MU.on?'1':'0');musUI();if(MU.on)musStart();else musStop()}
   else if(a==='snd'){SND.on=!SND.on;lsSet('snd',SND.on?'1':'0');sndUI();if(SND.on)setTimeout(()=>tone(660,.16,.05,880),30)}
@@ -2029,7 +2039,7 @@ async function startApp(){
   try{await loadAll()}catch(e){clearTimeout(timer);S.err='load';S.ready=true;render();return}
   clearTimeout(timer);
   let ct=null;sb.channel('comments-live').on('postgres_changes',{event:'*',schema:'public',table:'comments'},pl=>{if(pl.eventType==='INSERT')mentionLive(pl.new);const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(ct);ct=setTimeout(()=>loadComments(S.cur),250)}).subscribe();
-  sb.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>{todayAdd(pl.new);mentionLive(pl.new);chatAppend(pl.new)}).subscribe();
+  sb.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>{todayAdd(pl.new);mentionLive(pl.new);chatAppend(pl.new)}).on('postgres_changes',{event:'DELETE',schema:'public',table:'chat'},pl=>chatRemove(pl.old?.id)).subscribe();
   let rt=null;sb.channel('research-live').on('postgres_changes',{event:'*',schema:'public',table:'research'},pl=>{const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(rt);rt=setTimeout(()=>loadResearch(S.cur),300)}).subscribe();
   sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
     if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
