@@ -858,6 +858,45 @@ button.mtab:hover{background:rgba(94,200,255,.3)!important;text-decoration:under
 .cmedited{margin-inline-start:6px;font-size:12px;color:var(--dim)}
 .mpop .mpent b{font-family:var(--fm);font-size:13px}
 .mpop{max-height:min(360px,60vh);overflow-y:auto}
+
+/* ---------- phones: compact, professional layout ---------- */
+@media(max-width:640px){
+  .top{position:relative;gap:10px 8px;padding:10px 14px 10px;align-items:center}
+  .top::after{content:'';order:1;flex-basis:100%;height:0}
+  .brand{order:0;flex:1;min-width:0;gap:10px}
+  .brand svg{width:30px;height:30px}
+  .brand h1{font-size:20px;white-space:nowrap}
+  .brand p{display:none}
+  .tend{display:contents}
+  .org{order:0}.org img{height:30px}
+  .tend>.sndb,.tend>.mode{order:2}
+  .sndb{width:36px;height:36px;border-radius:10px}.sndb svg{width:18px;height:18px}
+  .mode{flex:1;min-width:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+  .mode::-webkit-scrollbar{display:none}
+  .mode>*{flex:none}
+  .mode .badge,.rolebadge{font-size:12px;padding:5px 10px;min-height:32px}
+  .lu-l,.lu-y{display:none}
+  .mode .seg button{padding:5px 10px;font-size:12px}
+  .mode .btn.sm{min-height:32px;padding:0 10px;font-size:12px}
+  main{padding-bottom:110px}
+  .ask{margin-bottom:18px}
+  .askf{min-height:54px}
+  .feat h2,.feat .ftitle{font-size:clamp(30px,9vw,40px)}
+  /* chat: round button bottom-left */
+  .cw{left:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .cw:not(.open) .cwlaunch{width:56px;height:56px;min-height:56px;padding:0;justify-content:center;border-radius:50%}
+  .cw:not(.open) .cwlaunch>span:not(.cwbadge):not(.unread){display:none}
+  .cwlaunch svg{width:24px;height:24px}
+  /* traffic light: compact pill bottom-right, same line as the chat button */
+  .tl{bottom:calc(20px + env(safe-area-inset-bottom));right:14px}
+  .tl-box{padding:5px 12px 5px 5px;gap:8px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .tl-body{padding:4px 6px;gap:5px}
+  .tl-l{width:12px;height:12px}button.tl-l{width:26px;height:26px}
+  .tl-t{font-size:12px;white-space:nowrap}
+  .tl-pz{width:110px;margin:0 0 -8px}
+  .hbp{opacity:.18}
+}
+@media(max-width:380px){.brand h1 .lt,.brand h1 .sep{display:none}}
 /* hanukkiah */
 @media(min-width:1181px){#gate{padding-left:calc(min(78vh,700px)*.94 + 5vw)}}
 .hgate{position:absolute;left:3vw;top:50%;transform:translateY(-50%);height:min(78vh,700px);aspect-ratio:600/640;pointer-events:none;z-index:0;display:flex;flex-direction:column;align-items:center}
@@ -1136,7 +1175,7 @@ function renderMode(){
   const m=$('#mode');
   if(S.canEdit) m.innerHTML=`<div class="seg" role="group" aria-label="מצב"><button data-act="mode" data-v="1" aria-pressed="${S.edit}">עריכה</button><button data-act="mode" data-v="0" aria-pressed="${!S.edit}">תצוגת צופה</button></div>`;
   else m.innerHTML='';
-  if(lastUpd){const d=new Date(lastUpd);if(!isNaN(d))m.insertAdjacentHTML('afterbegin',`<span class="badge">עדכון אחרון: ${esc(d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))} · ${esc(d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'}))}</span>`)}
+  if(lastUpd){const d=new Date(lastUpd);if(!isNaN(d))m.insertAdjacentHTML('afterbegin',`<span class="badge lu"><span class="lu-l">עדכון אחרון: </span>${esc(d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))} · ${esc(d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit'}))}<span class="lu-y">.${d.getFullYear()}</span></span>`)}
   if(S.canEdit)m.insertAdjacentHTML('afterbegin',onlineBadge());
   if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="logout">יציאה</button>');
   const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;
@@ -2091,7 +2130,7 @@ async function askSend(){
 function askMd(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*(?:[-•*]|\d+[.)])\s+/.test(l)?'<li>'+l.replace(/^\s*(?:[-•*]|\d+[.)])\s+/,'')+'</li>':l.trim()?'<p>'+l+'</p>':'').join('').replace(/(?:<li>.*?<\/li>)+/g,m=>'<ul>'+m+'</ul>')}
 function askBar(){
   const show=ASK.busy||ASK.a||ASK.err;
-  return `<section class="ask" aria-label="שאלו את העוזר"><form class="askf" data-ask><span class="askic" aria-hidden="true">${SPARK}</span><input id="ask-q" data-keep maxlength="1000" autocomplete="off" enterkeyhint="send" placeholder="שאלו כל דבר על הפרויקטים… למשל: מה זה אומר שהקריינות ב־50%?" aria-label="שאלה על הפרויקטים"><button class="asks" type="submit" ${ASK.busy?'disabled':''} aria-label="שליחת השאלה">${SEND_IC}</button></form>${show?`<div class="aska" aria-live="polite">${!ASK.busy?'<button class="rbtn askx" data-act="askclear">ניקוי</button>':''}${ASK.q?`<p class="askq"><span>שאלת:</span> ${esc(ASK.q)}</p>`:''}${ASK.busy?'<div class="askdots" aria-label="חושב…"><i></i><i></i><i></i></div>':ASK.err?`<p class="askerr">${esc(ASK.err)}</p>`:`<div class="askt">${askMd(ASK.a)}</div>`}</div>`:''}</section>`;
+  return `<section class="ask" aria-label="שאלו את העוזר"><form class="askf" data-ask><span class="askic" aria-hidden="true">${SPARK}</span><input id="ask-q" data-keep maxlength="1000" autocomplete="off" enterkeyhint="send" placeholder="${matchMedia('(max-width:640px)').matches?'שאלו כל דבר על הפרויקטים…':'שאלו כל דבר על הפרויקטים… למשל: מה זה אומר שהקריינות ב־50%?'}" aria-label="שאלה על הפרויקטים"><button class="asks" type="submit" ${ASK.busy?'disabled':''} aria-label="שליחת השאלה">${SEND_IC}</button></form>${show?`<div class="aska" aria-live="polite">${!ASK.busy?'<button class="rbtn askx" data-act="askclear">ניקוי</button>':''}${ASK.q?`<p class="askq"><span>שאלת:</span> ${esc(ASK.q)}</p>`:''}${ASK.busy?'<div class="askdots" aria-label="חושב…"><i></i><i></i><i></i></div>':ASK.err?`<p class="askerr">${esc(ASK.err)}</p>`:`<div class="askt">${askMd(ASK.a)}</div>`}</div>`:''}</section>`;
 }
 /* ---------- @mentions: autocomplete in chat + comments, big popup on next visit ---------- */
 const MTAGS=[{role:'תחקירן',t:'@תחקירן',al:[]},{role:'מנהל',t:'@מנהל',al:['@עידן']},{role:'ועדה רוחנית',t:'@ועדה רוחנית',al:['@הרב ענבה','@הרב']},{role:'עורך',t:'@עורך',al:['@תימור']}];
