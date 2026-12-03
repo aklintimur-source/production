@@ -134,7 +134,34 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .voread p{font-family:var(--fd);font-size:var(--vofs);line-height:1.85;margin:0;color:#f4f8ff;max-width:34em;text-wrap:pretty}
 .voread p+p{margin-top:.7em}
 .vofoot{margin:0;text-align:center;font-size:12px;color:var(--dim)}
-.rwrap{max-width:900px;margin:0 auto;display:grid;gap:18px}
+.rwrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+.rsplit{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.rindex{position:sticky;top:84px;display:grid;gap:10px;align-content:start;max-height:calc(100vh - 110px);padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(10,36,70,.62),rgba(3,16,34,.72));border:1px solid var(--edge)}
+.rsearch input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:rgba(2,12,26,.5);border:1px solid var(--faint);border-radius:10px;padding:9px 12px;outline:none}
+.rsearch input:focus{border-color:#5ec8ff}
+.rindex .rfilter{gap:5px}.rindex .kchip{min-height:30px;font-size:13px;padding:2px 11px}
+.ritems{display:grid;gap:6px;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px 4px;scrollbar-width:thin}
+.ritem{display:grid;gap:4px;text-align:start;font:inherit;color:var(--ink);background:rgba(255,255,255,.02);border:1px solid transparent;border-inline-start:3px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;transition:background .15s,border-color .15s}
+.ritem:hover{background:rgba(120,190,255,.07)}
+.ritem.on{background:rgba(94,200,255,.13);border-color:rgba(94,200,255,.35);border-inline-start-color:#5ec8ff}
+.ritem.pinned:not(.on){border-inline-start-color:rgba(255,154,31,.7)}
+.ritop{display:flex;gap:5px;flex-wrap:wrap}.ritop:empty{display:none}
+.ritop .rkind,.ritop .rpin,.rnew{font-size:11px;padding:0 8px}
+.rnew{border-radius:999px;background:rgba(61,220,132,.15);color:#7ff0b0;border:1px solid rgba(61,220,132,.45)}
+.rititle{font-size:15.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.risnip{font-size:13px;line-height:1.5;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rimeta{font-size:12px;color:var(--dim);opacity:.85}
+.rnone{color:var(--dim);text-align:center;padding:18px 0;margin:0}
+.rreader{display:grid;gap:12px;min-width:0;scroll-margin-top:84px}
+.rrnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rrsp{flex:1}.rpos{font-size:13px;color:var(--dim)}
+.rrnav .rbtn[disabled]{opacity:.35;cursor:default}
+.rback{display:none}
+.rreader .rpost{padding:26px 34px;gap:14px}
+.rreader .rpost h3{font-size:26px;line-height:1.3}
+.rreader .rpost>.rbody{font-size:17.5px;line-height:1.9;max-width:72ch}
+.rreader .rdoc{background:none;border:0;padding:0}
+@media(max-width:900px){.rsplit{grid-template-columns:1fr}.rindex{position:static;max-height:none}.ritems{overflow:visible}.rsplit.reading .rindex{display:none}.rsplit:not(.reading) .rreader{display:none}.rback{display:inline-flex}.rreader .rpost{padding:18px 18px}}
 .rintro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--glass);border:1px solid rgba(191,224,255,.3);padding:22px 24px;backdrop-filter:blur(8px)}
 .rintro h3{font-size:32px;margin-bottom:6px}
 .rintro p{margin:0;color:var(--dim);max-width:56ch}
@@ -1516,6 +1543,7 @@ document.addEventListener('input',e=>{const el=e.target.closest?.('[data-tcf]');
 document.addEventListener('change',e=>{const el=e.target.closest?.('[data-tcf]');if(el&&/^[ab][ms]$/.test(el.dataset.tcf))el.value=String(+el.value||0).padStart(2,'0')});
 document.addEventListener('keydown',e=>{const el=e.target.closest?.('[data-tcf$="m"],[data-tcf$="s"]');if(!el||!S.canEdit||!/^(ArrowUp|ArrowDown)$/.test(e.key)||!/^[ab][ms]$/.test(el.dataset.tcf))return;e.preventDefault();const it=TC.items.find(x=>x.id===el.dataset.id);if(!it)return;const k=el.dataset.tcf[0],step=(el.dataset.tcf[1]==='m'?60:1)*(e.key==='ArrowUp'?1:-1)*(e.shiftKey?10:1);it[k]=Math.max(0,Math.min(999*60+59,(+it[k]||0)+step));const mi=document.getElementById(`tc-${it.id}-${k}m`),si=document.getElementById(`tc-${it.id}-${k}s`);if(mi)mi.value=String(Math.floor(it[k]/60)).padStart(2,'0');if(si)si.value=String(it[k]%60).padStart(2,'0');el.select();tcSync(it);tcSave()});
 /* ---------- research: rich paste (keeps sizes, bold, colors…) ---------- */
+document.addEventListener('input',e=>{if(e.target.id==='rq'){RS.q=e.target.value;render()}});
 const RT_TAGS=new Set('P DIV BR SPAN B STRONG I EM U S STRIKE DEL INS SUB SUP SMALL MARK FONT H1 H2 H3 H4 H5 H6 UL OL LI BLOCKQUOTE PRE CODE A HR TABLE THEAD TBODY TFOOT TR TD TH CAPTION COLGROUP COL IMG FIGURE FIGCAPTION'.split(' '));
 const RT_DROP=new Set('SCRIPT STYLE IFRAME OBJECT EMBED NOSCRIPT TEMPLATE SVG MATH FORM INPUT BUTTON SELECT TEXTAREA LINK META TITLE HEAD VIDEO AUDIO CANVAS'.split(' '));
 const RT_CSS=new Set(['font-size','font-weight','font-style','font-family','text-decoration','text-decoration-line','text-align','color','background-color','background','line-height','direction','vertical-align','margin-left','margin-right','margin-top','margin-bottom','padding-left','padding-right','text-indent','list-style-type','border','border-collapse','width']);
@@ -1551,7 +1579,9 @@ document.addEventListener('paste',rtPaste,true);
 document.addEventListener('input',e=>{const el=e.target.closest?.('.rte');if(el)rtSync(el)});
 /* ---------- research forum ---------- */
 let RTE_KEEP=null;
-const RS={pid:null,rows:[],loaded:false,err:'',open:false,rep:null,filter:'',last:0};
+const RS={pid:null,rows:[],loaded:false,err:'',open:false,rep:null,filter:'',last:0,sel:null,reading:false,q:''};
+const rPlain=r=>String(r.body||'').replace(/\s+/g,' ').trim();
+const rTitle=r=>r.title||cutT(rPlain(r),60)||'ללא כותרת';
 const KINDS=['מקור','עדות','מסמך','קישור','שאלה','רעיון'];
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1599,10 +1629,20 @@ function researchView(p){
   const used=KINDS.filter(k=>tops.some(t=>t.kind===k));
   const list=tops.filter(t=>!RS.filter||t.kind===RS.filter).sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));
   const people=new Set(RS.rows.map(r=>r.author)).size;
-  return `<div class="rwrap"><div class="rintro"><div><h3>תחקיר</h3><p>מקורות, עדויות, מסמכים וקישורים לסרט. כל מי שיש לו את הקישור יכול להוסיף מידע ולהגיב.</p>${tops.length?`<span class="rstat">${tops.length} פריטים · ${people} ${people===1?'משתתף':'משתתפים'}</span>`:''}</div>${RS.open?'':'<button class="btn pri" data-act="ropen">+ הוספת מידע</button>'}</div>
-  ${RS.open?composer():''}
-  ${used.length>1?`<div class="rfilter"><button class="kchip${!RS.filter?' on':''}" data-act="rfilter" data-k="">הכול</button>${used.map(k=>`<button class="kchip${RS.filter===k?' on':''}" data-act="rfilter" data-k="${k}">${k}</button>`).join('')}</div>`:''}
-  ${list.length?`<div class="rlist">${list.map(t=>postCard(t,reps(t.id))).join('')}</div>`:`<div class="empty-state"><h3>עוד אין פריטי תחקיר</h3><p>היה הראשון להוסיף מקור, עדות או מסמך.</p>${RS.open?'':'<button class="btn pri" data-act="ropen">+ הוספת מידע</button>'}</div>`}</div>`;
+  const h0=`<div class="rwrap"><div class="rintro"><div><h3>תחקיר</h3><p>מקורות, עדויות, מסמכים וקישורים לסרט. כל מי שיש לו את הקישור יכול להוסיף מידע ולהגיב.</p>${tops.length?`<span class="rstat">${tops.length} פריטים · ${people} ${people===1?'משתתף':'משתתפים'}</span>`:''}</div>${RS.open?'':'<button class="btn pri" data-act="ropen">+ הוספת מידע</button>'}</div>
+  ${RS.open?composer():''}`;
+  if(!tops.length)return h0+`<div class="empty-state"><h3>עוד אין פריטי תחקיר</h3><p>היה הראשון להוסיף מקור, עדות או מסמך.</p>${RS.open?'':'<button class="btn pri" data-act="ropen">+ הוספת מידע</button>'}</div></div>`;
+  const q=RS.q.trim().toLowerCase();
+  const shown=q?list.filter(r=>[r.title,r.body,r.author,r.kind,...reps(r.id).map(x=>x.body)].some(s=>String(s||'').toLowerCase().includes(q))):list;
+  let cur=shown.find(r=>r.id===RS.sel);if(!cur){cur=shown[0]||null;RS.sel=cur?.id||null}
+  const ix=cur?shown.indexOf(cur):-1,prev=shown[ix-1],next=shown[ix+1];
+  const fresh=r=>Date.now()-new Date(r.created_at).getTime()<36e5*24;
+  const item=r=>{const n=reps(r.id).length;return `<button type="button" class="ritem${r.id===RS.sel?' on':''}${r.pinned?' pinned':''}" data-act="rsel" data-id="${esc(r.id)}" aria-current="${r.id===RS.sel}"><span class="ritop">${r.pinned?'<span class="rpin">מוצמד</span>':''}${r.kind?`<span class="rkind">${esc(r.kind)}</span>`:''}${fresh(r)?'<span class="rnew">חדש</span>':''}</span><b class="rititle">${esc(rTitle(r))}</b>${r.title?`<span class="risnip">${esc(cutT(rPlain(r),120))}</span>`:''}<span class="rimeta">${esc(r.author)} · ${esc(relTime(r.created_at))}${n?` · ${n} ${n===1?'תגובה':'תגובות'}`:''}</span></button>`};
+  return h0+`<div class="rsplit${RS.reading?' reading':''}">
+  <aside class="rindex" aria-label="רשימת פריטי התחקיר"><div class="rsearch"><input id="rq" type="search" value="${esc(RS.q)}" placeholder="חיפוש בתחקיר…" aria-label="חיפוש בתחקיר"></div>
+  ${used.length>1?`<div class="rfilter">${['',...used].map(k=>`<button class="kchip${(RS.filter||'')===k?' on':''}" data-act="rfilter" data-k="${k}">${k||'הכול'}</button>`).join('')}</div>`:''}
+  <div class="ritems">${shown.length?shown.map(item).join(''):'<p class="rnone">לא נמצאו פריטים</p>'}</div></aside>
+  <section class="rreader" aria-label="קריאת פריט" id="rreader">${cur?`<div class="rrnav"><button class="rbtn rback" data-act="rback">→ לכל הפריטים</button><span class="rpos">${ix+1} מתוך ${shown.length}</span><span class="rrsp"></span><button class="rbtn" data-act="rsel" data-id="${esc(prev?.id||'')}"${prev?'':' disabled'} aria-label="הפריט הקודם">→ הקודם</button><button class="rbtn" data-act="rsel" data-id="${esc(next?.id||'')}"${next?'':' disabled'} aria-label="הפריט הבא">הבא ←</button></div>${postCard(cur,reps(cur.id))}`:'<p class="rnone">בחר פריט מהרשימה</p>'}</section></div></div>`;
 }
 async function rInsert(row){
   if(Date.now()-RS.last<4000){toast('רגע… אפשר לפרסם שוב בעוד כמה שניות');return false}
@@ -2132,6 +2172,8 @@ document.addEventListener('click',ev=>{
   else if(a==='rreply'){RS.rep=RS.rep===t.dataset.id?null:t.dataset.id;render();if(RS.rep)setTimeout(()=>$(`#rp-body-${RS.rep}`)?.focus(),30)}
   else if(a==='rsend')busy(t,()=>rSend(t.dataset.id));
   else if(a==='rfilter'){RS.filter=t.dataset.k;render()}
+  else if(a==='rsel'){if(!t.dataset.id)return;RS.sel=t.dataset.id;RS.reading=true;RS.rep=null;render();const rd=document.getElementById('rreader');if(rd){const hh=(document.querySelector('.top')?.getBoundingClientRect().bottom||70)+10,y=rd.getBoundingClientRect().top;if(y<hh||matchMedia('(max-width:900px)').matches)window.scrollTo({top:scrollY+y-hh,behavior:'smooth'})}}
+  else if(a==='rback'){RS.reading=false;render();{const ri=document.querySelector('.rindex');if(ri){const hh=(document.querySelector('.top')?.getBoundingClientRect().bottom||70)+10;window.scrollTo({top:scrollY+ri.getBoundingClientRect().top-hh,behavior:'smooth'})}}}
   else if(a==='rpin'){const r=RS.rows.find(x=>x.id===t.dataset.id);if(r)busy(t,async()=>{const{error}=await sb.from('research').update({pinned:!r.pinned}).eq('id',r.id);if(error)toast('הפעולה נכשלה');await loadResearch(S.cur)})}
   else if(a==='rdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('research').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadResearch(S.cur)})}
   else if(a==='wtoggle'){CHW=!CHW;lsSet('chat_seen_all',String(Date.now()));CH.stick=true;markSeen();render();if(wOpen())setTimeout(()=>$('#chat-input')?.focus(),40)}
