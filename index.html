@@ -941,6 +941,21 @@ button.mtab:hover{background:rgba(94,200,255,.3)!important;text-decoration:under
 .rnote .rx-src{color:#4b5b6b}
 .rnote .rsumb p,.rnote p strong{color:#0f1a26}
 @media(max-width:640px){.rcarstage{grid-template-columns:1fr}.rcarbtn{display:none}.rslide{padding:20px 18px;min-height:0}.rslh h3{font-size:21px}.rslb{font-size:calc(17px*var(--rfs,1))}.rboard{padding:16px 12px 20px}.rbhead h3{font-size:22px}.rnote{transform:none}.rmodes>span{display:none}}
+/* animated 2000 logo */
+.orgfx{position:relative;isolation:isolate}
+.orgfx img{animation:orgin 1.1s cubic-bezier(.2,.8,.2,1) both,orgfloat 6s ease-in-out 1.2s infinite;transition:filter .3s}
+.orgfx:hover img{filter:drop-shadow(0 0 18px rgba(214,40,140,.45))}
+@keyframes orgin{from{opacity:0;transform:scale(.82) translateY(4px);filter:blur(6px)}to{opacity:1;transform:none;filter:drop-shadow(0 0 14px rgba(120,170,255,.18))}}
+@keyframes orgfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.orgshine{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 48%,rgba(255,255,255,.95) 52%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:orgshine 7s ease-in-out 1.4s infinite;mix-blend-mode:screen}
+@keyframes orgshine{0%{background-position:150% 0}22%,100%{background-position:-60% 0}}
+.orgpulse{position:absolute;left:38.6%;top:36%;width:0;height:0;pointer-events:none}
+.orgpulse i{position:absolute;left:50%;top:50%;width:2.3em;height:2.3em;margin:-1.15em 0 0 -1.15em;border-radius:50%;border:1.5px solid rgba(232,62,150,.7);opacity:0;animation:orgpulse 3.2s ease-out 1.6s infinite}
+.orgpulse i+i{animation-delay:2.6s}
+@keyframes orgpulse{0%{transform:scale(.55);opacity:.9}70%{opacity:0}100%{transform:scale(1.7);opacity:0}}
+.top .org{font-size:15px}
+@media(max-width:640px){.top .org{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.orgfx img,.orgshine,.orgpulse i{animation:none!important}.orgshine,.orgpulse{display:none}}
 /* notifications */
 .ntb{position:relative}
 .ntb svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -2447,6 +2462,10 @@ function ntGo(id){const n=NT.list.find(x=>x.id===id);ntToggle(false);if(!n?.pid)
 document.addEventListener('click',e=>{if(NT.open&&!e.target.closest('#ntp,#ntBtn'))ntToggle(false)});
 document.addEventListener('keydown',e=>{if(NT.open&&e.key==='Escape')ntToggle(false)});
 addEventListener('resize',()=>{if(NT.open)ntDraw()});
+/* ---------- animated 2000 logo ---------- */
+(()=>{const im=document.querySelector('.top .org img');if(!im)return;const o=im.parentElement;o.classList.add('orgfx');
+  o.insertAdjacentHTML('beforeend','<span class="orgshine" aria-hidden="true"></span><span class="orgpulse" aria-hidden="true"><i></i><i></i></span>');
+  o.querySelector('.orgshine').style.setProperty('--logo',`url("${im.src}")`)})();
 /* ---------- lightbox ---------- */
 function lbOpen(kind,i){const p=proj();if(!p)return;if(kind==='s'){const all=(storyOf(p)[S.ss]?.refs||[]).map((r,j)=>({id:r.id,cap:'\u2066@Image'+(j+1)+'\u2069'+(r.label?' · '+r.label:'')}));i=all.slice(0,i).filter(x=>src(x.id)).length;LB={list:all.filter(x=>src(x.id)),i};if(!LB.list[i]||!src(all.filter(x=>src(x.id))[i]?.id)){LB=null;return}lbRender();$('#lb').classList.add('on');return}const e=entriesOf(p.id).find(x=>x.id===S.sel);LB={list:kind==='m'?mImgs(p):kind==='b'?boardGroups(p,scriptOf(entriesOf(p.id))).flat:(e?.images||[]).filter(x=>src(x.id)),i};if(!LB.list[i]){LB=null;return}lbRender();$('#lb').classList.add('on')}
 function lbRender(){const it=LB.list[LB.i];$('#lb').innerHTML=`<button class="btn x" data-act="lbClose" aria-label="סגירה">×</button>${LB.list.length>1?'<button class="btn pv" data-act="lbPrev" aria-label="הקודם">→</button><button class="btn nx" data-act="lbNext" aria-label="הבא">←</button>':''}<figure><img src="${esc(src(it.id))}" alt="${esc(it.cap||'')}">${it.cap?`<figcaption>${esc(it.cap)}</figcaption>`:''}</figure>`}
