@@ -178,6 +178,34 @@ main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 8
 .rtext>.rsec:first-child{margin-top:.2em}
 .rsec.flash,.rtext h1.flash,.rtext h2.flash,.rtext h3.flash,.rtext h4.flash{animation:rflash 1.4s ease}
 @keyframes rflash{0%,40%{background:rgba(94,200,255,.25)}100%{background:transparent}}
+/* research reading mode */
+.rreader .rtext{font-size:calc(17.5px*var(--rfs,1));line-height:1.85;color:#e6f1fb;max-width:70ch;font-family:inherit}
+.rtext strong,.rtext b{font-weight:700;color:#fff}
+.rtext em{font-style:italic}
+.rtext a{color:#8fd0ff;text-decoration:underline;text-underline-offset:3px}
+.rstory{padding:24px 0 6px;border-top:1px solid rgba(191,224,255,.14)}
+.rstory:first-child{border-top:0;padding-top:6px}
+.rtext h2{display:flex;gap:12px;align-items:flex-start;font-size:1.22em;line-height:1.45;font-weight:700;color:#fff;margin:0 0 .65em;scroll-margin-top:150px}
+.rtext h3{font-size:1.05em;font-weight:700;color:#dff1ff;margin:1.1em 0 .4em;scroll-margin-top:150px}
+.rnum{flex:none;display:grid;place-items:center;min-width:1.85em;height:1.85em;border-radius:50%;background:rgba(94,200,255,.14);border:1px solid rgba(94,200,255,.45);color:#9fdcff;font:600 .78em/1 var(--fm);margin-top:.12em}
+.rtext ol,.rtext ul{padding-inline-start:1.4em;margin:0 0 1em;display:grid;gap:.45em}
+.rtext li p{margin:0}
+.rx-lab>strong:first-child,.rx-lab>b:first-child,.rx-label strong,.rx-label b{display:block;width:fit-content;white-space:nowrap;margin-bottom:.4em;font-size:.76em;font-weight:600;letter-spacing:.02em;color:#9fdcff;background:rgba(94,200,255,.1);border:1px solid rgba(94,200,255,.3);border-radius:6px;padding:0 9px;margin-inline-end:8px;line-height:1.75;vertical-align:.12em}
+.rtext .rx-label{margin-bottom:.3em}
+.rtext .rx-quote{border-inline-start:3px solid #ffc27a;background:rgba(255,194,122,.07);padding:10px 16px;border-radius:10px;color:#fff1da;font-size:1.05em}
+.rtext .rx-quote strong{color:#fff1da;font-weight:600}
+.rtext .rx-src{font-size:.8em;line-height:1.6;color:var(--dim);margin-top:-.3em}
+.rtext .rx-src a{color:#8fd0ff;margin-inline-start:.3em}
+.rtoc2{border:1px solid var(--faint);border-radius:12px;background:rgba(2,12,26,.35)}
+.rtoc2 summary{cursor:pointer;padding:10px 14px;font-size:14px;font-weight:600;color:#bfeaff;list-style:none}
+.rtoc2 summary::-webkit-details-marker{display:none}
+.rtoc2 summary::before{content:'▸';display:inline-block;margin-inline-end:8px;transition:transform .2s}
+.rtoc2[open] summary::before{transform:rotate(90deg)}
+.rtoc2 ol{list-style:none;margin:0;padding:0 8px 8px;display:grid;gap:2px}
+.rtoc2 button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:start;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer}
+.rtoc2 button:hover{background:rgba(94,200,255,.1)}
+.rtn{flex:none;min-width:1.6em;color:#7fd4ff;font-family:var(--fm);font-size:12px}
+@media(max-width:640px){.rreader .rtext{font-size:calc(16.5px*var(--rfs,1));line-height:1.8}.rstory{padding-top:18px}.rtext h2{font-size:1.1em;gap:10px}.rreader .rpost{padding:16px 14px}.rpos{display:none}.rrnav{gap:6px;padding:8px 10px 12px}.rrnav .rbtn{padding:2px 10px}}
 .ldots{display:inline-block;width:14px;height:14px;border:2px solid rgba(191,234,255,.3);border-top-color:#bfeaff;border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rrsp{flex:1}.rpos{font-size:13px;color:var(--dim)}
@@ -1632,12 +1660,42 @@ function rStructure(txt){
       para.push(l)});
     flush();flushL()});
   return{html:out,toc}}
+function rReadable(html,title){
+  const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html'),B=d.body;
+  const unwrap=el=>el.replaceWith(...el.childNodes);
+  const BLK='p,div,ol,ul,li,h1,h2,h3,h4,h5,h6,table,blockquote,pre,figure';
+  for(let g=0;g<6;g++){let ch=false;B.querySelectorAll('h1,h2,h3,h4,h5,h6,b,strong,span,i,em,u,font,a').forEach(el=>{if(el.isConnected&&el.querySelector(BLK)){unwrap(el);ch=true}});if(!ch)break}
+  B.querySelectorAll('div').forEach(unwrap);
+  B.querySelectorAll('*').forEach(el=>{if(!el.isConnected)return;const s=el.getAttribute('style');const tg=el.tagName;
+    if(s!=null){const st=el.style,bold=/^(bold|bolder|[6-9]00)$/.test(st.fontWeight),norm=/^(normal|[1-4]00)$/.test(st.fontWeight),it=st.fontStyle==='italic',col=st.color;el.removeAttribute('style');
+      const inH=el.closest('h1,h2,h3,h4,h5,h6'),L=col?rtBright(col):null,keepCol=col&&!el.closest('a')&&L!==null&&L>=.3;
+      if(tg==='SPAN'||tg==='FONT'){let n=null;if(bold&&!inH)n=d.createElement('strong');else if(it)n=d.createElement('em');else if(keepCol)n=d.createElement('span');if(n){n.append(...el.childNodes);if(keepCol)n.style.color=col;el.replaceWith(n)}else unwrap(el);return}
+      if((tg==='B'||tg==='STRONG')&&norm){unwrap(el);return}}
+    if(tg==='FONT'||(tg==='SPAN'&&!el.attributes.length)){unwrap(el);return}
+    for(const a of ['align','dir','size','color','id'])el.removeAttribute(a)});
+  B.querySelectorAll('a[href]').forEach(a=>{try{const u=new URL(a.getAttribute('href'));[...u.searchParams.keys()].filter(k=>/^utm_/i.test(k)).forEach(k=>u.searchParams.delete(k));a.setAttribute('href',u.toString())}catch(e){}a.target='_blank';a.rel='noopener noreferrer'});
+  B.querySelectorAll('p,li').forEach(p=>{const tx=p.textContent.replace(/\s+/g,' ').trim();if(!tx&&!p.querySelector('img'))p.remove();else if(tx.length<=45&&/\+\d{1,2}$/.test(tx)&&!/[.!?:]/.test(tx))p.remove()});
+  const tn=s=>String(s||'').replace(/[\s"'״׳–—\-:]+/g,' ').trim();
+  B.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{const tx=h.textContent.replace(/\s+/g,' ').trim();if(!tx){h.remove();return}if(title&&tn(tx)===tn(title)){h.remove();return}
+    const nl=(+h.tagName[1]<=2||/^\d+[.)]\s/.test(tx))?'H2':'H3';const n=d.createElement(nl);n.textContent=tx;h.replaceWith(n)});
+  B.querySelectorAll('p').forEach(p=>{const tx=p.textContent.trim(),f=p.firstElementChild;
+    const lead=f&&/^(STRONG|B)$/.test(f.tagName)&&!(p.firstChild!==f&&p.firstChild.textContent.trim())?f:null,lt=lead?lead.textContent.trim():'';
+    if(/^מקור/.test(tx))p.className='rx-src';
+    else if(lead&&lt===tx&&/[:：]$/.test(tx)&&tx.length<=50)p.className='rx-label';
+    else if(lead&&/[:：]$/.test(lt)&&lt.length<=40)p.className='rx-lab';
+    else if(/^["“״„]/.test(tx)&&/["”״]\.?$/.test(tx))p.className='rx-quote'});
+  const out=d.createElement('div'),toc=[];let sec=null,n=0;
+  for(const k of [...B.childNodes]){
+    if(k.nodeType===3&&!k.textContent.trim())continue;
+    if(k.nodeType===1&&k.tagName==='H2'){sec=d.createElement('section');sec.className='rstory';const id='rsec'+(n++),tx=k.textContent;k.id=id;const m=tx.match(/^(\d+)[.)]\s*(.*)$/);toc.push({id,t:(m?m[2]:tx).slice(0,90),num:m?m[1]:''});if(m){k.textContent='';const sp=d.createElement('span');sp.className='rnum';sp.textContent=m[1];k.append(sp,d.createTextNode(m[2]))}sec.append(k);out.append(sec);continue}
+    (sec||out).append(k)}
+  return{html:out.innerHTML,toc}}
 function rRichToc(html){const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');const toc=[];let n=0;d.body.querySelectorAll('h1,h2,h3,h4').forEach(h=>{const tt=h.textContent.trim();if(!tt)return;const id='rsec'+(n++);h.id=id;toc.push({id,t:tt.slice(0,80)})});return{html:d.body.innerHTML,toc}}
-function rBody(r){const b=r.body_html?rRichToc(cleanHtml(r.body_html)):rStructure(r.body);
+function rBody(r){const b=r.body_html?rReadable(cleanHtml(r.body_html),r.title):rStructure(r.body);
   const words=rPlain(r).split(/\s+/).filter(Boolean).length,min=Math.max(1,Math.round(words/190));
   const sm=rLong(r)?rSumGet(r):null;
   const sumBox=rLong(r)?`<details class="rsum" open><summary><span class="rsumt">✨ תקציר</span><span class="rsumh">נוצר אוטומטית, כדאי לבדוק מול הטקסט המלא</span></summary>${sm?.s?`<div class="rsumb">${askMd(sm.s)}</div>`:sm?.err?`<p class="rsumx">לא הצלחנו להכין תקציר. <button class="rbtn" data-act="rsum" data-id="${esc(r.id)}">נסו שוב</button></p>`:`<p class="rsumx"><span class="ldots"></span> מכין תקציר…</p>`}</details>`:'';
-  const toc=b.toc.length>=2?`<nav class="rtoc" aria-label="בפריט הזה"><span>בפריט הזה:</span>${b.toc.map(x=>`<button type="button" data-act="rjump" data-id="${x.id}">${esc(x.t)}</button>`).join('')}</nav>`:'';
+  const toc=b.toc.length>=2?`<details class="rtoc2"><summary>תוכן העניינים · ${b.toc.length} נושאים</summary><ol>${b.toc.map((x,i)=>`<li><button type="button" data-act="rjump" data-id="${x.id}"><span class="rtn">${esc(x.num||String(i+1))}</span>${esc(x.t)}</button></li>`).join('')}</ol></details>`:'';
   return{html:b.html,meta:`<span class="rread">${min===1?'קריאה של דקה':`קריאה של כ־${min} דקות`}</span>`,sumBox,toc}}
 function rTop(){const h=document.querySelector('.top')?.getBoundingClientRect().bottom||64;document.documentElement.style.setProperty('--toph',Math.max(0,Math.round(h))+'px');return h}
 function rProg(){const bar=document.getElementById('rprogbar'),post=document.querySelector('.rreader .rpost');if(!bar||!post)return;const th=rTop(),r=post.getBoundingClientRect(),tot=r.height-(innerHeight-th);const v=tot<=0?1:Math.min(1,Math.max(0,(th+50-r.top)/tot));bar.style.width=(v*100).toFixed(1)+'%'}
@@ -1680,7 +1738,7 @@ document.addEventListener('input',e=>{const el=e.target.closest?.('.rte');if(el)
 /* ---------- research forum ---------- */
 let RTE_KEEP=null;
 const RS={pid:null,rows:[],loaded:false,err:'',open:false,rep:null,filter:'',last:0,sel:null,reading:false,q:'',fs:(()=>{try{return Math.min(1.35,Math.max(.85,+localStorage.getItem('r_fs')||1))}catch(e){return 1}})()};
-const rPlain=r=>String(r.body||'').replace(/\s+/g,' ').trim();
+const rPlain=r=>{if(r.body_html){if(r._pt==null){try{r._pt=new DOMParser().parseFromString(r.body_html,'text/html').body.textContent.replace(/\s+/g,' ').trim()}catch(e){r._pt=''}}if(r._pt)return r._pt}return String(r.body||'').replace(/\s+/g,' ').trim()};
 const rTitle=r=>r.title||cutT(rPlain(r),60)||'ללא כותרת';
 const KINDS=['מקור','עדות','מסמך','קישור','שאלה','רעיון'];
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
@@ -1715,7 +1773,7 @@ function postCard(r,replies){
   const link=safeUrl(r.link);
   const rp=RS.rep===r.id;
   return `<article class="rpost${r.pinned?' pinned':''}"><header class="rhead">${avatar(r.author)}<div class="rwho"><b>${esc(r.author)}${roleTag(r.role,r.author)}</b><span>${esc(relTime(r.created_at))}</span></div><div class="rtags">${r.pinned?'<span class="rpin">מוצמד</span>':''}${r.kind?`<span class="rkind">${esc(r.kind)}</span>`:''}</div></header>
-  ${(()=>{const B=rBody(r);return `${r.title?`<h3>${esc(r.title)}</h3>`:''}<div class="rmeta2">${B.meta}</div>${B.sumBox}${B.toc}<div class="rbody rtext${r.body_html?' rdoc':''}">${B.html}</div>`})()}${link?`<a class="rlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}
+  ${(()=>{const B=rBody(r);return `${r.title?`<h3>${esc(r.title)}</h3>`:''}<div class="rmeta2">${B.meta}</div>${B.sumBox}${B.toc}<div class="rbody rtext">${B.html}</div>`})()}${link?`<a class="rlink" href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}
   <div class="ractions"><button class="rbtn" data-act="rreply" data-id="${esc(r.id)}">${rp?'סגירת תגובה':'תגובה'}${replies.length?` · ${replies.length}`:''}</button>${S.canEdit?`<button class="rbtn" data-act="rpin" data-id="${esc(r.id)}">${r.pinned?'ביטול הצמדה':'הצמדה'}</button><button class="rbtn warn" data-act="rdel" data-id="${esc(r.id)}">מחיקה</button>`:''}</div>
   ${replies.length?`<div class="replies">${replies.map(x=>`<div class="reply"><header class="rhead">${avatar(x.author)}<div class="rwho"><b>${esc(x.author)}${roleTag(x.role,x.author)}</b><span>${esc(relTime(x.created_at))}</span></div>${S.canEdit?`<button class="rbtn warn" data-act="rdel" data-id="${esc(x.id)}">מחיקה</button>`:''}</header><p class="rbody">${esc(x.body)}</p>${safeUrl(x.link)?`<a class="rlink" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">${esc(safeUrl(x.link).replace(/^https:\/\/(www\.)?/,'').slice(0,60))} ←</a>`:''}</div>`).join('')}</div>`:''}
   ${rp?`<div class="rreplybox"><div class="f2"><div class="f"><label for="rp-name-${esc(r.id)}">השם שלך</label><input id="rp-name-${esc(r.id)}" data-keep maxlength="60" value="${esc(fixedName()||lsGet('rs_name'))}"${fixedName()?' readonly':''}></div><div class="f"><label for="rp-link-${esc(r.id)}">קישור (לא חובה)</label><input id="rp-link-${esc(r.id)}" data-keep dir="ltr" maxlength="500" placeholder="https://"></div></div><div class="f"><label for="rp-body-${esc(r.id)}">תגובה</label><textarea id="rp-body-${esc(r.id)}" data-keep maxlength="6000" style="min-height:70px"></textarea></div><button class="btn pri sm" data-act="rsend" data-id="${esc(r.id)}">שליחת תגובה</button></div>`:''}</article>`;
