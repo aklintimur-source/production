@@ -1682,6 +1682,8 @@ async function upload(kind,files,scene=''){
 const cache=new Map(),listeners=new Set(),stamps=new Map();let lastUpd=0;
 function stamp(p,t){const v=Date.parse(t);if(!isNaN(v)){stamps.set(p,v);if(v>lastUpd)lastUpd=v}}
 const parentOf=p=>p.split('/').slice(0,-1).join('/');
+const isAnime=p=>String(p||'').startsWith('anime/');/* אנימה בכנסת is a separate site: never show its data here */
+const myPids=()=>{const a=S.projects.map(p=>p.id);return a.length?a:['__none__']};const mine=pid=>!!pid&&S.projects.some(p=>p.id===pid);
 function notify(){listeners.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 const mkSnap=p=>{const d=cache.get(p);return{id:p.split('/').pop(),exists:d!==undefined,data:()=>d}};
 function collSnap(c){const docs=[];cache.forEach((d,p)=>{if(parentOf(p)===c)docs.push(mkSnap(p))});return{docs,size:docs.length,empty:!docs.length}}
@@ -1706,8 +1708,8 @@ const ASSETS={
 };
 async function loadAll(){
   const rows=[];
-  for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data,updated_at').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
-  cache.clear();rows.forEach(r=>{cache.set(r.path,r.data);stamp(r.path,r.updated_at)});loaded=true;notify();
+  for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data,updated_at').not('path','like','anime/%').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  cache.clear();rows.forEach(r=>{if(isAnime(r.path))return;cache.set(r.path,r.data);stamp(r.path,r.updated_at)});loaded=true;notify();
 }
 async function checkEditor(session){
   let ok=false;
@@ -2032,7 +2034,7 @@ let CHW=false;const wOpen=()=>CHW;
 const TODAY={ids:new Map(),day:'',busy:false};
 const chatSeenAll=()=>+(lsGet('chat_seen_all')||0);
 const dayKey=()=>new Date().toLocaleDateString('en-CA');
-async function loadToday(){if(!sb||TODAY.busy)return;TODAY.busy=true;const d=new Date();d.setHours(0,0,0,0);const k=dayKey();try{const{data,error}=await sb.from('chat').select('id,created_at').gte('created_at',d.toISOString()).limit(5000);if(!error){TODAY.ids=new Map((data||[]).map(r=>[r.id,Date.parse(r.created_at)||0]));render()}}catch(e){}finally{TODAY.day=k;TODAY.busy=false}}
+async function loadToday(){if(!sb||TODAY.busy||!loaded)return;TODAY.busy=true;const d=new Date();d.setHours(0,0,0,0);const k=dayKey();try{const{data,error}=await sb.from('chat').select('id,created_at').in('project_id',myPids()).gte('created_at',d.toISOString()).limit(5000);if(!error){TODAY.ids=new Map((data||[]).map(r=>[r.id,Date.parse(r.created_at)||0]));render()}}catch(e){}finally{TODAY.day=k;TODAY.busy=false}}
 function todayCount(){if(TODAY.day!==dayKey()){if(TODAY.day)TODAY.ids=new Map();loadToday()}const seen=chatSeenAll();let n=0;for(const ts of TODAY.ids.values())if(ts>seen)n++;return n}
 function todayAdd(r){if(!r||!r.id||!r.created_at||TODAY.day!==dayKey())return;if(new Date(r.created_at).toLocaleDateString('en-CA')!==TODAY.day||TODAY.ids.has(r.id))return;TODAY.ids.set(r.id,Date.parse(r.created_at)||Date.now());if(!S.cur)render()}
 function wpid(){const vis=S.projects.filter(p=>S.edit||!p.private);const pick=lsGet('chat_wpid');if(pick&&vis.some(p=>p.id===pick))return pick;
@@ -2335,7 +2337,7 @@ function onlineBadge(){
 async function openVisitLog(){
   if(!S.canEdit)return;PR.open=false;renderMode();
   openModal(`<h2>יומן כניסות</h2><p class="note">כל כניסה לאתר נרשמת פעם אחת לכל חלון דפדפן. רק העורך רואה את היומן.</p><div id="vlogbody"><p class="load">טוען…</p></div><div class="acts"><div><button class="btn" data-act="close">סגירה</button></div></div>`);
-  const{data,error}=await sb.from('access_log').select('created_at,role,name,device').order('created_at',{ascending:false}).limit(500);
+  const{data,error}=await sb.from('access_log').select('created_at,role,name,device').or('device.is.null,device.not.like.אנימה · %').order('created_at',{ascending:false}).limit(500);
   const box=$('#vlogbody');if(!box)return;
   if(error){box.innerHTML=`<p class="note">${/does not exist|schema cache|relation/i.test(error.message||'')?'היומן עוד לא הופעל במסד הנתונים.':'לא הצלחנו לטעון את היומן.'}</p>`;return}
   if(!data?.length){box.innerHTML='<p class="note">עוד אין כניסות ביומן.</p>';return}
@@ -2422,8 +2424,8 @@ async function checkMentions(){
   try{
     const seen=+(lsGet(mSeenKey())||0)||Date.now()-7*864e5;const iso=new Date(seen).toISOString();
     const [a,b]=await Promise.all([
-      sb.from('chat').select('id,project_id,author,role,body,created_at').gt('created_at',iso).order('created_at',{ascending:false}).limit(300),
-      sb.from('comments').select('id,project_id,entry_id,author,role,body,created_at').gt('created_at',iso).order('created_at',{ascending:false}).limit(300)]);
+      sb.from('chat').select('id,project_id,author,role,body,created_at').in('project_id',myPids()).gt('created_at',iso).order('created_at',{ascending:false}).limit(300),
+      sb.from('comments').select('id,project_id,entry_id,author,role,body,created_at').in('project_id',myPids()).gt('created_at',iso).order('created_at',{ascending:false}).limit(300)]);
     const list=[...(a.data||[]).map(r=>({...r,kind:'chat'})),...(b.data||[]).map(r=>({...r,kind:'cmt'}))]
       .filter(r=>r.role!==role&&mentionRoles(r.body).has(role)).sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at));
     if(list.length)showMentions(list);
@@ -2515,7 +2517,7 @@ function ntDiff(){if(S.canEdit)return;const now=ntSnap();let old=null;try{old=JS
   if(added){ntSave();ntBadge();if(NT.open)ntDraw()}}
 async function ntInit(){ntLoadLocal();ntDiff();
   try{const since=new Date(Date.now()-14*864e5).toISOString();
-    const[c,r]=await Promise.all([sb.from('comments').select('id,project_id,entry_id,parent_id,author,body,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(60),sb.from('research').select('id,project_id,parent_id,title,author,body,created_at').gte('created_at',since).order('created_at',{ascending:false}).limit(60)]);
+    const[c,r]=await Promise.all([sb.from('comments').select('id,project_id,entry_id,parent_id,author,body,created_at').in('project_id',myPids()).gte('created_at',since).order('created_at',{ascending:false}).limit(60),sb.from('research').select('id,project_id,parent_id,title,author,body,created_at').in('project_id',myPids()).gte('created_at',since).order('created_at',{ascending:false}).limit(60)]);
     (c.data||[]).forEach(x=>ntAdd(ntFromComment(x),1));const rows=r.data||[];rows.forEach(x=>ntAdd(ntFromResearch(x,rows),1))}catch(e){}
   NT.ready=true;ntSave();ntBadge()}
 let ntT=0;const ntDocsChanged=()=>{clearTimeout(ntT);ntT=setTimeout(ntDiff,1500)};
@@ -2562,10 +2564,10 @@ const DM={q:[],showing:null,sent:[]};
 const DM_TO=[['תחקירן','תחקירן'],['מנהל','עידן · מנהל'],['ועדה רוחנית','הרב ענבה · ועדה רוחנית'],['אורח','אורח']];
 function dmCloseAll(){$('#dmov')?.remove();document.body.classList.remove('mnlock')}
 async function dmCheck(){if(!sb||S.canEdit)return;const me=myRole();if(!me)return;
-  try{const{data}=await sb.from('dms').select('*').eq('to_role',me).order('created_at',{ascending:true}).limit(40);
+  try{let{data}=await sb.from('dms').select('*').eq('to_role',me).order('created_at',{ascending:true}).limit(40);data=(data||[]).filter(d=>!d.project_id||mine(d.project_id));
     (data||[]).forEach(d=>{RTITLE;ntAdd({id:'dm:'+d.id,t:Date.parse(d.created_at),k:'dm',dm:d,pid:d.project_id,title:`הודעה פרטית מ־${d.from_author||'תימור'}`,text:cutT(String(d.body||'').replace(/\s+/g,' '),90)},1)});ntSave();ntBadge();
     DM.q=(data||[]).filter(d=>!d.read_at);if(DM.q.length)dmShow()}catch(e){}}
-function dmLive(pl){const d=pl.new;if(!d)return;
+function dmLive(pl){const d=pl.new;if(!d||(d.project_id&&!mine(d.project_id)))return;
   if(pl.eventType==='INSERT'&&!S.canEdit&&d.to_role===myRole()){ntAdd({id:'dm:'+d.id,t:Date.parse(d.created_at)||Date.now(),k:'dm',dm:d,pid:d.project_id,title:`הודעה פרטית מ־${d.from_author||'תימור'}`,text:cutT(String(d.body||'').replace(/\s+/g,' '),90)});if(!DM.q.some(x=>x.id===d.id)){DM.q.push(d);if(!DM.showing)dmShow()}}
   if(pl.eventType==='UPDATE'&&S.canEdit&&d.read_at&&!(pl.old&&pl.old.read_at)){const nm=(DM_TO.find(x=>x[0]===d.to_role)||[,d.to_role])[1].split(' · ')[0];toast(`${nm} קרא/ה את ההודעה הפרטית`);if($('#dmc'))dmLoadSent()}}
 function dmShowOne(d){if(!d)return;if(!DM.q.some(x=>x.id===d.id))DM.q.unshift(d);dmShow(true)}
@@ -2595,7 +2597,7 @@ function dmCompose(){if(!S.canEdit)return;dmCloseCompose();const el=document.cre
   el.addEventListener('click',e=>{if(e.target===el)dmCloseCompose()});
   document.body.append(el);setTimeout(()=>el.querySelector('[data-act="dmto"]')?.focus(),50);dmLoadSent()}
 function dmCloseCompose(){$('#dmc')?.remove();refClose()}
-async function dmLoadSent(){const l=$('#dmsentl');if(!l)return;try{const{data}=await sb.from('dms').select('*').order('created_at',{ascending:false}).limit(8);DM.sent=data||[]}catch(e){DM.sent=[]}
+async function dmLoadSent(){const l=$('#dmsentl');if(!l)return;try{const{data}=await sb.from('dms').select('*').order('created_at',{ascending:false}).limit(8);DM.sent=(data||[]).filter(d=>!d.project_id||mine(d.project_id))}catch(e){DM.sent=[]}
   if(!$('#dmsentl'))return;$('#dmsentl').innerHTML=DM.sent.length?DM.sent.map(d=>`<div class="dms1"><span class="ava" style="--h:${hue(d.to_role)}">${esc((d.to_role||'?').charAt(0))}</span><div><b>${esc((DM_TO.find(x=>x[0]===d.to_role)||[,d.to_role])[1])}</b><small>${esc(cutT(String(d.body||'').replace(/\s+/g,' '),70))}</small></div><span class="dmst${d.read_at?' r':''}">${d.read_at?`✓✓ נקרא ${esc(hm(d.read_at))}`:`✓ נשלח ${esc(hm(d.created_at))}`}</span></div>`).join(''):'<p class="refnone">עוד לא נשלחו הודעות</p>'}
 async function dmSend(){const to=[...document.querySelectorAll('#dmc [data-act="dmto"][aria-pressed="true"]')].map(b=>b.dataset.r);const body=($('#dm-body')?.value||'').trim(),pid=$('#dm-pid')?.value||null;
   if(!to.length){toast('בחרו למי לשלוח');return}if(!body){toast('ההודעה ריקה');return}
@@ -2793,12 +2795,12 @@ async function startApp(){
   try{await loadAll()}catch(e){clearTimeout(timer);S.err='load';S.ready=true;render();return}
   clearTimeout(timer);
   setTimeout(ntInit,800);
-  let ct=null;sb.channel('comments-live').on('postgres_changes',{event:'*',schema:'public',table:'comments'},pl=>{if(pl.eventType==='INSERT'){mentionLive(pl.new);ntAdd(ntFromComment(pl.new))}const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(ct);ct=setTimeout(()=>loadComments(S.cur),250)}).subscribe();
-  sb.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>{todayAdd(pl.new);mentionLive(pl.new);chatAppend(pl.new)}).on('postgres_changes',{event:'DELETE',schema:'public',table:'chat'},pl=>chatRemove(pl.old?.id)).subscribe();
-  let rt=null;sb.channel('research-live').on('postgres_changes',{event:'*',schema:'public',table:'research'},pl=>{if(pl.eventType==='INSERT')ntAdd(ntFromResearch(pl.new,RS.rows));const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(rt);rt=setTimeout(()=>loadResearch(S.cur),300)}).subscribe();
+  let ct=null;sb.channel('comments-live').on('postgres_changes',{event:'*',schema:'public',table:'comments'},pl=>{if(!mine(pl.new?.project_id||pl.old?.project_id))return;if(pl.eventType==='INSERT'){mentionLive(pl.new);ntAdd(ntFromComment(pl.new))}const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(ct);ct=setTimeout(()=>loadComments(S.cur),250)}).subscribe();
+  sb.channel('chat-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>{if(!mine(pl.new?.project_id))return;todayAdd(pl.new);mentionLive(pl.new);chatAppend(pl.new)}).on('postgres_changes',{event:'DELETE',schema:'public',table:'chat'},pl=>chatRemove(pl.old?.id)).subscribe();
+  let rt=null;sb.channel('research-live').on('postgres_changes',{event:'*',schema:'public',table:'research'},pl=>{if(!mine(pl.new?.project_id||pl.old?.project_id))return;if(pl.eventType==='INSERT')ntAdd(ntFromResearch(pl.new,RS.rows));const pid=pl.new?.project_id||pl.old?.project_id;if(!S.cur||(pid&&pid!==S.cur))return;clearTimeout(rt);rt=setTimeout(()=>loadResearch(S.cur),300)}).subscribe();
   sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{
     ntDocsChanged();
-    if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
+    if(isAnime(pl.new?.path||pl.old?.path))return;if(pl.eventType==='DELETE'){if(pl.old?.path){cache.delete(pl.old.path);stamp(pl.old.path,pl.commit_timestamp||new Date().toISOString())}}else if(pl.new?.path){cache.set(pl.new.path,pl.new.data);stamp(pl.new.path,pl.new.updated_at)}
     notify();
   }).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadAll().catch(()=>{});markSeen();render();}});
