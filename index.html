@@ -1273,12 +1273,12 @@ body.locked .top,body.locked main,body.locked .foot{visibility:hidden}
 .pnav,.tab,.scard{background-color:rgba(3,16,34,.92)}
 }
 /* ===== OPS dossier theme (inside a project only: body.inp) ===== */
-body.inp{--hud:#4fd8ff;--hudm:rgba(79,216,255,.5);--hudl:rgba(79,216,255,.2);--amb:#ffb547;--okc:#3ddc84;--alr:#ff4d5e;--mono:500 10.5px/1.2 var(--fm)}
+body.inp,body.ops{--hud:#4fd8ff;--hudm:rgba(79,216,255,.5);--hudl:rgba(79,216,255,.2);--amb:#ffb547;--okc:#3ddc84;--alr:#ff4d5e;--mono:500 10.5px/1.2 var(--fm)}
 body.inp :is(.dos,.entry,.voread,.rintro,.rpost,.rindex,.chat,.film,.tccard,.bside,.slist,.smain,.empty-state,.scene,.mgal figure,.vcard){--brk:linear-gradient(var(--hud),var(--hud)) 0 0/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 0 0/2px 16px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 0/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 0/2px 16px no-repeat,linear-gradient(var(--hud),var(--hud)) 0 100%/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 0 100%/2px 16px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 100%/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 100%/2px 16px no-repeat;background:var(--brk),linear-gradient(180deg,rgba(6,24,48,.86),rgba(2,9,20,.92));border:1px solid var(--hudl);border-radius:2px;box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 0 70px rgba(79,216,255,.035)}
 body.inp .chat{--hud:#3ddc84;--hudl:rgba(61,220,132,.28)}
 /* scanlines, vignette, slow scanning beam */
 .opsfx{display:none}
-body.inp .opsfx{display:block;position:fixed;inset:0;z-index:15;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,6,16,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse 80% 70% at 50% 45%,transparent 55%,rgba(0,4,12,.5))}
+body.inp .opsfx,body.ops:not(.locked) .opsfx{display:block;position:fixed;inset:0;z-index:15;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,6,16,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse 80% 70% at 50% 45%,transparent 55%,rgba(0,4,12,.5))}
 body.inp .back{font:500 13px var(--fb);letter-spacing:.02em;color:#8fbfe0}
 /* dossier header */
 body.inp .dos{position:relative;margin:0 0 26px;overflow:hidden}
@@ -1437,6 +1437,39 @@ body.inp .empty-state h3{letter-spacing:.01em}
 @media(max-width:900px){.dos-main{grid-template-columns:1fr}.dos-cover{order:-1}body.inp .opsfx::after{display:none}.opsh .oh-a{display:none}}
 @media(max-width:640px){.dos-facts dt small{display:none}.dos-strip{gap:6px 14px;padding:9px 14px;font-size:10px;letter-spacing:.1em}.ds-live{margin-inline-start:0;width:100%}.dos-main{padding:14px}.dos-title{font-size:38px}.dos-log{font-size:16px}.dos-facts dd{font-size:16px}.hud .t3{display:none}.hud .t1{right:38px}.hud .t2{left:38px}.xh{width:34px;height:34px}.dos-tele{grid-template-columns:92px minmax(0,1fr);gap:16px;padding:16px 14px 18px}.gauge{width:92px;height:92px}.gauge b{font-size:24px;margin-top:-4px}.gauge b i{font-size:12px}.gauge small{bottom:22px;font-size:7px}.tb{grid-template-columns:4.6em minmax(0,1fr) 2.8em;gap:9px}.tb-l{font-size:12.5px}.tb-l small{display:none}.tb b{font-size:13px}.tbars{gap:10px}.opsh{gap:9px;font-size:10px}.opsh .oh-live{display:none}.rep-strip{font-size:10px;gap:6px 12px}body.inp .back::after{display:none}}
 @media(prefers-reduced-motion:reduce){body.inp .opsfx::after,.rec,.sw,.opsh .oh-live i,body.inp .next p::after,.g-tk,.tb-bar i::after,.dos-title{animation:none}.tb-bar i::after{display:none}.sw{display:none}.dos.anim *,.dos.anim{animation:none!important}.opsv.vin{animation:none}}
+
+/* header date strip (instead of "last update") */
+.hdate{display:inline-flex;align-items:center;gap:0;min-height:34px;padding:0 4px;border:1px solid rgba(79,216,255,.25);border-radius:3px;background:linear-gradient(270deg,rgba(79,216,255,.08),rgba(2,10,22,.55));font-size:13px;color:#e8f6ff;white-space:nowrap}
+.hdate>span{padding:0 11px}
+.hdate>span+span{border-inline-start:1px solid rgba(79,216,255,.22)}
+.hd-h{color:#ffd98a}
+.hd-t{font:500 12.5px var(--fm);letter-spacing:.08em;color:#bfe9ff}
+@media(max-width:640px){.hdate{font-size:12px;min-height:30px}.hdate>span{padding:0 8px}.hd-t{font-size:11.5px}}
+@media(max-width:380px){.hd-g{display:none}.hdate>span.hd-h{border-inline-start:0}}
+/* home page in the ops style */
+body.ops :is(.sheet,.feat){--brk:linear-gradient(var(--hud),var(--hud)) 0 0/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 0 0/2px 16px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 0/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 0/2px 16px no-repeat,linear-gradient(var(--hud),var(--hud)) 0 100%/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 0 100%/2px 16px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 100%/16px 2px no-repeat,linear-gradient(var(--hud),var(--hud)) 100% 100%/2px 16px no-repeat;background:var(--brk),linear-gradient(180deg,rgba(6,24,48,.86),rgba(2,9,20,.92));border:1px solid var(--hudl);border-radius:2px;box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 0 70px rgba(79,216,255,.035)}
+body.ops .feat{--hud:#ffb547;--hudl:rgba(255,181,71,.38)}
+body.ops .sheet.is-done{--hud:#3ddc84;--hudl:rgba(61,220,132,.35)}
+body.ops .sheet::before,body.ops .sheet::after{content:none}
+body.ops :is(.sheet,.feat):hover{border-color:var(--hud);box-shadow:0 0 0 1px var(--hudl),0 0 34px rgba(79,216,255,.14),0 30px 60px rgba(0,0,0,.4)}
+body.ops :is(.sheet,.feat) .cover{position:relative}
+body.ops :is(.sheet,.feat) .cover::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,6,16,.5))}
+body.ops .cover img{filter:saturate(.88) contrast(1.05)}
+body.ops .fbody h3{text-shadow:0 0 34px rgba(255,181,71,.25)}
+body.ops .sh-body h3{text-shadow:0 0 22px rgba(79,216,255,.2)}
+body.ops .tblock dd{font-family:var(--fm);font-feature-settings:"tnum"}
+body.ops .pst{height:8px;border-radius:0;background:repeating-linear-gradient(to left,rgba(79,216,255,.14) 0 5px,transparent 5px 7px)}
+body.ops .pst i{border-radius:0;background:repeating-linear-gradient(to left,var(--hud) 0 5px,transparent 5px 7px);box-shadow:none;filter:drop-shadow(0 0 3px rgba(79,216,255,.7))}
+body.ops .ps.full .pst i,body.ops .sheet.is-done .pst i{background:repeating-linear-gradient(to left,#3ddc84 0 5px,transparent 5px 7px);filter:drop-shadow(0 0 3px rgba(61,220,132,.6))}
+body.ops .pmh b{font-size:16px}
+body.ops .sechead h2{text-shadow:0 0 30px rgba(79,216,255,.22)}
+body.ops .btn,body.ops .chip{border-radius:3px}
+body.ops .tl-box{border-radius:3px;border-color:rgba(79,216,255,.3)}
+body.ops .feat .mt{height:10px;background:repeating-linear-gradient(to left,rgba(79,216,255,.14) 0 7px,transparent 7px 10px)}
+body.ops .feat .mt::before,body.ops .feat .mt::after{content:none}
+body.ops .feat .mt i{top:0;height:100%;background:repeating-linear-gradient(to left,#4fd8ff 0 7px,transparent 7px 10px);box-shadow:none;filter:drop-shadow(0 0 4px rgba(79,216,255,.75))}
+body.ops .feat .m.full .mt i{background:repeating-linear-gradient(to left,#3ddc84 0 7px,transparent 7px 10px);filter:drop-shadow(0 0 4px rgba(61,220,132,.7))}
+body.ops .feat .m b,body.ops .feat .m>span:last-child{font-family:var(--fm)}
 /* secure-access boot sequence */
 .boot{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(3,16,34,.94),rgba(0,4,10,.985));animation:btin .16s ease both,btout .4s ease 2.8s forwards;cursor:pointer}
 .boot.out{animation:btout .38s ease both}
@@ -1656,7 +1689,7 @@ function renderMode(){
   const m=$('#mode');
   if(S.canEdit) m.innerHTML=`<div class="seg" role="group" aria-label="מצב"><button data-act="mode" data-v="1" aria-pressed="${S.edit}">עריכה</button><button data-act="mode" data-v="0" aria-pressed="${!S.edit}">תצוגת צופה</button></div>`;
   else m.innerHTML='';
-  if(lastUpd){const d=new Date(lastUpd);if(!isNaN(d))m.insertAdjacentHTML('afterbegin',`<span class="badge lu" title="עדכון אחרון: ${esc(d.toLocaleString('he-IL'))}"><span class="lu-l">ע.א:</span> ${esc(d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))} <span class="lu-s">·</span> ${esc(d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit'}))}</span>`)}
+  {const d=opsDates();m.insertAdjacentHTML('afterbegin',`<span class="hdate"><span class="hd-g">${esc(d.g)}</span>${d.hb?`<span class="hd-h">${esc(d.hb)}</span>`:''}<span class="hd-t js-clk" dir="ltr">${opsClock()}</span></span>`)}
   if(S.canEdit)m.insertAdjacentHTML('afterbegin',onlineBadge());
   if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="logout">יציאה</button>');
   const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;document.body.classList.toggle('ed',!!S.canEdit);
@@ -1808,7 +1841,7 @@ function caseNo(p){let x=0;for(const c of String(p.id))x=(x*31+c.charCodeAt(0))>
 function opsClock(){return new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date())}
 function gem(n){const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],d=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],h=['','ק','ר','ש','ת','תק','תר','תש','תת','תתק'];const r=n%100;const s=h[Math.floor(n/100)]+(r===15?'טו':r===16?'טז':d[Math.floor(r/10)]+o[r%10]);return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'}
 function opsDates(){const now=new Date();const g=new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);let hb='';try{const q=Object.fromEntries(new Intl.DateTimeFormat('he-u-ca-hebrew',{timeZone:'Asia/Jerusalem',day:'numeric',month:'long',year:'numeric'}).formatToParts(now).map(z=>[z.type,z.value]));hb=`${gem(+q.day)} ב${q.month} ${gem(+q.year%1000)}`}catch(e){}return{g,hb}}
-setInterval(()=>{const c=document.getElementById('opsClock');if(c)c.textContent=opsClock()},1000);
+setInterval(()=>{const v=opsClock();const c=document.getElementById('opsClock');if(c)c.textContent=v;document.querySelectorAll('.js-clk').forEach(x=>x.textContent=v)},1000);
 function opsAnim(){const el=(Date.now()-OPS.t0)/1000-(OPS.boot?1.6:0);return el<2.2?` anim" style="--ad:${(-el).toFixed(2)}s`:''}
 function opsVin(){const k=S.cur+':'+S.view;if(k!==OPS.vk){OPS.vk=k;OPS.vt=Date.now()}const el=(Date.now()-OPS.vt)/1000;return el<.5?` vin" style="--vd:${(-el).toFixed(2)}s`:''}
 function gauge(v){const C=2*Math.PI*52,on=C*v/100;return `<div class="gauge" role="img" aria-label="התקדמות כוללת ${v}%"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-tk" cx="60" cy="60" r="57.5"/><circle class="g-tr" cx="60" cy="60" r="52"/><circle class="g-v" cx="60" cy="60" r="52" stroke-dasharray="${on.toFixed(1)} ${C.toFixed(1)}"/><circle class="g-in" cx="60" cy="60" r="43"/></svg><b>${v}<i>%</i></b></div>`}
@@ -1868,7 +1901,7 @@ function render(){
   if(keep.get('rc-kind')){const r=m.querySelector(`input[data-keep-radio][value="${CSS.escape(keep.get('rc-kind'))}"]`);if(r)r.checked=true}
   if(fid){const el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   document.body.classList.toggle('cw-open',!S.cur&&wOpen()&&!!m.querySelector('.cw.open'));
-  document.body.classList.toggle('inp',!!(S.cur&&m.querySelector('.dos')));if(S.cur)opsAfter();
+  document.body.classList.toggle('inp',!!(S.cur&&m.querySelector('.dos')));document.body.classList.toggle('ops',!S.cur);if(S.cur)opsAfter();
   if((S.cur&&S.view==='chat')||(!S.cur&&wOpen()))chatAfterRender();
 }
 
