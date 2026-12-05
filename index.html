@@ -1508,6 +1508,165 @@ body.han .hpill{position:static;transform:none;margin:0 6px 0 auto;backdrop-filt
 @keyframes btbar{from{transform:scaleX(0)}}
 .bt-ok{margin-top:14px;font-size:16px;font-weight:600;letter-spacing:.02em;color:#7ff0b0;text-shadow:0 0 14px rgba(61,220,132,.7);animation:btl .2s ease-out 1.1s both}
 @media(max-width:640px){.bt-top{font-size:9.5px;letter-spacing:.1em;flex-wrap:wrap}.bt-lines{font-size:10.5px;letter-spacing:.04em}.bt-box{padding:18px 16px 20px}.bt-title{font-size:19px}}
+
+/* ===== studio: workflow tools ===== */
+:root{--s0:#6f8aa3;--s1:#8fc8ff;--s2:#4fd8ff;--s3:#b49cff;--s4:#ffc266;--s5:#5fe0a0}
+.s0{--sc:var(--s0)}.s1{--sc:var(--s1)}.s2{--sc:var(--s2)}.s3{--sc:var(--s3)}.s4{--sc:var(--s4)}.s5{--sc:var(--s5)}
+.apb{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;border:1px solid currentColor;white-space:nowrap;line-height:1.5}
+.apb::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.ap-none{color:#9db4c9}.ap-pending{color:#ffc266}.ap-ok{color:#5fe0a0}.ap-changes{color:#ff8a7a}
+.wfmiss{margin:0 0 16px;padding:12px 16px;border:1px dashed rgba(255,194,102,.55);color:#ffe2b0;background:rgba(60,40,0,.25);font-size:14px;line-height:1.6}
+/* hub nav and pages */
+.hubnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 20px;padding:5px;border:1px solid var(--edge);background:rgba(4,20,42,.55)}
+.hubnav a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;color:var(--dim);text-decoration:none;font-weight:500;border:1px solid transparent}
+.hubnav a:hover{color:var(--ink)}
+.hubnav a[aria-current]{color:var(--ink);border-color:rgba(79,216,255,.5);background:rgba(79,216,255,.1)}
+.hubnav a span{font:600 11.5px var(--fm);padding:1px 7px;border-radius:99px;background:rgba(140,215,255,.15);color:var(--ink)}
+.hubnav .idq{margin-inline-start:auto}
+.hubtop{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:18px;margin:0 0 28px;align-items:start}
+.hubtop>:only-child{grid-column:1/-1}
+@media(max-width:1000px){.hubtop{grid-template-columns:1fr}}
+.hubp{border:1px solid var(--edge);background:linear-gradient(180deg,rgba(10,36,70,.62),rgba(3,16,34,.72));padding:18px 20px;min-width:0}
+.hubp>header,.wfs>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.hubp h3,.wfs h4{margin:0;font-size:17px;font-weight:600}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo a{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(140,215,255,.12);border-inline-start:3px solid var(--pc,rgba(140,215,255,.35));color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.5;background:rgba(2,14,30,.35)}
+.todo a:hover{border-color:rgba(79,216,255,.45)}
+.todo a>span[aria-hidden]{margin-inline-start:auto;color:var(--dim)}
+.todo .pr1{--pc:#ff8a7a}.todo .pr2{--pc:#ffc266}.todo .pr3{--pc:#4fd8ff}.todo .pr4{--pc:#9db4c9}
+.todo .qt{display:block;min-width:0}.todo .qt small{display:block;margin-top:2px}
+.todo .qt small,.todo time{color:var(--dim);font-size:12.5px}
+.todo time{white-space:nowrap;font-family:var(--fm)}
+.dtab{display:grid;gap:4px}
+.dr{display:grid;grid-template-columns:minmax(0,1.5fr) 110px minmax(0,1.2fr) minmax(0,1.3fr) 110px;gap:14px;align-items:center;padding:10px 12px;color:var(--ink);text-decoration:none;border:1px solid rgba(140,215,255,.1);background:rgba(2,14,30,.35)}
+.dtab:not(:has(.dc)) .dr{grid-template-columns:minmax(0,1.5fr) 110px minmax(0,1.2fr) minmax(0,1.3fr)}
+a.dr:hover{border-color:rgba(79,216,255,.45)}
+.dh{background:none;border:0;padding:0 12px 2px;font-size:12px;color:var(--dim);letter-spacing:.02em}
+.dt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.dt b{font-size:15px}
+.dd small,.ds small,.dc small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.due{font-family:var(--fm);font-size:13.5px}.due small{font-family:var(--fb)}
+.due.soon{color:#ffc266}.due.late{color:#ff8a7a}
+.dbar{display:flex;height:8px;border-radius:2px;overflow:hidden;background:rgba(140,215,255,.12);gap:2px}
+.dbar i{display:block;background:var(--sc)}
+.dw{display:flex;flex-wrap:wrap;gap:5px}
+.wchip{font-size:12px;padding:2px 8px;border:1px solid currentColor;border-radius:99px;white-space:nowrap}
+.w-c{color:#ffc266}.w-e{color:#ff8a7a}.w-r{color:#8fc8ff}.w-m{color:#b49cff}.w-ok{color:#5fe0a0}
+.dc b{font-family:var(--fm);font-size:15px}
+@media(max-width:760px){.dr>span:has(>small.note:only-child){display:none}.dh{display:none}.dr,.dtab:not(:has(.dc)) .dr{grid-template-columns:1fr 1fr;gap:10px 14px}.dt{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.dw{grid-column:1/-1}}
+.hub{display:block}
+.hubh{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 18px}
+.hubh h2{margin:0 0 6px;font-size:26px}.hubh p{margin:0;color:var(--dim);max-width:70ch;line-height:1.65}
+.hubf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.hubf .btn[aria-pressed="true"],.tka .btn[aria-pressed="true"]{border-color:#4fd8ff;background:rgba(79,216,255,.16);color:#fff}
+.hubf .btn span{font-family:var(--fm);opacity:.7}
+/* library */
+.libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.libc{display:flex;flex-direction:column;border:1px solid var(--edge);background:rgba(3,18,38,.7);min-width:0}
+.libim{position:relative;aspect-ratio:16/10;overflow:hidden;background:#021226}.libim img{width:100%;height:100%;object-fit:cover;display:block}
+.libim span{position:absolute;bottom:8px;inset-inline-start:8px;font:600 12px var(--fm);background:rgba(0,10,24,.75);padding:2px 8px}
+.libb{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.libt{display:flex;gap:8px;font-size:12px;color:var(--dim)}.libt span:first-child{color:var(--tc,#8fc8ff)}
+.libl{color:#ffc266}
+.libc h3{margin:0;font-size:17px}
+.libc pre{margin:0;white-space:pre-wrap;font:12.5px/1.55 var(--fm);color:#cfe6ff;max-height:7.8em;overflow:hidden;-webkit-mask:linear-gradient(#000 70%,transparent)}
+.liba{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.t0{--tc:#8fc8ff}.t1{--tc:#5fe0a0}.t2{--tc:#b49cff}.t3{--tc:#ffc266}
+.libimgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.libimgs span{position:relative}.libimgs img{width:84px;height:84px;object-fit:cover;display:block;border:1px solid var(--edge)}
+.libimgs button{position:absolute;top:2px;inset-inline-end:2px;width:24px;height:24px;border:0;background:rgba(0,10,24,.85);color:#fff;cursor:pointer}
+.librow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(140,215,255,.14);background:rgba(2,14,30,.4)}
+.librow .flab{margin:0}
+.libchip{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 10px;border:1px solid var(--tc);color:var(--tc);border-radius:99px;font-size:13px}
+.libchip i{font-style:normal;font-size:8px}
+.libchip button{border:0;background:none;color:inherit;cursor:pointer;width:22px;height:22px}
+.librow select{min-height:36px;max-width:260px}
+/* ideas */
+.ideas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.idea{padding:14px 16px;border:1px solid var(--edge);background:rgba(3,18,38,.6)}
+.idea p{margin:0 0 10px;white-space:pre-wrap;line-height:1.6}
+.idea.done p{color:var(--dim);text-decoration:line-through}
+.idm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.idm time{color:var(--dim);font:12.5px var(--fm);margin-inline-end:auto}
+.idm select{min-height:36px}
+.ideasd{margin-top:18px}.ideasd summary{cursor:pointer;color:var(--dim);margin-bottom:10px}
+/* scenes */
+.scpipe{display:flex;align-items:stretch;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+.scpipe ol{list-style:none;margin:0;padding:0;display:flex;flex:1 1 420px;gap:3px;min-width:0}
+.scpipe li{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-top:3px solid var(--sc);background:rgba(2,14,30,.82);min-width:0}
+.scpipe li.z{opacity:.45}
+.scpipe li b{font:600 18px var(--fm)}.scpipe li span{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scpb{display:flex;flex-direction:column;justify-content:center;padding:8px 14px;border:1px solid var(--edge);background:rgba(2,14,30,.82)}
+.scpb b{font:600 18px var(--fm)}.scpb span{font-size:12px;color:var(--dim)}
+.scpb.warnb{border-color:rgba(255,194,102,.5)}.scpb.warnb b{color:#ffc266}
+@media(max-width:700px){.scpipe ol{flex-basis:100%;order:3}.scpipe li{padding:6px}.scpipe li span{font-size:10.5px}.scpb{flex:1}}
+.smk{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--sc);font-size:11px;font-weight:700;color:#04121f;background:transparent}
+.smk.a-ok{background:#5fe0a0;border-color:#5fe0a0}.smk.a-changes{background:#ff8a7a;border-color:#ff8a7a}.smk.a-pending{border-style:dashed}
+.scline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.scsel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.scsel select{min-height:36px;font-weight:600}
+.scst{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sc)}.scst::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.scap{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+/* approval and research panels */
+.wfgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.wfgrid{grid-template-columns:1fr}}
+.wfs{border:1px solid var(--edge);background:rgba(3,18,38,.6);padding:16px 18px;min-width:0}
+.wfh{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.wfh li{padding:8px 12px;border-inline-start:3px solid #9db4c9;background:rgba(2,14,30,.45)}
+.wfh li>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13.5px}
+.wfh li span,.wfh time{color:var(--dim);font-size:12.5px}.wfh time{font-family:var(--fm)}
+.wfh p{margin:6px 0 0;line-height:1.6;white-space:pre-wrap}
+.wf-approve{border-color:#5fe0a0!important}.wf-changes{border-color:#ff8a7a!important}.wf-request{border-color:#ffc266!important}
+.wftc{font:600 12px var(--fm);color:#ffc266}
+.wff{display:grid;gap:8px}.wff.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wff textarea,.wff input:not([type=checkbox]){width:100%;box-sizing:border-box}
+.wfb{display:flex;gap:8px;flex-wrap:wrap}
+.wfwhy{margin:0;padding:10px 12px;border:1px dashed rgba(255,194,102,.5);color:#ffe2b0;font-size:13.5px;line-height:1.6}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.rql{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.rq{border:1px solid rgba(140,215,255,.14);padding:12px;display:grid;gap:10px}.rq.closed{opacity:.65}
+.rqq b,.rqa b{font-size:13px}.rqq p,.rqa p{margin:4px 0;line-height:1.6;white-space:pre-wrap}.rqq small{color:var(--dim);font-size:12px}
+.rqa{padding:10px 12px;background:rgba(95,224,160,.07);border-inline-start:3px solid #5fe0a0}
+.rqw{display:flex;gap:10px;align-items:baseline}.rqw time{color:var(--dim);font:12px var(--fm)}
+.rqsrc{display:flex;gap:8px;font-size:13px;align-items:baseline;flex-wrap:wrap}.rqsrc span{color:#5fe0a0;font-weight:600}
+.rqsrc a{color:#8fe9ff;word-break:break-all}
+/* takes */
+.tksum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tksum span{display:flex;flex-direction:column;padding:8px 14px;border:1px solid var(--edge);background:rgba(2,14,30,.5);font-size:12px;color:var(--dim);min-width:84px}
+.tksum b{font:600 19px var(--fm);color:var(--ink)}
+.tkadd{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin:0 0 14px}
+@media(max-width:700px){.tkadd{grid-template-columns:1fr 1fr}.tkadd input:nth-child(3),.tkadd .btn{grid-column:1/-1}}
+.tkl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tk{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid rgba(140,215,255,.12);border-inline-start:3px solid #6f8aa3;background:rgba(2,14,30,.4);flex-wrap:wrap}
+.tk.keep{border-inline-start-color:#5fe0a0}.tk.drop{border-inline-start-color:#ff8a7a;opacity:.7}
+.tkn{font:600 13px var(--fm);color:var(--dim)}
+.tkb{flex:1;min-width:180px}.tkb b,.tkb small{display:block}.tkb p{margin:3px 0;font-size:13.5px;line-height:1.5}.tkb small{color:var(--dim);font-size:12px}
+.tka{display:flex;gap:6px;flex-wrap:wrap}
+/* delivery */
+.air{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.aircol{display:grid;gap:14px;align-content:start}.air>.dec{grid-column:1/-1}
+.ail small{font-weight:400;color:var(--dim);font-size:11.5px;margin-inline-start:4px}.ai.auto .ck{border-style:dashed}
+@media(max-width:900px){.air{grid-template-columns:1fr}}
+.airdue{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.airdue .flab{margin:0}
+.airdue input{min-height:38px}
+.airl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ai{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(140,215,255,.12);background:rgba(2,14,30,.4);flex-wrap:wrap}
+.ai.on{border-color:rgba(95,224,160,.4)}
+.ck{flex:none;width:20px;height:20px;display:inline-grid;place-items:center;border:2px solid #6f8aa3;font-size:12px;font-weight:700}
+.ai.on .ck{border-color:#5fe0a0;background:#5fe0a0;color:#04121f}
+.ail{font-weight:600}.ainv{color:var(--dim);font-size:13.5px;margin-inline-start:auto}
+.ai a{margin-inline-start:auto;color:#8fe9ff}
+.aick{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-width:130px;min-height:36px}
+.aick input{width:20px;height:20px;accent-color:#5fe0a0}
+.ain{flex:1;min-width:160px;min-height:36px}
+.decl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.decl li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:10px 12px;border-inline-start:3px solid #b49cff;background:rgba(2,14,30,.4);align-items:baseline}
+.decl time{color:var(--dim);font:12.5px var(--fm)}.decl p{grid-column:2;margin:0;color:var(--dim);font-size:13.5px;line-height:1.55}
+.dec .wff{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}
+@media(max-width:700px){.dec .wff{grid-template-columns:1fr}}
+/* report */
+.rpbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.rpta{width:100%;box-sizing:border-box;font:14px/1.7 var(--fb);min-height:360px}
+.btn.arm{background:#c0392b;border-color:#ff6b5b;color:#fff}
+.rph{margin-top:20px}.rph summary{cursor:pointer;color:var(--dim)}
+.rpi{margin-top:10px;padding:10px 14px;border:1px solid rgba(140,215,255,.12)}.rpi time{color:var(--dim);font:12px var(--fm)}.rpi pre{white-space:pre-wrap;font:13px/1.6 var(--fb);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -1710,13 +1869,14 @@ function renderMode(){
   else m.innerHTML='';
   m.insertAdjacentHTML('afterbegin',`<span class="hdate"><span class="hd-t js-clk" dir="ltr">${opsClock()}</span></span>`);
   if(S.canEdit)m.insertAdjacentHTML('afterbegin',onlineBadge());
+  if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm idq hidq" data-act="idea" title="רעיון מהיר לתיבת הרעיונות">+ רעיון</button>');
   if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="logout">יציאה</button>');
   const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;document.body.classList.toggle('ed',!!S.canEdit);
   const rl=S.canEdit?'עורך':S.role;if(rl)m.insertAdjacentHTML('afterbegin',`<span class="rolebadge" title="סוג הכניסה"><i></i>${esc(rl)}</span>`);
 }
 
 const pDate=p=>{const d=String(p.date||p.lastDate||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;return p.created?new Date(p.created).toLocaleDateString('en-CA'):''};
-function home(){return statusBox()+homeInner()+chatWidget()}
+function home(){if(S.hub&&S.canEdit)return hubNav()+hubPage()+chatWidget();return statusBox()+hubNav()+hubTop()+homeInner()+chatWidget()}
 function homeInner(){
   const ps=[...S.projects].filter(p=>S.edit||!p.private).sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
   const head=S.edit?`<div class="sechead"><div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div></div>`:'';
@@ -1818,7 +1978,7 @@ function project(){
   const es=entriesOf(p.id),sc=scriptOf(es),mi=mImgs(p),mv=mVids(p);
   let h=`<a class="back" href="#">→ כל הפרויקטים</a>
   ${dossier(p,es)}
-  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','עדכון',es.length],['film','הסרט',p.film&&safeUrl(p.film.url)?'▶':'—'],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['tc','טיימקודים',tcCount(p.id)],['res','תחקיר',researchCount()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${k==='script'?SCRIPT_SUB.includes(S.view):S.view===k}">${l}<span>${n}</span></button>`).join('')}${(()=>{const u=unread();return `<button role="tab" class="ptchat" data-act="view" data-v="chat" aria-selected="${S.view==='chat'}">${CHAT_ICON}צ'אט${u?`<span class="ndot" aria-hidden="true"></span><span class="unread" aria-label="${u} הודעות שלא נקראו">${u}</span>`:''}</button>`})()}</nav>`;
+  <nav class="pnav" role="tablist" aria-label="תצוגת הפרויקט">${[['log','עדכון',es.length],['film','הסרט',p.film&&safeUrl(p.film.url)?'▶':'—'],['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['img','תמונות',mi.length],['vid','סרטונים',mv.length],['tc','טיימקודים',tcCount(p.id)],['res','תחקיר',researchCount()],['air','מסירה',(()=>{const a=apState(p.id,'air','film').st;return a==='ok'?'✓':a==='pending'?'…':'—'})()]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${k==='script'?SCRIPT_SUB.includes(S.view):S.view===k}">${l}<span>${n}</span></button>`).join('')}${(()=>{const u=unread();return `<button role="tab" class="ptchat" data-act="view" data-v="chat" aria-selected="${S.view==='chat'}">${CHAT_ICON}צ'אט${u?`<span class="ndot" aria-hidden="true"></span><span class="unread" aria-label="${u} הודעות שלא נקראו">${u}</span>`:''}</button>`})()}</nav>`;
   if(SCRIPT_SUB.includes(S.view))h+=`<nav class="psub" role="tablist" aria-label="חלקי התסריט">${[['script','תסריט',sc?parseScript(sc.e[sc.k]).scenes.length:0],['story','עלילה',storyOf(p).length],['vo','קריינות',sc?voScenes(sc).length:0],['board','סטוריבורד',(p.media?.board||[]).filter(x=>src(x.id)).length]].map(([k,l,n])=>`<button role="tab" data-act="view" data-v="${k}" aria-selected="${S.view===k}">${l}<span>${n}</span></button>`).join('')}</nav>`;
   const V=x=>h+opsHead(S.view)+`<div class="opsv${opsVin()}">${x}</div>`;
   if(S.view==='script')return V(scriptView(sc));
@@ -1831,6 +1991,7 @@ function project(){
   if(S.view==='img')return V(imgView(mi));
   if(S.view==='vid')return V(vidView(mv));
   if(S.view==='tc')return V(tcView(p));
+  if(S.view==='air')return V(airView(p));
   if(!S.sel||!es.find(e=>e.id===S.sel)) S.sel=es[0]?.id||null;
   const e=es.find(x=>x.id===S.sel);
   h+=opsHead('log')+`<div class="opsv${opsVin()}"><div class="tabsw"><div class="tabs" role="tablist" aria-label="עדכונים לפי תאריך" id="tabs">${S.edit?'<button class="tab new" data-act="newEntry">+ עדכון<br>חדש</button>':''}${es.map(x=>{const d=dObj(x.date);return `<button class="tab" role="tab" data-act="sel" data-id="${esc(x.id)}" aria-selected="${x.id===S.sel}" tabindex="${x.id===S.sel?0:-1}"><b>${d?d.getDate():'?'}</b><span>${d?esc(d.toLocaleDateString('he-IL',{month:'short'})):''}</span><small>${d?esc(d.toLocaleDateString('he-IL',{year:'numeric'})):''}</small></button>`}).join('')}</div></div>`;
@@ -1854,7 +2015,7 @@ function project(){
 /* ---------- ops dossier: the inside of a project, styled as a classified case file ---------- */
 const OPS={pid:null,t0:0,boot:false,pend:null,vk:'',vt:0};
 const OPS_MOD={log:'INTEL REPORTS',film:'SCREENING ROOM',script:'SCRIPT TRANSCRIPT',story:'STORY MAP',vo:'AUDIO TRANSCRIPT',board:'STORYBOARD FRAMES',img:'IMAGERY',vid:'FOOTAGE',tc:'TIMECODE MARKERS',res:'INTEL DATABASE',chat:'TEAM CHANNEL'};
-const OPS_ORD=['log','film','script','img','vid','tc','res','chat'];
+const OPS_ORD=['log','film','script','img','vid','tc','res','air','chat'];
 const OPS_CLR={'עורך':5,'מנהל':4,'ועדה רוחנית':4,'תחקירן':3,'אורח':1};
 function caseNo(p){let x=0;for(const c of String(p.id))x=(x*31+c.charCodeAt(0))>>>0;const y=(pDate(p)||'').slice(0,4)||String(new Date().getFullYear());return `TD-${y}-${x%900+100}`}
 function opsClock(){return new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date())}
@@ -1931,8 +2092,8 @@ function navFx(n){const k=S.cur+':'+S.view;if(k!==NAVV){NAVV=k;const a=n.querySe
 document.addEventListener('scroll',ev=>{const n=ev.target;if(n&&n.classList&&n.classList.contains('pnav'))navMask(n)},{capture:true,passive:true});
 addEventListener('resize',()=>{const n=document.querySelector('.pnav');if(n)navMask(n)});
 function route(){
-  const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;
-  if(pid!==S.cur){if(pid){const pp=S.projects.find(x=>x.id===pid);if(pp&&opsBoot(pp))OPS.pend=pid}S.cur=pid;S.sel=S.goSel||null;S.goSel=null;S.view=pid&&S.goView?S.goView:S.goChat&&pid?'chat':'log';S.goChat=false;S.goView=null;S.bs=0;S.bf=0;S.ss=0;S.st='refs';subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid);loadComments(pid)}window.scrollTo(0,0)}
+  const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;{const hb=h.startsWith('h-')?h.slice(2):'';if(hb!==(S.hub||'')){S.hub=hb;window.scrollTo(0,0)}}
+  if(pid!==S.cur){if(pid){const pp=S.projects.find(x=>x.id===pid);if(pp&&opsBoot(pp))OPS.pend=pid}S.cur=pid;S.sel=S.goSel||null;S.goSel=null;S.view=pid&&S.goView?S.goView:S.goChat&&pid?'chat':'log';S.goChat=false;S.goView=null;S.bs=0;S.bf=0;S.ss=S.goSs||0;S.st=S.goSt||'refs';S.goSs=null;S.goSt='';subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid);loadComments(pid)}window.scrollTo(0,0)}
   render();
 }
 function subEntries(){
@@ -1953,6 +2114,7 @@ function projectForm(p){
   <div class="f"><label for="pt">שם הפרויקט</label><input id="pt" name="title" value="${esc(p?.title)}" maxlength="120"></div>
   <div class="f"><label for="pl">תקציר / לוגליין</label><textarea id="pl" name="logline" maxlength="1200">${esc(p?.logline)}</textarea></div>
   <div class="f"><label for="pd">תאריך הפרויקט</label><input type="date" id="pd" name="date" value="${esc(p?pDate(p):today())}"><p class="note">לפי התאריך הזה נקבע הסדר בעמוד הראשי: החדש ביותר ראשון.</p></div>
+  <div class="f"><label for="pdue">תאריך יעד לשידור</label><input type="date" id="pdue" value="${esc(p?.due||'')}"><p class="note">מופיע בלוח הבקרה, בלשונית "מסירה" ובדוח השבועי.</p></div>
   <div class="f"><label class="privf"><input type="checkbox" id="plock"${p?.locked?' checked':''}><span><b>פרויקט נעול</b><small>מופיע בעמוד הראשי עם מנעול, אבל אי אפשר להיכנס אליו.</small></span></label></div>
   <div class="f"><label for="phrs">שעות עבודה</label><input type="number" id="phrs" min="0" max="100000" step="0.5" inputmode="decimal" value="${esc(p?.hours||'')}" placeholder="למשל 120"></div>
   <div class="f"><label class="privf"><input type="checkbox" name="private" id="ppriv"${p?.private?' checked':''}><span><b>פרויקט פרטי</b><small>מוסתר מכל מי שאינו העורך: לא יופיע בעמוד הראשי ולא ייפתח גם בקישור ישיר.</small></span></label></div>
@@ -1999,6 +2161,7 @@ async function saveProject(){
   const now=Date.now();const old=S.projects.find(p=>p.id===F.id);
   const dv=Math.round(+val('duration')||0);
   const data={title,logline:val('logline').trim(),status:val('status'),duration:dv>0&&dv<1000?dv:0,private:!!$('#ppriv')?.checked,locked:!!$('#plock')?.checked,hours:Math.max(0,Math.min(100000,Math.round((+$('#phrs')?.value||0)*10)/10)),date:/^\d{4}-\d{2}-\d{2}$/.test(val('date'))?val('date'):today(),stages,coverId:F.coverId||'',updated:now,created:old?.created||now,lastDate:old?.lastDate||'',entryCount:old?.entryCount||0};
+  {const dv2=$('#pdue')?.value||'';data.due=/^\d{4}-\d{2}-\d{2}$/.test(dv2)?dv2:'';for(const k of ['decisions','air'])if(old&&old[k]!=null)data[k]=JSON.parse(JSON.stringify(old[k]))}
   if(old?.media)data.media=JSON.parse(JSON.stringify(old.media));
   if(old?.film)data.film=JSON.parse(JSON.stringify(old.film));
   if(old?.story)data.story=JSON.parse(JSON.stringify(old.story));
@@ -2605,19 +2768,19 @@ function storyView(p){
   const bar=ed?`<div class="mbar"><label class="btn pri">${DIR_IC}ייבוא תיקיית הפקה<input type="file" webkitdirectory directory multiple data-simp="dir" hidden></label><button class="btn" data-act="spaste">הדבקת פרומפטים</button><button class="btn" data-act="sadd">+ סצנה</button><p class="note">בוחרים את התיקייה שיש בה data.js ואת תיקיות PROMPT 01, PROMPT 02… ואז הפרומפטים, הקריינות והרפרנסים נכנסים לכל סצנה לפי הסדר. ייבוא חדש מחליף את העלילה הקיימת.</p></div>`:'';
   if(!sc.length)return bar+`<div class="empty-state"><h3>${ed?'עוד אין עלילה':'העלילה עוד לא הוזנה'}</h3><p>${ed?'אפשר לייבא תיקיית הפקה או להדביק את קובץ הפרומפטים. כל סצנה מקבלת את הפרומפט שלה ואת הרפרנסים לפי המספרים.':'הפרומפטים והרפרנסים של כל סצנה יופיעו כאן.'}</p></div>`;
   S.ss=Math.max(0,Math.min(S.ss|0,sc.length-1));const s=sc[S.ss];const refs=s.refs||[];
-  const hasVo=!!(s.narration||s.note);if(!['refs','prompt','vo'].includes(S.st)||(S.st==='vo'&&!hasVo))S.st='refs';
+  const hasVo=!!(s.narration||s.note);if(!['refs','prompt','vo','flow','takes'].includes(S.st)||(S.st==='vo'&&!hasVo)||(S.st==='flow'&&!RL())||(S.st==='takes'&&!S.canEdit))S.st='refs';
   const canP=S.canEdit,pr=canP?promptOf(p,s):'';if(S.st==='prompt'&&!canP)S.st='refs';
   const shots=pr?shotMap(pr):(Array.isArray(s.shots)?s.shots:[]).map(x=>({t:String(x.t||''),n:+x.n||0,d:''}));
-  const list=`<nav class="slist" aria-label="סצנות">${sc.map((x,i)=>`<button class="srow${i===S.ss?' on':''}" data-act="ssel" data-i="${i}"${i===S.ss?' aria-current="true"':''}><span class="snum">${pad2(i+1)}</span><span class="stx"><b>${esc(x.title||'סצנה '+(i+1))}</b>${x.range?`<small dir="ltr">${esc(x.range)}</small>`:''}</span><span class="sct" title="רפרנסים">${(x.refs||[]).length}</span></button>`).join('')}</nav>`;
-  const head=`<header class="shead"><div><span class="seye">סצנה ${pad2(S.ss+1)} מתוך ${pad2(sc.length)}</span><h3>${esc(s.title||'')}</h3>${s.range?`<span class="srange">${CLOCK}<bdi dir="ltr">${esc(s.range)}</bdi></span>`:''}</div><div class="snav"><button class="btn sm" data-act="sstep" data-d="-1" ${S.ss?'':'disabled'} aria-label="הסצנה הקודמת">${ARR_P}</button><button class="btn sm" data-act="sstep" data-d="1" ${S.ss<sc.length-1?'':'disabled'} aria-label="הסצנה הבאה">${ARR_N}</button></div></header>`;
-  const tabs=`<div class="stool"><div class="stabs" role="tablist" aria-label="חומרי הסצנה">${[['refs','רפרנסים',refs.length],...(canP?[['prompt','פרומפט',shots.length||'']]:[]),...(hasVo?[['vo','קריינות','']]:[])].map(([k,l,n])=>`<button role="tab" aria-selected="${S.st===k}" data-act="stab" data-v="${k}">${l}${n!==''?`<span>${n}</span>`:''}</button>`).join('')}</div><div class="sacts">${pr?`<button class="btn pri" data-act="scopy">${COPY_IC}העתקת הפרומפט</button>`:''}${canP&&refs.some(r=>src(r.id))?`<button class="btn" data-act="sdlall">${DL_IC}הורדת כל הרפרנסים</button>`:''}${ed?`<button class="btn" data-act="sedit">עריכת הסצנה</button>`:''}</div></div>`;
+  const list=`<nav class="slist" aria-label="סצנות">${sc.map((x,i)=>`<button class="srow${i===S.ss?' on':''}" data-act="ssel" data-i="${i}"${i===S.ss?' aria-current="true"':''}><span class="snum">${pad2(i+1)}</span><span class="stx"><b>${esc(x.title||'סצנה '+(i+1))}</b>${x.range?`<small dir="ltr">${esc(x.range)}</small>`:''}</span>${scMark(p,x)}<span class="sct" title="רפרנסים">${(x.refs||[]).length}</span></button>`).join('')}</nav>`;
+  const head=`<header class="shead"><div><span class="seye">סצנה ${pad2(S.ss+1)} מתוך ${pad2(sc.length)}</span><h3>${esc(s.title||'')}</h3>${s.range?`<span class="srange">${CLOCK}<bdi dir="ltr">${esc(s.range)}</bdi></span>`:''}${scStatusUI(p,s,S.ss)}</div><div class="snav"><button class="btn sm" data-act="sstep" data-d="-1" ${S.ss?'':'disabled'} aria-label="הסצנה הקודמת">${ARR_P}</button><button class="btn sm" data-act="sstep" data-d="1" ${S.ss<sc.length-1?'':'disabled'} aria-label="הסצנה הבאה">${ARR_N}</button></div></header>`;
+  const tabs=`<div class="stool"><div class="stabs" role="tablist" aria-label="חומרי הסצנה">${[['refs','רפרנסים',refs.length],...(canP?[['prompt','פרומפט',shots.length||'']]:[]),...(hasVo?[['vo','קריינות','']]:[]),...(RL()?[['flow','אישור ותחקיר',rqList(p.id,s.k).filter(rqOpen).length||'']]:[]),...(canP?[['takes','טייקים',takesOf(p.id,s.k).length||'']]:[])].map(([k,l,n])=>`<button role="tab" aria-selected="${S.st===k}" data-act="stab" data-v="${k}">${l}${n!==''?`<span>${n}</span>`:''}</button>`).join('')}</div><div class="sacts">${pr?`<button class="btn pri" data-act="scopy">${COPY_IC}העתקת הפרומפט</button>`:''}${canP&&refs.some(r=>src(r.id))?`<button class="btn" data-act="sdlall">${DL_IC}הורדת כל הרפרנסים</button>`:''}${ed?`<button class="btn" data-act="sedit">עריכת הסצנה</button>`:''}</div></div>`;
   const map=shots.length?`<div class="smapw"><span class="flab">סדר השוטים</span><ol class="smap">${shots.map(x=>{const r=refs[x.n-1];const ok=r&&src(r.id);return `<li><button data-act="slb" data-i="${x.n-1}" ${ok?'':'disabled'} title="${esc(x.d.slice(0,240))}"><span class="smt" dir="ltr">${esc(x.t)} s</span>${ok?`<img src="${esc(src(r.id))}" alt="" loading="lazy">`:'<i class="smiss">חסרה תמונה</i>'}<span class="smi" dir="ltr">@Image${x.n}</span></button></li>`}).join('')}</ol></div>`:'';
   const used=n=>shots.filter(x=>x.n===n).map(x=>x.t+' s');
   const grid=`<ol class="sgrid">${refs.map((r,i)=>{const ok=src(r.id);const tag=`<span class="stag" dir="ltr">@Image${i+1}</span>`;return `<li class="sref">${ok?`<button class="simg" data-act="slb" data-i="${i}" aria-label="הגדלת @Image${i+1}"><img src="${esc(src(r.id))}" alt="${esc(r.label||'')}" loading="lazy">${tag}</button>`:ed?`<label class="simg sfill">${tag}העלאת התמונה<input type="file" accept="image/*" data-simp="fill" data-j="${i}" hidden></label>`:`<div class="simg sfill">${tag}התמונה חסרה</div>`}<div class="scap"><div><b dir="auto">${esc(r.label||refLabel(r.name)||'רפרנס '+(i+1))}</b>${r.kind?`<small>${esc(r.kind)}</small>`:''}${used(i+1).length?`<small class="suse" dir="ltr">${esc(used(i+1).join(' · '))}</small>`:''}</div>${ok&&canP?`<button class="btn sm" data-act="sdl" data-i="${i}" title="הורדת התמונה" aria-label="הורדת @Image${i+1}">${DL_IC}</button>`:''}</div>${ed?`<div class="mrow"><input data-sref="${i}" value="${esc(r.label||'')}" placeholder="תיאור" aria-label="תיאור @Image${i+1}"><button class="btn warn sm" data-act="srdel" data-i="${i}">הסרה</button></div>`:''}</li>`}).join('')}${ed?`<li class="sref sadd"><label class="btn pri">+ הוספת רפרנס<input type="file" accept="image/*" multiple data-simp="ref" hidden></label><button class="btn sm" data-act="pasteimg" data-pk="sref">הדבקה מהלוח</button><small>תמונה חדשה מקבלת את המספר הבא: @Image${refs.length+1}</small></li>`:''}</ol>`;
-  const body=S.st==='prompt'?map+(pr?`<pre class="sprompt" dir="ltr" lang="en">${esc(pr).replace(/@Image\s*(\d+)/g,'<b class="itag" data-act="slb" data-i="$1" data-one="1">@Image$1</b>')}</pre>`:'<p class="note">אין פרומפט לסצנה הזו.</p>')
+  const body=S.st==='flow'?flowView(p,s):S.st==='takes'?takesView(p,s):S.st==='prompt'?libRow(p,s,S.ss)+map+(pr?`<pre class="sprompt" dir="ltr" lang="en">${esc(pr).replace(/@Image\s*(\d+)/g,'<b class="itag" data-act="slb" data-i="$1" data-one="1">@Image$1</b>')}</pre>`:'<p class="note">אין פרומפט לסצנה הזו.</p>')
     :S.st==='vo'?`${s.narration?`<div class="voread snarr">${esc(s.narration)}</div>`:''}${s.note?`<div class="snote"><b>הערת עריכה</b>${esc(s.note)}</div>`:''}`
     :map+(refs.length||ed?grid:'<p class="note">אין רפרנסים לסצנה הזו.</p>');
-  return bar+`<div class="story">${list}<section class="smain" aria-live="polite">${head}${tabs}${body}</section></div>`;
+  return bar+scPipe(p,sc)+`<div class="story">${list}<section class="smain" aria-live="polite">${head}${tabs}${body}</section></div>`;
 }
 /* prompts live in prompts/<pid>, readable only by the editor (database rule); scenes keep only the shot timing */
 const promptOf=(p,s)=>String(s?.prompt||(p&&s?.k?cache.get('prompts/'+p.id)?.p?.[s.k]:'')||'');
@@ -3111,6 +3274,7 @@ document.addEventListener('click',ev=>{
   else if(a==='onl'){PR.open=!PR.open;renderMode()}
   else if(a==='vlog')openVisitLog();
   else if(a==='vreset')visitReset(t);
+  else if(studioClick(a,t,ev)){}
   else if(a==='delEntry'||a==='delProject'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת למחיקה סופית';return}busy(t,a==='delEntry'?delEntry:delProject)}
   else if(a==='rmCover'){F.coverId='';$('#cov').innerHTML=coverEd()}
   else if(a==='rmImg'){syncF();F.images.splice(+t.dataset.i,1);$('#imgs').innerHTML=imgsEd()}
@@ -3253,6 +3417,216 @@ document.addEventListener('keydown',e=>{if(!MP.el||e.target!==MP.ta)return;if(e.
 document.addEventListener('focusout',e=>{if(e.target===MP.ta)setTimeout(()=>{if(MP.ta&&document.activeElement!==MP.ta)mpClose()},150)});
 addEventListener('resize',()=>{if(MP.el)mpDraw()});
 document.addEventListener('submit',e=>{if(e.target.matches&&e.target.matches('[data-ask]')){e.preventDefault();askSend()}});
+/* ================= studio: the daily workflow of a one-person AI production ================= */
+const SC_ST=['פרומפט מוכן','נוצר','נבחר','בעריכה','סופי'];const SC_W=[0,20,40,60,80,100];
+const LIB_T=['דמות','מקום','סגנון','מתכון'];
+const ED=()=>!!(S.canEdit&&S.edit);const RL=()=>myRole();
+const fmtTs=v=>{const d=new Date(typeof v==='number'?v:Date.parse(v));return isNaN(d)?'':d.toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})};
+const fmtDM=v=>{const d=new Date(v);return d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',timeZone:'Asia/Jerusalem'})};
+const fmtCr=v=>{v=+v||0;return Number.isInteger(v)?String(v):v.toFixed(1)};
+const daysTo=d=>{const a=dObj(d),b=dObj(today());return a&&b?Math.round((a-b)/864e5):null};
+const dueTxt=d=>{const n=daysTo(d);if(n==null)return '';return n<0?`באיחור של ${-n} ימים`:n===0?'היום':n===1?'מחר':`עוד ${n} ימים`};
+/* approvals and research requests live in the flow table (append-only, stamped by the server) */
+const FL={rows:[],loaded:false,err:'',last:0};const wfMiss=()=>FL.err==='missing';
+async function loadFlow(){if(!sb||!RL())return;try{const{data,error}=await sb.from('flow').select('*').order('created_at',{ascending:true}).limit(5000);FL.err=error?(/does not exist|schema cache|relation|could not find/i.test(error.message||'')?'missing':'load'):'';FL.rows=error?[]:(data||[]).filter(r=>mine(r.project_id))}catch(e){FL.err='load';FL.rows=[]}FL.loaded=true;render()}
+const fRows=(pid,kind,item)=>FL.rows.filter(r=>r.project_id===pid&&r.kind===kind&&(item==null||r.item===item));
+function apState(pid,kind,item){const rs=fRows(pid,kind,item);let st='';for(const r of rs){if(r.act==='request')st='pending';else if(r.act==='approve')st='ok';else if(r.act==='changes')st='changes';else if(r.act==='cancel')st=''}return{st,rows:rs}}
+const AP_LBL={'':'לא נשלח',pending:'ממתין',ok:'אושר',changes:'נדרש תיקון'};
+const WF_ACT={request:'נשלח לאישור',approve:'אושר',changes:'נדרש תיקון',cancel:'הבקשה בוטלה'};
+const apBadge=(st,kind)=>`<span class="apb ap-${st||'none'}">${esc(kind==='air'&&st==='ok'?'אושר לשידור':AP_LBL[st||''])}</span>`;
+function rqList(pid,item){const rs=FL.rows.filter(r=>r.project_id===pid&&r.kind==='rq');return rs.filter(r=>r.act==='request'&&(item==null||r.item===item)).map(q=>({q,ans:rs.filter(a=>a.ref===q.id&&a.act==='answer'),closed:rs.some(a=>a.ref===q.id&&a.act==='close')}))}
+const rqOpen=x=>!x.closed&&!x.ans.length;const rqNew=x=>!x.closed&&x.ans.length>0;
+async function wfAdd(row){if(wfMiss()){toast('צריך קודם להפעיל את טבלת האישורים ב־Supabase');return false}if(Date.now()-FL.last<1200)return false;FL.last=Date.now();
+  const{error}=await sb.from('flow').insert({...row,author:(chatName()||RL()||'').slice(0,40)});
+  if(error){console.error(error);toast(/row-level|permission|policy|violat/i.test(error.message||'')?'אין הרשאה לפעולה הזו':'הפעולה לא נשמרה, נסו שוב');return false}await loadFlow();return true}
+function itemTitle(p,item){if(item==='film')return 'הסרט המלא';const sc=storyOf(p);const i=sc.findIndex(s=>s.k===item);return i<0?'סצנה':`סצנה ${pad2(i+1)}${sc[i].title?' · '+sc[i].title:''}`}
+function wfNote(){if(!FL.loaded||!FL.err)return '';return `<p class="wfmiss">${S.canEdit?(wfMiss()?'האישורים ובקשות התחקיר יתחילו לעבוד אחרי הרצת הקובץ <b>flow.sql</b> ב־Supabase (SQL Editor). עד אז אפשר לראות, אבל שום אישור לא נשמר.':'לא הצלחנו לטעון את האישורים. נסו לרענן.'):'האישורים עוד לא זמינים. נסו שוב מאוחר יותר.'}</p>`}
+/* editor-only data sits under prompts/ (readable only by the editor) */
+const PV=k=>cache.get('prompts/'+k)||{};
+async function pvEdit(k,fn){const d=JSON.parse(JSON.stringify(PV(k)));fn(d);d.updated=Date.now();await db.doc('prompts/'+k).set(d)}
+/* ---- scenes: status pipeline ---- */
+const scIdx=s=>Math.max(0,['',...SC_ST].indexOf(s?.st||''));
+const scPct=sc=>sc.length?Math.round(sc.reduce((a,s)=>a+SC_W[scIdx(s)],0)/sc.length):0;
+function scMark(p,s){const ap=apState(p.id,'spirit',s.k).st;return `<span class="smk s${scIdx(s)} a-${ap||'none'}" title="${esc((s.st||'טיוטה')+' · אישור רוחני: '+AP_LBL[ap])}" aria-label="${esc(s.st||'טיוטה')}">${ap==='ok'?'✓':ap==='changes'?'!':''}</span>`}
+function scPipe(p,sc){if(!sc.length)return '';const L=['',...SC_ST];const ok=sc.filter(s=>apState(p.id,'spirit',s.k).st==='ok').length;const rq=rqList(p.id).filter(rqOpen).length;
+  return `<div class="scpipe" role="group" aria-label="מצב הסצנות"><div class="scpb"><b>${scPct(sc)}%</b><span>לפי הסצנות</span></div><ol>${L.map((v,j)=>{const n=sc.filter(s=>scIdx(s)===j).length;return `<li class="s${j}${n?'':' z'}"><b>${n}</b><span>${esc(v||'טיוטה')}</span></li>`}).join('')}</ol><div class="scpb"><b>${ok}/${sc.length}</b><span>אושרו ברוחני</span></div>${rq?`<div class="scpb warnb"><b>${rq}</b><span>שאלות תחקיר פתוחות</span></div>`:''}</div>`}
+function scStatusUI(p,s,i){const st=s.st||'';const ap=apState(p.id,'spirit',s.k).st;const rq=rqList(p.id,s.k).filter(rqOpen).length;
+  const sel=ED()?`<label class="scsel"><span>סטטוס</span><select data-scst="${i}">${['',...SC_ST].map(v=>`<option value="${esc(v)}"${v===st?' selected':''}>${esc(v||'טיוטה')}</option>`).join('')}</select></label>`:`<span class="scst s${scIdx(s)}">${esc(st||'טיוטה')}</span>`;
+  return `<div class="scline">${sel}<span class="scap">אישור רוחני ${apBadge(ap)}</span>${rq?`<span class="apb ap-pending">${rq} שאלות תחקיר פתוחות</span>`:''}</div>`}
+async function scSetSt(i,v){const p=proj();const s=storyOf(p)[i];if(!s)return;if(v==='סופי'&&apState(p.id,'spirit',s.k).st!=='ok'){toast('סצנה עוברת ל"סופי" רק אחרי אישור רוחני');render();return}await saveStory(sc=>{if(sc[i])sc[i].st=v});toast('הסטטוס עודכן')}
+async function scBump(i,min){const p=proj();const s=storyOf(p)[i];if(!s)return;if(scIdx(s)>=['',...SC_ST].indexOf(min))return;await saveStory(sc=>{if(sc[i])sc[i].st=min})}
+/* ---- approval blocks (spiritual committee / manager) ---- */
+function apBlock(pid,kind,item,title,req){const{st,rows}=apState(pid,kind,item);const r=RL();const who=kind==='spirit'?'ועדה רוחנית':'מנהל';const id=`wf-${kind}-${item}`;
+  const hist=rows.length?`<ol class="wfh">${rows.map(x=>`<li class="wf-${esc(x.act)}"><div><b>${esc(WF_ACT[x.act]||x.act)}</b><span>${esc(x.author||x.role||'')}</span><time>${esc(fmtTs(x.created_at))}</time>${x.tc?`<bdi class="wftc" dir="ltr">${esc(x.tc)}</bdi>`:''}</div>${x.body?`<p>${esc(x.body)}</p>`:''}</li>`).join('')}</ol>`:`<p class="note">${kind==='spirit'?'עוד לא נשלח לוועדה הרוחנית.':'עוד לא נשלח לאישור שידור.'}</p>`;
+  let act='';
+  if(ED()&&st!=='pending'){const block=req&&req.block;act=`<div class="wff">${block?`<p class="wfwhy">${esc(block)}</p>`:`<textarea id="${id}" data-keep rows="2" maxlength="1500" placeholder="${st==='changes'?'מה תוקן? (לא חובה)':'על מה לשים לב? (לא חובה)'}"></textarea>`}<button class="btn pri" data-act="wfreq" data-k="${kind}" data-item="${esc(item)}"${block?' disabled':''}>${st?'שליחה מחדש':kind==='spirit'?'שליחה לאישור רוחני':'בקשת אישור לשידור'}</button></div>`}
+  else if(ED()&&st==='pending')act=`<div class="wff row"><span class="note">ממתין ל${kind==='spirit'?'ועדה הרוחנית':'מנהל'}</span><button class="btn sm" data-act="wfx" data-k="${kind}" data-item="${esc(item)}">ביטול הבקשה</button></div>`;
+  if(r===who&&st==='pending')act=`<div class="wff"><textarea id="${id}" data-keep rows="2" maxlength="1500" placeholder="הערה (חובה כשנדרש תיקון)"></textarea>${kind==='spirit'?`<input id="${id}-tc" data-keep dir="ltr" maxlength="40" placeholder="טיימקוד, למשל 01:24" aria-label="טיימקוד">`:''}<div class="wfb"><button class="btn pri" data-act="wfok" data-k="${kind}" data-item="${esc(item)}">${kind==='spirit'?'אישור':'אישור לשידור'}</button><button class="btn warn" data-act="wfch" data-k="${kind}" data-item="${esc(item)}">נדרש תיקון</button></div></div>`;
+  return `<section class="wfs"><header><h4>${esc(title)}</h4>${apBadge(st,kind)}</header>${hist}${act}</section>`}
+async function wfAct(t,act){const kind=t.dataset.k,item=t.dataset.item,pid=S.cur;const id=`wf-${kind}-${item}`;const body=($('#'+CSS.escape(id))?.value||'').trim();const tc=($('#'+CSS.escape(id+'-tc'))?.value||'').trim();
+  if(act==='changes'&&!body){toast('כתבו מה צריך לתקן');$('#'+CSS.escape(id))?.focus();return}
+  if(await wfAdd({project_id:pid,kind,item,act,body:body||null,tc:tc||null})){keep.delete(id);keep.delete(id+'-tc');toast(act==='request'?'נשלח לאישור':act==='approve'?'אושר':act==='changes'?'הבקשה לתיקון נשלחה':'הבקשה בוטלה')}}
+/* ---- research requests with sources ---- */
+function rqBlock(pid,item){const L=rqList(pid,item);const r=RL();const open=L.filter(rqOpen).length;
+  const one=x=>`<li class="rq${x.closed?' closed':''}"><div class="rqq"><b>שאלה</b><p>${esc(x.q.body||'')}</p><small>${esc(fmtTs(x.q.created_at))}${x.closed?' · נסגרה':rqOpen(x)?' · ממתינה לתשובה':''}</small></div>${x.ans.map(a=>`<div class="rqa"><div class="rqw"><b>${esc(a.author||'תחקירן')}</b><time>${esc(fmtTs(a.created_at))}</time></div><p>${esc(a.body||'')}</p><div class="rqsrc"><span>מקור</span>${safeUrl(a.source)?`<a href="${esc(safeUrl(a.source))}" target="_blank" rel="noopener">${esc(a.source)}</a>`:`<bdi>${esc(a.source||'')}</bdi>`}</div></div>`).join('')}${!x.closed&&(r==='תחקירן'||ED())?`<div class="wff"><textarea id="rqa-${esc(x.q.id)}" data-keep rows="2" maxlength="3000" placeholder="${x.ans.length?'תוספת לתשובה':'התשובה'}"></textarea><input id="rqa-${esc(x.q.id)}-s" data-keep maxlength="600" placeholder="מקור (חובה): ספר ועמוד, ארכיון, עדות או קישור"><div class="wfb"><button class="btn${r==='תחקירן'?' pri':''}" data-act="rqans" data-id="${esc(x.q.id)}" data-item="${esc(x.q.item)}">שליחת תשובה</button>${ED()?`<button class="btn sm" data-act="rqclose" data-id="${esc(x.q.id)}" data-item="${esc(x.q.item)}">${x.ans.length?'סגירה: קיבלתי':'סגירת השאלה'}</button>`:''}</div></div>`:''}</li>`;
+  const ask=ED()?`<div class="wff"><textarea id="rq-${esc(item)}" data-keep rows="2" maxlength="1500" placeholder="שאלה לתחקירן על הסצנה הזו"></textarea><button class="btn" data-act="rqask" data-item="${esc(item)}">שליחה לתחקירן</button></div>`:'';
+  return `<section class="wfs"><header><h4>תחקיר ומקורות</h4>${open?`<span class="apb ap-pending">${open} פתוחות</span>`:L.length?'<span class="apb ap-ok">הכל נענה</span>':''}</header>${L.length?`<ol class="rql">${L.map(one).join('')}</ol>`:'<p class="note">אין שאלות תחקיר על הסצנה הזו.</p>'}${ask}</section>`}
+async function rqAct(t,act){const item=t.dataset.item,pid=S.cur;
+  if(act==='request'){const id='rq-'+item;const body=($('#'+CSS.escape(id))?.value||'').trim();if(!body){toast('כתבו את השאלה');return}if(await wfAdd({project_id:pid,kind:'rq',item,act,body})){keep.delete(id);toast('השאלה נשלחה לתחקירן')}return}
+  if(act==='close'){if(await wfAdd({project_id:pid,kind:'rq',item,act,ref:t.dataset.id}))toast('השאלה נסגרה');return}
+  const id='rqa-'+t.dataset.id;const body=($('#'+CSS.escape(id))?.value||'').trim(),source=($('#'+CSS.escape(id+'-s'))?.value||'').trim();
+  if(!body){toast('כתבו את התשובה');return}if(!source){toast('צריך מקור לתשובה');$('#'+CSS.escape(id+'-s'))?.focus();return}
+  if(await wfAdd({project_id:pid,kind:'rq',item,act:'answer',ref:t.dataset.id,body,source})){keep.delete(id);keep.delete(id+'-s');toast('התשובה נשלחה, תודה!')}}
+function flowView(p,s){return wfNote()+`<div class="wfgrid">${apBlock(p.id,'spirit',s.k,'אישור רוחני לסצנה')}${rqBlock(p.id,s.k)}</div>`}
+/* ---- takes and credits (editor only) ---- */
+const takesOf=(pid,k)=>((PV('_takes_'+pid).s||{})[k]||[]);
+const takesSet=(pid,k,fn)=>pvEdit('_takes_'+pid,d=>{d.s=d.s||{};d.s[k]=d.s[k]||[];fn(d.s[k])});
+function credOf(pid,since){const s=PV('_takes_'+pid).s||{};const o={c:0,n:0,drop:0,dc:0,keep:0};for(const k in s)for(const t of s[k]){if(since&&(+t.t||0)<since)continue;o.n++;o.c+=+t.cr||0;if(t.res==='drop'){o.drop++;o.dc+=+t.cr||0}if(t.res==='keep')o.keep++}return o}
+function takesView(p,s){const L=takesOf(p.id,s.k);const sum=L.reduce((a,t)=>a+(+t.cr||0),0);const last=L[L.length-1];
+  return `<div class="tks"><div class="tksum"><span><b>${L.length}</b>טייקים</span><span><b>${fmtCr(sum)}</b>קרדיטים</span><span><b>${L.filter(t=>t.res==='keep').length}</b>נשמרו</span><span><b>${L.filter(t=>t.res==='drop').length}</b>נזרקו</span></div>
+  <div class="tkadd"><input id="tk-cr" data-keep type="number" min="0" max="100000" step="0.5" inputmode="decimal" placeholder="קרדיטים" aria-label="כמה קרדיטים עלה"><input id="tk-m" data-keep maxlength="60" placeholder="מודל והגדרות" value="${esc(last?.m||'')}" aria-label="מודל והגדרות"><input id="tk-n" data-keep maxlength="300" placeholder="מה עבד ומה לא" aria-label="הערה"><button class="btn pri" data-act="tkadd">+ רישום טייק</button></div>
+  ${L.length?`<ol class="tkl">${L.map((t,j)=>`<li class="tk ${esc(t.res||'')}"><span class="tkn">${pad2(j+1)}</span><div class="tkb"><b>${esc(t.m||'טייק')}</b>${t.n?`<p>${esc(t.n)}</p>`:''}<small>${esc(fmtTs(t.t))} · ${fmtCr(t.cr)} קרדיטים${t.gold?' · נשמר כמתכון':''}</small></div><div class="tka"><button class="btn sm" data-act="tkres" data-j="${j}" data-v="keep" aria-pressed="${t.res==='keep'}">נשמר</button><button class="btn sm" data-act="tkres" data-j="${j}" data-v="drop" aria-pressed="${t.res==='drop'}">נזרק</button>${t.res==='keep'&&!t.gold?`<button class="btn sm" data-act="tkgold" data-j="${j}" title="שומר את הפרומפט שעבד כמתכון בספרייה">שמירה כמתכון</button>`:''}<button class="btn sm warn" data-act="tkdel" data-j="${j}" aria-label="מחיקת טייק ${j+1}">✕</button></div></li>`).reverse().join('')}</ol>`:'<p class="note">רושמים כאן כל יצירה ב־Higgsfield: כמה קרדיטים עלתה, ואם נשמרה או נזרקה. ככה רואים כמה עולה כל סצנה וכל סרט.</p>'}</div>`}
+async function tkAct(t,a){const p=proj();const i=S.ss|0;const s=storyOf(p)[i];if(!p||!s)return;const j=+t.dataset.j;
+  if(a==='tkadd'){const v=$('#tk-cr')?.value;if(v===''||!(+v>=0)){toast('כמה קרדיטים עלה הטייק?');$('#tk-cr')?.focus();return}const row={id:uid('t'),t:Date.now(),cr:Math.round(+v*10)/10,m:($('#tk-m')?.value||'').trim().slice(0,60),n:($('#tk-n')?.value||'').trim().slice(0,300),res:''};
+    await takesSet(p.id,s.k,L=>L.push(row));['tk-cr','tk-n'].forEach(x=>{keep.delete(x);const e=$('#'+x);if(e)e.value=''});await scBump(i,'נוצר');toast('הטייק נרשם');render();return}
+  if(a==='tkres'){const v=t.dataset.v;let now='';await takesSet(p.id,s.k,L=>{if(L[j]){L[j].res=L[j].res===v?'':v;now=L[j].res}});if(now==='keep')await scBump(i,'נבחר');render();return}
+  if(a==='tkdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='למחוק?';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='✕'}},3500);return}await takesSet(p.id,s.k,L=>L.splice(j,1));render();return}
+  if(a==='tkgold'){const pr=promptOf(p,s);if(!pr){toast('אין פרומפט לסצנה הזו');return}const L=takesOf(p.id,s.k);const tk=L[j];
+    await pvEdit('_lib',d=>{d.items=d.items||[];d.items.unshift({id:uid('l'),type:'מתכון',name:`${s.title||'סצנה '+pad2(i+1)} · ${p.title||''}`.slice(0,120),desc:pr,imgs:[],note:[tk?.m,tk?.n].filter(Boolean).join(' · ').slice(0,300),t:Date.now()})});
+    await takesSet(p.id,s.k,L=>{if(L[j])L[j].gold=true});toast('נשמר בספרייה כמתכון');render()}}
+/* ---- the shared library: characters, places, style, recipes that worked ---- */
+const libItems=()=>PV('_lib').items||[];
+function libRow(p,s,i){const L=libItems();const on=(s.lib||[]).map(id=>L.find(x=>x.id===id)).filter(Boolean);if(!S.canEdit||(!on.length&&!ED()))return '';
+  return `<div class="librow"><span class="flab">מהספרייה</span>${on.map(x=>`<span class="libchip t${LIB_T.indexOf(x.type)}">${x.locked?'<i aria-hidden="true">●</i>':''}${esc(x.name)}${ED()?`<button data-act="sclibx" data-id="${esc(x.id)}" aria-label="הסרת ${esc(x.name)}">✕</button>`:''}</span>`).join('')}${ED()&&L.length?`<select data-sclib="${i}" aria-label="קישור פריט מהספרייה"><option value="">+ קישור דמות / מקום / סגנון</option>${LIB_T.map(tp=>{const g=L.filter(x=>x.type===tp&&!on.includes(x));return g.length?`<optgroup label="${tp}">${g.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`:''}).join('')}</select>`:''}${ED()&&!L.length?'<a class="note" href="#h-lib">הספרייה עוד ריקה</a>':''}${on.length?`<button class="btn sm" data-act="scopyl">${COPY_IC}העתקה כולל הספרייה</button>`:''}</div>`}
+const libPrompt=(p,s)=>{const L=libItems();return [...(s.lib||[]).map(id=>L.find(x=>x.id===id)).filter(x=>x&&x.desc).map(x=>x.desc.trim()),promptOf(p,s).trim()].filter(Boolean).join('\n\n')};
+async function scLib(i,id,add){await saveStory(sc=>{const s=sc[i];if(!s)return;const a=(s.lib||[]).filter(x=>x!==id);if(add)a.push(id);s.lib=a})}
+const LV={f:''};
+function libView(){if(!S.canEdit)return '';const L=libItems();const shown=L.filter(x=>!LV.f||x.type===LV.f);
+  return `<section class="hub"><header class="hubh"><div><h2>ספריית ההפקה</h2><p>דמויות, מקומות וסגנון שחוזרים בכל הסרטים. מה שנבנה פעם אחת נשמר, וכל סצנה מקשרת אליו. "נעול" מסמן גרסה שאסור לשנות, כדי שהדמות תיראה אותו דבר בכל שוט.</p></div><button class="btn pri" data-act="libnew">+ פריט חדש</button></header>
+  <div class="hubf" role="group" aria-label="סינון">${[['','הכל',L.length],...LIB_T.map(t=>[t,t,L.filter(x=>x.type===t).length])].map(([k,l,n])=>`<button class="btn sm" data-act="libf" data-v="${esc(k)}" aria-pressed="${LV.f===k}">${esc(l)} <span>${n}</span></button>`).join('')}</div>
+  ${shown.length?`<div class="libg">${shown.map(x=>`<article class="libc t${LIB_T.indexOf(x.type)}">${x.imgs?.[0]&&src(x.imgs[0])?`<div class="libim"><img src="${esc(src(x.imgs[0]))}" alt="" loading="lazy">${x.imgs.length>1?`<span>+${x.imgs.length-1}</span>`:''}</div>`:''}<div class="libb"><div class="libt"><span>${esc(x.type)}</span>${x.locked?'<span class="libl">נעול</span>':''}</div><h3>${esc(x.name)}</h3>${x.desc?`<pre dir="auto">${esc(x.desc)}</pre>`:''}${x.note?`<p class="note">${esc(x.note)}</p>`:''}<div class="liba">${x.desc?`<button class="btn sm" data-act="libcopy" data-id="${esc(x.id)}">${COPY_IC}העתקה</button>`:''}<button class="btn sm" data-act="libedit" data-id="${esc(x.id)}">עריכה</button></div></div></article>`).join('')}</div>`:`<div class="empty-state"><h3>${L.length?'אין פריטים מהסוג הזה':'הספרייה עוד ריקה'}</h3><p>מתחילים מהדמויות הראשיות: שם, תמונות רפרנס ותיאור קבוע באנגלית לפרומפט. אחר כך כל סצנה מקשרת אליהן בלשונית "פרומפט".</p><button class="btn pri" data-act="libnew">+ פריט חדש</button></div>`}</section>`}
+function libForm(id){const x=libItems().find(y=>y.id===id)||{};F={kind:'lib',id:id||null,imgs:[...(x.imgs||[])]};
+  openModal(`<h2>${id?'עריכת פריט':'פריט חדש בספרייה'}</h2><div class="f2"><div class="f"><label for="lb-ty">סוג</label><select id="lb-ty" name="type">${LIB_T.map(t=>`<option${(x.type||'דמות')===t?' selected':''}>${t}</option>`).join('')}</select></div><div class="f"><label for="lb-n">שם</label><input id="lb-n" name="name" maxlength="120" value="${esc(x.name||'')}" placeholder="למשל: הרב בצעירותו"></div></div>
+  <div class="f"><label for="lb-d">תיאור קבוע לפרומפט</label><textarea id="lb-d" name="desc" rows="7" dir="auto">${esc(x.desc||'')}</textarea><p class="note">הטקסט הזה נכנס לראש הפרומפט בכל סצנה שמקושרת לפריט.</p></div>
+  <div class="f"><label for="lb-o">הערה (לא נכנסת לפרומפט)</label><input id="lb-o" name="note" maxlength="300" value="${esc(x.note||'')}"></div>
+  <div class="f"><span class="flab">תמונות רפרנס</span><div id="libimgs">${libImgsEd()}</div>${assets?'<input type="file" accept="image/*" multiple data-libup="1" aria-label="העלאת תמונות רפרנס">':''}</div>
+  <div class="f"><label class="privf"><input type="checkbox" id="lb-lock"${x.locked?' checked':''}><span><b>נעול</b><small>הגרסה הזו סופית. משתמשים בה כמו שהיא בכל הסרטים.</small></span></label></div>
+  <div class="acts"><div><button class="btn pri" data-act="libsave">שמירה</button><button class="btn" data-act="close">ביטול</button></div>${id?'<button class="btn warn" data-act="libdel">מחיקה</button>':''}</div>`)}
+const libImgsEd=()=>F&&F.imgs.length?`<div class="libimgs">${F.imgs.map((id,n)=>`<span><img src="${esc(src(id))}" alt=""><button data-act="librm" data-i="${n}" aria-label="הסרת תמונה ${n+1}">✕</button></span>`).join('')}</div>`:'<p class="note">עוד אין תמונות.</p>';
+async function libSave(){const name=val('name').trim();if(!name){toast('צריך שם');return}const row={type:LIB_T.includes(val('type'))?val('type'):'דמות',name:name.slice(0,120),desc:val('desc').replace(/\r/g,'').trim().slice(0,8000),note:val('note').trim().slice(0,300),imgs:F.imgs.slice(0,12),locked:!!$('#lb-lock')?.checked};
+  const id=F.id;await pvEdit('_lib',d=>{d.items=d.items||[];const o=d.items.find(y=>y.id===id);if(o)Object.assign(o,row);else d.items.unshift({id:uid('l'),t:Date.now(),...row})});closeModal();toast('נשמר בספרייה');render()}
+/* ---- quick ideas inbox ---- */
+const ideas=()=>PV('_inbox').items||[];
+function ideaForm(){if(!S.canEdit)return;F={kind:'idea'};const pr=S.projects;openModal(`<h2>רעיון מהיר</h2><div class="f"><label for="id-t">מה הרעיון?</label><textarea id="id-t" name="text" rows="4" maxlength="2000" placeholder="שורת דיאלוג, שוט, בדיחה, משהו לבדוק…"></textarea></div><div class="f"><label for="id-p">לאיזה סרט? (לא חובה)</label><select id="id-p" name="pid"><option value="">עוד לא שייך</option>${pr.map(x=>`<option value="${esc(x.id)}"${x.id===S.cur?' selected':''}>${esc(x.title||'ללא שם')}</option>`).join('')}</select></div><div class="acts"><div><button class="btn pri" data-act="ideasave">שמירה</button><button class="btn" data-act="close">ביטול</button></div></div>`)}
+async function ideaSave(){const text=val('text').trim();if(!text){toast('הרעיון ריק');return}await pvEdit('_inbox',d=>{d.items=d.items||[];d.items.unshift({id:uid('i'),t:Date.now(),text:text.slice(0,2000),pid:val('pid')||'',done:false})});closeModal();toast('הרעיון נשמר');render()}
+function ideasView(){const L=ideas();const open=L.filter(x=>!x.done),done=L.filter(x=>x.done);const pt=id=>S.projects.find(p=>p.id===id)?.title||'';
+  const row=x=>`<li class="idea${x.done?' done':''}"><p dir="auto">${esc(x.text)}</p><div class="idm"><time>${esc(fmtTs(x.t))}</time><select data-ideap="${esc(x.id)}" aria-label="שיוך לסרט"><option value="">ללא סרט</option>${S.projects.map(p=>`<option value="${esc(p.id)}"${p.id===x.pid?' selected':''}>${esc(p.title||'ללא שם')}</option>`).join('')}</select><button class="btn sm" data-act="ideadone" data-id="${esc(x.id)}" aria-pressed="${!!x.done}">${x.done?'החזרה לפתוחים':'טופל'}</button><button class="btn sm warn" data-act="ideadel" data-id="${esc(x.id)}" aria-label="מחיקת הרעיון">✕</button></div></li>`;
+  return `<section class="hub"><header class="hubh"><div><h2>תיבת רעיונות</h2><p>כל רעיון שעולה באמצע היום, בשתי שניות. הכפתור "+ רעיון" זמין בכל מקום באתר, גם מהטלפון. אחר כך משייכים לסרט ומסמנים "טופל".</p></div><button class="btn pri" data-act="idea">+ רעיון</button></header>
+  ${open.length?`<ol class="ideas">${open.map(row).join('')}</ol>`:'<div class="empty-state"><h3>אין רעיונות פתוחים</h3><p>הכל טופל. רעיון חדש? לוחצים "+ רעיון".</p></div>'}${done.length?`<details class="ideasd"><summary>טופלו (${done.length})</summary><ol class="ideas">${done.map(row).join('')}</ol></details>`:''}</section>`}
+/* ---- delivery to broadcast: checklist, manager approval, decisions log ---- */
+const AIR_I=[['final','גרסה סופית','קישור לקובץ הסופי'],['subs','כתוביות','למשל: עברית, נבדק מול הקריינות'],['credits','קרדיטים','מה נכנס לקרדיטים'],['format','פורמט שידור','למשל: MXF, 1080p50']];
+function airReady(p){const sc=storyOf(p);const fin=sc.filter(s=>s.st==='סופי').length;const air=p.air||{};const miss=[];if(!sc.length)miss.push('אין סצנות בעלילה');else if(fin<sc.length)miss.push(`${sc.length-fin} סצנות עוד לא סופיות`);if(apState(p.id,'spirit','film').st!=='ok')miss.push('אין אישור רוחני לסרט המלא');AIR_I.forEach(([k,l])=>{if(!air[k]?.ok)miss.push(l+' לא סומן');});return{fin,tot:sc.length,miss}}
+function airView(p){const ed=ED();const air=p.air||{};const R=airReady(p);const sp=apState(p.id,'spirit','film').st;const ok=(c)=>`<span class="ck${c?' on':''}" aria-hidden="true">${c?'✓':''}</span>`;
+  const dl=p.due?`<span class="due${daysTo(p.due)<0?' late':daysTo(p.due)<=7?' soon':''}">${esc(fmt(p.due))} · ${esc(dueTxt(p.due))}</span>`:'<span class="note">לא נקבע</span>';
+  const items=AIR_I.map(([k,l,ph])=>{const v=air[k]||{};const u=k==='final'?safeUrl(v.note):'';return `<li class="ai${v.ok?' on':''}">${ed?`<label class="aick"><input type="checkbox" data-airk="${k}"${v.ok?' checked':''}><span>${esc(l)}</span></label><input class="ain" data-airn="${k}" maxlength="400" value="${esc(v.note||'')}" placeholder="${esc(ph)}" aria-label="${esc(l)}" ${k==='final'?'dir="ltr"':''}>`:`${ok(v.ok)}<span class="ail">${esc(l)}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">פתיחה ←</a>`:v.note?`<span class="ainv">${esc(v.note)}</span>`:''}`}</li>`}).join('');
+  const dec=Array.isArray(p.decisions)?p.decisions:[];
+  return wfNote()+`<div class="air"><section class="wfs"><header><h4>מוכן לשידור?</h4>${R.miss.length?`<span class="apb ap-none">חסרים ${R.miss.length}</span>`:'<span class="apb ap-ok">הכל מוכן</span>'}</header>
+  <div class="airdue"><span class="flab">תאריך יעד</span>${ed?`<input type="date" data-due="1" value="${esc(p.due||'')}" aria-label="תאריך יעד">${p.due?`<span class="note">${esc(dueTxt(p.due))}</span>`:''}`:dl}</div>
+  <ol class="airl"><li class="ai auto${R.tot&&R.fin===R.tot?' on':''}">${ok(R.tot&&R.fin===R.tot)}<span class="ail">כל הסצנות סופיות <small>אוטומטי</small></span><span class="ainv">${R.fin}/${R.tot}</span></li><li class="ai auto${sp==='ok'?' on':''}">${ok(sp==='ok')}<span class="ail">אישור רוחני לסרט המלא <small>אוטומטי</small></span>${apBadge(sp)}</li>${items}</ol></section>
+  <div class="aircol">${apBlock(p.id,'spirit','film','אישור רוחני לסרט המלא')}
+  ${apBlock(p.id,'air','film','אישור לשידור · מנהל',{block:R.miss.length?'לפני הבקשה חסר: '+R.miss.join(' · '):''})}</div>
+  <section class="wfs dec"><header><h4>יומן החלטות</h4><span class="note">${dec.length}</span></header><p class="note">החלטה אחת בשורה, עם הסיבה. כדי לא לחזור לדיונים שכבר נסגרו.</p>${dec.length?`<ol class="decl">${[...dec].reverse().map(x=>`<li><time>${esc(fmt(x.d))}</time><b dir="auto">${esc(x.t)}</b>${x.why?`<p dir="auto">${esc(x.why)}</p>`:''}${ed?`<button class="rbtn warn" data-act="decdel" data-id="${esc(x.id)}">מחיקה</button>`:''}</li>`).join('')}</ol>`:''}${ed?`<div class="wff"><input id="dec-t" data-keep maxlength="200" placeholder="מה הוחלט?"><input id="dec-w" data-keep maxlength="500" placeholder="למה? (לא חובה)"><button class="btn" data-act="decadd">+ הוספת החלטה</button></div>`:''}</section></div>`}
+async function airSet(k,patch){const p=proj();if(!p)return;await db.doc('projects/'+p.id).update({air:{[k]:{...(p.air?.[k]||{}),...patch}},updated:Date.now()})}
+/* ---- home: today, dashboard, queues ---- */
+function wGo(pid,v,ss,st){return `data-act="stgo" data-pid="${esc(pid)}" data-v="${esc(v)}"${ss!=null?` data-ss="${ss}"`:''}${st?` data-st="${esc(st)}"`:''}`}
+const visP=()=>[...S.projects].filter(p=>S.canEdit||!p.private);
+function todayItems(){const out=[];for(const p of visP()){if(isDone(p.status))continue;const sc=storyOf(p);const T=esc(p.title||'ללא שם');
+  sc.forEach((s,i)=>{if(apState(p.id,'spirit',s.k).st==='changes')out.push([1,`<b>${T}</b> · ${esc(itemTitle(p,s.k))}: הוועדה ביקשה תיקון`,wGo(p.id,'story',i,'flow')])});
+  if(apState(p.id,'spirit','film').st==='changes')out.push([1,`<b>${T}</b>: הוועדה ביקשה תיקון בסרט המלא`,wGo(p.id,'air')]);
+  if(apState(p.id,'air','film').st==='changes')out.push([1,`<b>${T}</b>: המנהל ביקש תיקון לפני שידור`,wGo(p.id,'air')]);
+  rqList(p.id).filter(rqNew).forEach(x=>{const i=sc.findIndex(s=>s.k===x.q.item);out.push([2,`<b>${T}</b> · תשובת תחקיר חדשה: ${esc(cutT(x.q.body||'',60))}`,i<0?wGo(p.id,'air'):wGo(p.id,'story',i,'flow')])});
+  const rdy=sc.map((s,i)=>[s,i]).filter(([s])=>s.st==='פרומפט מוכן');if(rdy.length)out.push([3,`<b>${T}</b>: ${rdy.length===1?'סצנה אחת מוכנה':rdy.length+' סצנות מוכנות'} ליצירה ב־Higgsfield`,wGo(p.id,'story',rdy[0][1],'takes')]);
+  if(p.due&&daysTo(p.due)!=null&&daysTo(p.due)<=7)out.push([daysTo(p.due)<0?1:2,`<b>${T}</b>: תאריך היעד ${esc(dueTxt(p.due))}`,wGo(p.id,'air')])}
+  const n=ideas().filter(x=>!x.done&&!x.pid).length;if(n)out.push([4,`${n===1?'רעיון אחד':n+' רעיונות'} בתיבה עוד לא משויכים לסרט`,'href="#h-ideas"']);
+  return out.sort((a,b)=>a[0]-b[0])}
+function todayBlock(){const L=todayItems();return `<section class="hubp today"><header><h3>מה עכשיו</h3><span class="note">${esc(fmtLong(today()))}</span></header>${L.length?`<ol class="todo">${L.slice(0,9).map(([pr,h,at])=>`<li class="pr${pr}"><a ${at.startsWith('href')?at:'href="#" '+at}><span class="qt">${h}</span><span aria-hidden="true">←</span></a></li>`).join('')}</ol>${L.length>9?`<p class="note">ועוד ${L.length-9}</p>`:''}`:'<p class="note">אין משימות פתוחות. הכל מעודכן.</p>'}</section>`}
+function dashBlock(){const ps=visP().filter(p=>!isDone(p.status)||p.due);if(!ps.length)return '';const crs=S.canEdit;
+  ps.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  return `<section class="hubp dash"><header><h3>כל הסרטים</h3><span class="note">מה תקוע ואצל מי</span></header><div class="dtab" role="table" aria-label="מצב הסרטים"><div class="dr dh" role="row"><span role="columnheader">סרט</span><span role="columnheader">יעד</span><span role="columnheader">סצנות</span><span role="columnheader">ממתין</span>${crs?'<span role="columnheader">קרדיטים</span>':''}</div>${ps.map(p=>{const sc=storyOf(p);const L=['',...SC_ST];
+    const spP=sc.filter(s=>apState(p.id,'spirit',s.k).st==='pending').length+(apState(p.id,'spirit','film').st==='pending'?1:0);const spC=sc.filter(s=>apState(p.id,'spirit',s.k).st==='changes').length;const rq=rqList(p.id).filter(rqOpen).length;const air=apState(p.id,'air','film').st;const c=crs?credOf(p.id):null;
+    const wait=[spP?`<span class="wchip w-c" title="ממתין לוועדה הרוחנית">רוחני ${spP}</span>`:'',spC?`<span class="wchip w-e" title="תיקון אצלך">תיקון ${spC}</span>`:'',rq?`<span class="wchip w-r" title="ממתין לתחקירן">תחקיר ${rq}</span>`:'',air==='pending'?'<span class="wchip w-m">שידור: אצל המנהל</span>':air==='ok'?'<span class="wchip w-ok">אושר לשידור</span>':air==='changes'?'<span class="wchip w-e">שידור: תיקון</span>':''].join('');
+    return `<a class="dr" role="row" href="#p-${esc(p.id)}"><span role="cell" class="dt"><b>${esc(p.title||'ללא שם')}</b>${chip(p.status)}</span><span role="cell" class="dd">${p.due?`<span class="due${daysTo(p.due)<0?' late':daysTo(p.due)<=7?' soon':''}">${esc(fmtDM(dObj(p.due)))}<small>${esc(dueTxt(p.due))}</small></span>`:'<small class="note">—</small>'}</span><span role="cell" class="ds">${sc.length?`<span class="dbar" title="${esc(L.map((v,j)=>`${v||'טיוטה'} ${sc.filter(s=>scIdx(s)===j).length}`).join(' · '))}">${L.map((v,j)=>{const n=sc.filter(s=>scIdx(s)===j).length;return n?`<i class="s${j}" style="flex:${n}"></i>`:''}).join('')}</span><small>${scPct(sc)}% · ${sc.length} סצנות</small>`:'<small class="note">אין עלילה</small>'}</span><span role="cell" class="dw">${wait||'<small class="note">—</small>'}</span>${crs?`<span role="cell" class="dc">${c.n?`<b>${fmtCr(c.c)}</b><small>${c.n} טייקים${c.n?` · ${Math.round(c.drop/c.n*100)}% נזרקו`:''}</small>`:'<small class="note">—</small>'}</span>`:''}</a>`}).join('')}</div></section>`}
+function queueBlock(){const r=RL();let L=[],title='',empty='';
+  for(const p of visP()){const sc=storyOf(p);const T=esc(p.title||'ללא שם');
+    if(r==='ועדה רוחנית'){title='ממתין לאישור רוחני';empty='אין כרגע בקשות לאישור.';sc.forEach((s,i)=>{const a=apState(p.id,'spirit',s.k);if(a.st==='pending'){const q=a.rows[a.rows.length-1];L.push([q.created_at,`<b>${T}</b> · ${esc(itemTitle(p,s.k))}${q.body?`<small>${esc(cutT(q.body,90))}</small>`:''}`,wGo(p.id,'story',i,'flow')])}});const f=apState(p.id,'spirit','film');if(f.st==='pending')L.push([f.rows[f.rows.length-1].created_at,`<b>${T}</b> · הסרט המלא`,wGo(p.id,'air')])}
+    if(r==='מנהל'){title='ממתין לאישור שידור';empty='אין כרגע סרטים שמחכים לאישור שידור.';const a=apState(p.id,'air','film');if(a.st==='pending')L.push([a.rows[a.rows.length-1].created_at,`<b>${T}</b> · בקשת אישור לשידור`,wGo(p.id,'air')])}
+    if(r==='תחקירן'){title='שאלות תחקיר פתוחות';empty='אין כרגע שאלות פתוחות.';rqList(p.id).filter(rqOpen).forEach(x=>{const i=sc.findIndex(s=>s.k===x.q.item);L.push([x.q.created_at,`<b>${T}</b> · ${esc(itemTitle(p,x.q.item))}<small>${esc(cutT(x.q.body||'',110))}</small>`,i<0?wGo(p.id,'air'):wGo(p.id,'story',i,'flow')])})}}
+  if(!title)return '';L.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  return `<section class="hubp queue"><header><h3>${title}</h3>${L.length?`<span class="apb ap-pending">${L.length}</span>`:''}</header>${wfNote()}${L.length?`<ol class="todo">${L.map(([t,h,at])=>`<li><a href="#" ${at}><span class="qt">${h}</span><time>${esc(fmtTs(t))}</time><span aria-hidden="true">←</span></a></li>`).join('')}</ol>`:`<p class="note">${empty}</p>`}</section>`}
+function hubNav(){if(!S.canEdit)return '';const n=ideas().filter(x=>!x.done).length;const T=[['','לוח בקרה'],['lib','ספרייה',libItems().length],['ideas','רעיונות',n],['report','דוח שבועי']];
+  return `<nav class="hubnav" aria-label="כלי העבודה">${T.map(([k,l,c])=>`<a href="${k?'#h-'+k:'#'}"${(S.hub||'')===k?' aria-current="page"':''}>${l}${c?`<span>${c}</span>`:''}</a>`).join('')}</nav>`}
+function hubTop(){if(!S.projects.length)return '';const r=RL();if(S.canEdit)return `<div class="hubtop">${todayBlock()}${dashBlock()}</div>`;if(r==='מנהל')return `<div class="hubtop">${queueBlock()}${dashBlock()}</div>`;if(r==='ועדה רוחנית'||r==='תחקירן')return `<div class="hubtop">${queueBlock()}</div>`;return ''}
+function hubPage(){if(S.hub==='lib')return libView();if(S.hub==='ideas')return ideasView();if(S.hub==='report')return reportView();return ''}
+/* ---- weekly report: built from the site, sent to the manager only after the editor approves ---- */
+const RP={txt:null,cr:false,arm:0};
+function reportText(cr){const since=Date.now()-7*864e5;const a=new Date(since),b=new Date();const L=[`דוח שבועי · ${fmtDM(a)}–${fmtDM(b)}`,''];
+  for(const p of visP().filter(x=>!x.private&&(!isDone(x.status)||(x.updated||0)>=since))){const sc=storyOf(p);const tk=credOf(p.id,since);
+    const appr=FL.rows.filter(r=>r.project_id===p.id&&r.kind==='spirit'&&r.act==='approve'&&Date.parse(r.created_at)>=since).length;
+    const ans=FL.rows.filter(r=>r.project_id===p.id&&r.kind==='rq'&&r.act==='answer'&&Date.parse(r.created_at)>=since).length;
+    const spP=sc.filter(s=>apState(p.id,'spirit',s.k).st==='pending').length;const rq=rqList(p.id).filter(rqOpen).length;const air=apState(p.id,'air','film').st;
+    L.push(`■ ${p.title||'ללא שם'} — ${p.status||'רעיון'}${sc.length?` · ${scPct(sc)}% (${sc.length} סצנות, ${sc.filter(s=>s.st==='סופי').length} סופיות)`:''}`);
+    const done=[tk.n?`${tk.n} טייקים נוצרו${cr?` (${fmtCr(tk.c)} קרדיטים)`:''}`:'',appr?`${appr} אישורים רוחניים`:'',ans?`${ans} תשובות תחקיר`:''].filter(Boolean);if(done.length)L.push('  השבוע: '+done.join(', '));
+    const wait=[spP?`${spP} סצנות אצל הוועדה הרוחנית`:'',rq?`${rq} שאלות אצל התחקירן`:'',air==='pending'?'מחכה לאישור שידור שלך':''].filter(Boolean);if(wait.length)L.push('  ממתין: '+wait.join(', '));
+    if(p.due)L.push(`  יעד: ${fmt(p.due)} (${dueTxt(p.due)})`);L.push('')}
+  L.push('לפרטים: https://timordavid.com');return L.join('\n')}
+function reportView(){if(!S.canEdit)return '';if(RP.txt==null)RP.txt=reportText(RP.cr);const sent=(PV('_reports').items||[]).slice(0,6);const to=mName('מנהל')||'המנהל';
+  return `<section class="hub"><header class="hubh"><div><h2>דוח שבועי</h2><p>הדוח נבנה לבד מהנתונים באתר. עוברים עליו, מתקנים מה שצריך, ורק אחרי האישור שלך הוא נשלח ל${esc(to)} כהודעה פרטית.</p></div></header>
+  <div class="rpbar"><label class="aick"><input type="checkbox" data-rpcr="1"${RP.cr?' checked':''}><span>לכלול קרדיטים</span></label><button class="btn sm" data-act="rpgen">בנייה מחדש מהנתונים</button></div>
+  <textarea id="rp-body" class="rpta" rows="18" maxlength="3000" dir="rtl" aria-label="טקסט הדוח">${esc(RP.txt)}</textarea><p class="note"><span id="rp-n">${RP.txt.length}</span>/3000 תווים</p>
+  <div class="acts"><div><button class="btn pri" data-act="rpsend">אישור ושליחה ל${esc(to)}</button></div></div>
+  ${sent.length?`<details class="rph"><summary>דוחות שנשלחו (${sent.length})</summary>${sent.map(x=>`<div class="rpi"><time>${esc(fmtTs(x.t))}</time><pre dir="rtl">${esc(x.body)}</pre></div>`).join('')}</details>`:''}</section>`}
+async function rpSend(t){const body=($('#rp-body')?.value||'').trim();if(!body){toast('הדוח ריק');return}
+  if(Date.now()-RP.arm>4000){RP.arm=Date.now();t.textContent='ללחוץ שוב כדי לשלוח';t.classList.add('arm');setTimeout(()=>{if(t.isConnected&&Date.now()-RP.arm>=4000){t.textContent=`אישור ושליחה ל${mName('מנהל')||'המנהל'}`;t.classList.remove('arm')}},4100);return}
+  RP.arm=0;const{error}=await sb.from('dms').insert([{to_role:'מנהל',body:body.slice(0,3000),project_id:null}]);if(error){toast('השליחה נכשלה');return}
+  await pvEdit('_reports',d=>{d.items=[{t:Date.now(),body:body.slice(0,3000)},...(d.items||[])].slice(0,30)});RP.txt=null;toast('הדוח נשלח');render()}
+/* ---- live updates ---- */
+let flT=null;
+function wfLive(r){if(!r||!mine(r.project_id))return;clearTimeout(flT);flT=setTimeout(loadFlow,250);const me=RL();const p=S.projects.find(x=>x.id===r.project_id);if(!p)return;const T=p.title||'';const it=itemTitle(p,r.item);let m='';
+  if(me==='ועדה רוחנית'&&r.kind==='spirit'&&r.act==='request')m=`בקשת אישור רוחני: ${T} · ${it}`;
+  else if(me==='מנהל'&&r.kind==='air'&&r.act==='request')m=`${T}: בקשת אישור לשידור`;
+  else if(me==='תחקירן'&&r.kind==='rq'&&r.act==='request')m=`שאלת תחקיר חדשה: ${T}`;
+  else if(S.canEdit&&r.role!=='עורך'){if(r.act==='approve')m=`${r.kind==='air'?'אושר לשידור':'אושר ברוחני'}: ${T} · ${it}`;else if(r.act==='changes')m=`נדרש תיקון: ${T} · ${it}`;else if(r.act==='answer')m=`תשובת תחקיר: ${T} · ${it}`}
+  if(m)toast(m)}
+function studioClick(a,t,ev){
+  if(a==='stgo'){ev.preventDefault();const pid=t.dataset.pid,v=t.dataset.v;const ss=t.dataset.ss!=null?+t.dataset.ss:null;S.goView=v;S.goSs=ss;S.goSt=t.dataset.st||'';if(S.cur===pid){S.view=v;if(ss!=null)S.ss=ss;if(S.goSt)S.st=S.goSt;S.goView=null;S.goSs=null;S.goSt='';render();window.scrollTo(0,0)}else location.hash='p-'+pid;return true}
+  if(a==='wfreq')wfAct(t,'request');else if(a==='wfx')wfAct(t,'cancel');else if(a==='wfok')wfAct(t,'approve');else if(a==='wfch')wfAct(t,'changes');
+  else if(a==='rqask')rqAct(t,'request');else if(a==='rqans')rqAct(t,'answer');else if(a==='rqclose')rqAct(t,'close');
+  else if(['tkadd','tkres','tkdel','tkgold'].includes(a))tkAct(t,a);
+  else if(a==='sclibx')scLib(S.ss|0,t.dataset.id,false);
+  else if(a==='scopyl'){const p=proj();const s=storyOf(p)[S.ss|0];copyTxt(libPrompt(p,s)).then(ok=>toast(ok?'הועתק: הספרייה ועוד הפרומפט':'ההעתקה לא הצליחה'))}
+  else if(a==='libnew')libForm();else if(a==='libedit')libForm(t.dataset.id);else if(a==='libsave')busy(t,libSave);
+  else if(a==='libdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת למחיקה';return true}const id=F.id;pvEdit('_lib',d=>{d.items=(d.items||[]).filter(x=>x.id!==id)}).then(()=>{closeModal();toast('נמחק');render()})}
+  else if(a==='librm'){F.imgs.splice(+t.dataset.i,1);$('#libimgs').innerHTML=libImgsEd()}
+  else if(a==='libcopy'){const x=libItems().find(y=>y.id===t.dataset.id);if(x)copyTxt(x.desc||'').then(ok=>toast(ok?'הועתק':'ההעתקה לא הצליחה'))}
+  else if(a==='libf'){LV.f=t.dataset.v||'';render()}
+  else if(a==='idea')ideaForm();else if(a==='ideasave')busy(t,ideaSave);
+  else if(a==='ideadone')pvEdit('_inbox',d=>{const x=(d.items||[]).find(y=>y.id===t.dataset.id);if(x)x.done=!x.done}).then(render);
+  else if(a==='ideadel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='למחוק?';return true}pvEdit('_inbox',d=>{d.items=(d.items||[]).filter(y=>y.id!==t.dataset.id)}).then(render)}
+  else if(a==='decadd'){const p=proj();const tx=($('#dec-t')?.value||'').trim();if(!tx){toast('מה הוחלט?');return true}const why=($('#dec-w')?.value||'').trim();db.doc('projects/'+p.id).update({decisions:[...(p.decisions||[]),{id:uid('d'),d:today(),t:tx.slice(0,200),why:why.slice(0,500)}],updated:Date.now()}).then(()=>{keep.delete('dec-t');keep.delete('dec-w');toast('ההחלטה נרשמה')})}
+  else if(a==='decdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='למחוק?';return true}const p=proj();db.doc('projects/'+p.id).update({decisions:(p.decisions||[]).filter(x=>x.id!==t.dataset.id),updated:Date.now()})}
+  else if(a==='rpgen'){RP.txt=reportText(RP.cr);render()}else if(a==='rpsend')rpSend(t);
+  else return false;return true}
+document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.scst!=null&&S.canEdit)scSetSt(+el.dataset.scst,el.value);
+  else if(el.dataset.sclib!=null&&el.value&&S.canEdit)scLib(+el.dataset.sclib,el.value,true);
+  else if(el.dataset.airk&&S.canEdit)airSet(el.dataset.airk,{ok:el.checked});
+  else if(el.dataset.airn&&S.canEdit)airSet(el.dataset.airn,{note:el.value.trim().slice(0,400)});
+  else if(el.dataset.due&&S.canEdit){const p=proj();if(p)db.doc('projects/'+p.id).update({due:/^\d{4}-\d{2}-\d{2}$/.test(el.value)?el.value:'',updated:Date.now()})}
+  else if(el.dataset.ideap!=null&&S.canEdit)pvEdit('_inbox',d=>{const x=(d.items||[]).find(y=>y.id===el.dataset.ideap);if(x)x.pid=el.value}).then(render);
+  else if(el.dataset.rpcr&&S.canEdit){RP.cr=el.checked;RP.txt=reportText(RP.cr);render()}
+  else if(el.dataset.libup&&assets&&F?.kind==='lib'){for(const f of [...el.files].slice(0,12)){try{const{id}=await assets.upload(f);F.imgs.push(id)}catch(err){toast('ההעלאה נכשלה')}}el.value='';const box=$('#libimgs');if(box)box.innerHTML=libImgsEd()}});
+document.addEventListener('input',e=>{if(e.target.id==='rp-body'){RP.txt=e.target.value;const n=$('#rp-n');if(n)n.textContent=e.target.value.length}});
+
 /* ---------- init ---------- */
 async function init(){
   if(!window.supabase||!CFG.url||!CFG.key||/XXXX|PASTE/.test(CFG.url+CFG.key)){S.err='config';S.ready=true;render();return}
@@ -3283,7 +3657,7 @@ async function startApp(){
   }).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadAll().catch(()=>{});markSeen();render();}});
   try{const{data}=await sb.auth.getSession();await checkEditor(data.session)}catch(e){}
-  startPresence();logVisit().catch(()=>{});setTimeout(()=>checkMentions(),1500);setTimeout(()=>dmCheck(),2200);
+  startPresence();logVisit().catch(()=>{});loadFlow();sb.channel('flow-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'flow'},pl=>wfLive(pl.new)).subscribe();setTimeout(()=>checkMentions(),1500);setTimeout(()=>dmCheck(),2200);
   sb.channel('dms-live').on('postgres_changes',{event:'*',schema:'public',table:'dms'},pl=>dmLive(pl)).subscribe();
   S.cur=undefined;route();
 }
