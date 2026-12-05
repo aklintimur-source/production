@@ -1470,6 +1470,10 @@ body.ops .feat .mt::before,body.ops .feat .mt::after{content:none}
 body.ops .feat .mt i{top:0;height:100%;background:repeating-linear-gradient(to left,#4fd8ff 0 7px,transparent 7px 10px);box-shadow:none;filter:drop-shadow(0 0 4px rgba(79,216,255,.75))}
 body.ops .feat .m.full .mt i{background:repeating-linear-gradient(to left,#3ddc84 0 7px,transparent 7px 10px);filter:drop-shadow(0 0 4px rgba(61,220,132,.7))}
 body.ops .feat .m b,body.ops .feat .m>span:last-child{font-family:var(--fm)}
+/* bell: editor reset for everyone */
+.ntrst{margin-inline-start:auto;font:inherit;font-size:12.5px;color:#ffd98a;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.45);border-radius:3px;padding:4px 10px;cursor:pointer}
+.ntrst:hover{background:rgba(255,181,71,.2)}
+.ntrst.arm{color:#fff;background:#c0392b;border-color:#ff6b5b}
 /* secure-access boot sequence */
 .boot{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(3,16,34,.94),rgba(0,4,10,.985));animation:btin .16s ease both,btout .4s ease 2.8s forwards;cursor:pointer}
 .boot.out{animation:btout .38s ease both}
@@ -2030,7 +2034,7 @@ async function saveVlink(){
   const cap=val('cap').trim().slice(0,140);
   await saveMedia(m=>m.videos.push({k:uid('v'),url:u,cap,added:Date.now()}));closeModal();toast('הסרטון נוסף');
 }
-async function saveSite(){await db.doc('site/meta').set({title:val('title').trim()||'תימור דוד | סרטים',subtitle:val('subtitle').trim()});closeModal();toast('נשמר')}
+async function saveSite(){await db.doc('site/meta').set({...(S.meta||{}),title:val('title').trim()||'תימור דוד | סרטים',subtitle:val('subtitle').trim()});closeModal();toast('נשמר')}
 
 async function upload(kind,files,scene=''){
   if(!assets||!files.length)return;
@@ -2935,7 +2939,12 @@ const NT_IC={dm:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 
 const ntSeen=()=>+lsGet('nt_seen')||0;
 function ntSave(){NT.list.sort((a,b)=>b.t-a.t);NT.list=NT.list.filter(n=>Date.now()-n.t<30*864e5).slice(0,80);try{localStorage.setItem('nt_list',JSON.stringify(NT.list))}catch(e){}}
 function ntLoadLocal(){try{NT.list=JSON.parse(localStorage.getItem('nt_list')||'[]')}catch(e){NT.list=[]}}
-function ntAdd(n,quiet){if(!n||NT.list.some(x=>x.id===n.id))return false;NT.list.push(n);if(!quiet){ntSave();ntBadge();if(NT.open)ntDraw()}return true}
+const ntResetAt=()=>+(S.meta&&S.meta.ntReset)||0;
+function ntApplyReset(){const r=ntResetAt();if(!r)return;const before=NT.list.length;NT.list=NT.list.filter(n=>n.t>r);if(ntSeen()<r){try{localStorage.setItem('nt_seen',String(r))}catch(e){}}if(before!==NT.list.length||true){ntSave();ntBadge();if(NT.open)ntDraw()}}
+let NT_ARM=0;
+async function ntResetAll(btn){if(!S.canEdit)return;if(Date.now()-NT_ARM>4000){NT_ARM=Date.now();if(btn){btn.textContent='ללחוץ שוב לאישור';btn.classList.add('arm')}setTimeout(()=>{if(btn&&btn.isConnected&&Date.now()-NT_ARM>=4000){btn.textContent='איפוס לכולם';btn.classList.remove('arm')}},4100);return}
+  NT_ARM=0;try{const now=Date.now();await db.doc('site/meta').set({...(S.meta||{}),ntReset:now});S.meta={...(S.meta||{}),ntReset:now};ntApplyReset();toast('ההתראות אופסו אצל כולם')}catch(e){toast('האיפוס לא הצליח, נסו שוב')}}
+function ntAdd(n,quiet){if(!n||NT.list.some(x=>x.id===n.id)||n.t<=ntResetAt())return false;NT.list.push(n);if(!quiet){ntSave();ntBadge();if(NT.open)ntDraw()}return true}
 const pTitle=pid=>(S.projects.find(x=>x.id===pid)||cache.get('projects/'+pid)||{}).title||'';
 function ntFromComment(c){if(!c||c.author===chatName())return null;const e=(S.entries[c.project_id]||[]).find(x=>x.id===c.entry_id)||cache.get(`projects/${c.project_id}/entries/${c.entry_id}`);const h=e?.headline||'';
   return{id:'c:'+c.id,t:Date.parse(c.created_at)||Date.now(),k:'c',pid:c.project_id,v:'log',sel:c.entry_id,title:`${c.parent_id?'תגובה חדשה':'הערה חדשה'} מ־${c.author}`,text:(h?`על "${cutT(h,40)}": `:'')+cutT(String(c.body||'').replace(/\s+/g,' '),90)}}
@@ -2967,13 +2976,13 @@ async function ntInit(){ntLoadLocal();ntDiff();
   try{const since=new Date(Date.now()-14*864e5).toISOString();
     const[c,r]=await Promise.all([sb.from('comments').select('id,project_id,entry_id,parent_id,author,body,created_at').in('project_id',myPids()).gte('created_at',since).order('created_at',{ascending:false}).limit(60),sb.from('research').select('id,project_id,parent_id,title,author,body,created_at').in('project_id',myPids()).gte('created_at',since).order('created_at',{ascending:false}).limit(60)]);
     (c.data||[]).forEach(x=>ntAdd(ntFromComment(x),1));const rows=r.data||[];rows.forEach(x=>ntAdd(ntFromResearch(x,rows),1))}catch(e){}
-  NT.ready=true;ntSave();ntBadge()}
+  NT.ready=true;ntApplyReset();ntSave();ntBadge()}
 let ntT=0;const ntDocsChanged=()=>{clearTimeout(ntT);ntT=setTimeout(ntDiff,1500)};
 function ntUnread(){const s=ntSeen();return NT.list.filter(n=>n.t>s).length}
 function ntBadge(){const n=ntUnread(),b=$('#ntCount'),btn=$('#ntBtn');if(b){b.hidden=!n;b.textContent=n>99?'99+':n}if(btn){btn.classList.toggle('has',!!n);btn.setAttribute('aria-label',n?`התראות · ${n} חדשות`:'התראות')}document.title=(n?`(${n}) `:'')+document.title.replace(/^\(\d+\+?\)\s/,'')}
 function ntItem(n){const pt=pTitle(n.pid);return `<button type="button" class="nti${n.t>NT.prev?' new':''}" data-act="ntgo" data-id="${esc(n.id)}"><span class="ntic k-${n.k}"><svg viewBox="0 0 24 24">${NT_IC[n.k]||NT_IC.e}</svg></span><span class="ntx"><b>${esc(n.title)}</b>${n.text?`<span class="ntt">${esc(n.text)}</span>`:''}<span class="ntm">${pt?esc(pt)+' · ':''}${esc(relTime(new Date(n.t).toISOString()))}</span></span></button>`}
 function ntDraw(){const el=$('#ntp');if(!el)return;const fresh=NT.list.filter(n=>n.t>NT.prev),old=NT.list.filter(n=>n.t<=NT.prev);
-  el.innerHTML=`<div class="nth"><b>התראות</b><span>${fresh.length?`${fresh.length} חדשות`:'אין חדש'}</span><button class="cwmin ntx2" data-act="nt" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ntl">${NT.list.length?`${fresh.length?`<p class="ntg">חדש</p>${fresh.map(ntItem).join('')}`:''}${old.length?`<p class="ntg">קודם</p>${old.slice(0,40).map(ntItem).join('')}`:''}`:`<p class="nte">אין התראות עדיין. כאן יופיעו הערות, תגובות וכל מה שנוסף ללשוניות.</p>`}</div>`;
+  el.innerHTML=`<div class="nth"><b>התראות</b><span>${fresh.length?`${fresh.length} חדשות`:'אין חדש'}</span>${S.canEdit?'<button type="button" class="ntrst" data-act="ntreset" title="מנקה את הפעמון אצל כל המשתמשים">איפוס לכולם</button>':''}<button class="cwmin ntx2" data-act="nt" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ntl">${NT.list.length?`${fresh.length?`<p class="ntg">חדש</p>${fresh.map(ntItem).join('')}`:''}${old.length?`<p class="ntg">קודם</p>${old.slice(0,40).map(ntItem).join('')}`:''}`:`<p class="nte">אין התראות עדיין. כאן יופיעו הערות, תגובות וכל מה שנוסף ללשוניות.</p>`}</div>`;
   const b=$('#ntBtn')?.getBoundingClientRect();if(b&&innerWidth>640){el.style.top=Math.round(b.bottom+10)+'px';el.style.left=Math.max(10,Math.round(b.left+b.width/2-190))+'px';el.style.right='auto'}else{el.style.top=Math.round((b?.bottom||60)+8)+'px';el.style.left='10px';el.style.right='10px'}}
 function ntToggle(force){NT.open=force??!NT.open;const el=$('#ntp'),btn=$('#ntBtn');if(!el)return;
   if(NT.open){NT.prev=ntSeen();ntDraw();el.hidden=false;try{localStorage.setItem('nt_seen',String(Date.now()))}catch(e){}ntBadge()}else el.hidden=true;
@@ -3117,6 +3126,7 @@ document.addEventListener('click',ev=>{
   else if(a==='dmsend'){busy(t,dmSend)}
   else if(a==='dmclose'){dmCloseCompose()}
   else if(a==='ntgo'){ntGo(t.dataset.id)}
+  else if(a==='ntreset'){ntResetAll(t)}
   else if(a==='tcadd'){if(!S.canEdit)return;const id=uid('t');tcItems(S.cur).unshift({id,title:'',url:'',text:'',a:0,b:0});tcSave();render();setTimeout(()=>$(`#tc-${id}-title`)?.focus(),30)}
   else if(a==='tcdel'){if(!S.canEdit)return;if(!t.dataset.armed){t.dataset.armed='1';t.classList.add('armed');t.textContent='למחוק?';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.classList.remove('armed');t.innerHTML=TRASH_IC}},3500);return}TC.items=TC.items.filter(x=>x.id!==t.dataset.id);tcSave();render();toast('נמחק')}
   else if(a==='cmedit'){const id=t.dataset.id;CM.edit=CM.edit===id?null:id;keep.delete('cm-e-'+id);render();if(CM.edit)setTimeout(()=>{const x=document.getElementById('cm-e-'+id);if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},30)}
@@ -3236,7 +3246,7 @@ async function init(){
 let started=false;
 async function startApp(){
   if(started)return;started=true;S.ready=false;render();
-  db.doc('site/meta').onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};render()});
+  db.doc('site/meta').onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};render();try{ntApplyReset()}catch(e){}});
   db.doc('site/status').onSnapshot(s=>{S.status=s.exists?{...s.data()}:{};render()});
   db.collection('projects').onSnapshot(s=>{S.projects=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;S.err='';render()});
   const timer=setTimeout(()=>{if(!S.ready){S.err='slow';render()}},10000);
