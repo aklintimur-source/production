@@ -661,7 +661,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 .srow:last-child{border-bottom:0}
 .srow:hover{background:rgba(79,216,255,.06);color:var(--ink)}
 .srow.on{background:rgba(79,216,255,.1);color:var(--ink);box-shadow:inset -3px 0 0 var(--red)}
-.snum{font:13px var(--fm);border:1px solid var(--edge);border-radius:8px;height:30px;display:grid;place-items:center}
+.srow .snum{font:13px var(--fm);border:1px solid var(--edge);border-radius:8px;height:30px;display:grid;place-items:center}
 .srow.on .snum{background:var(--red);color:#03121f;border-color:var(--red);font-weight:600}
 .stx b{display:block;font-weight:500;font-size:14px;line-height:1.35}
 .stx small{display:block;font:11px var(--fm);color:var(--dim);margin-top:3px;text-align:right}
@@ -741,7 +741,7 @@ button.tl-l:focus-visible,.tl-ed button:focus-visible{outline:2px solid var(--re
 .pz-shine{transform-box:view-box;transform-origin:120px 150px;animation:pzshine 3.6s ease-in-out 1s infinite}
 @keyframes pzshine{0%,55%{transform:translateX(0) rotate(18deg)}100%{transform:translateX(320px) rotate(18deg)}}
 .tl.food .tl-t{font-size:14px}
-@media(max-width:760px){.tl{top:auto;bottom:86px;right:12px;transform:none;align-items:flex-end}.tl-box{width:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 12px 6px 6px;border-radius:24px}.tl-body{flex-direction:row;padding:5px 7px;gap:6px;border-radius:999px}.tl-l{width:16px;height:16px}button.tl-l{width:28px;height:28px}.tl-t{margin:0;font-size:12px}.tl-at{display:none}.tl-ed{flex-direction:row;margin:0}.tl-pz{width:140px;margin:0 4px -10px 0}}
+@media(max-width:1399px){.tl{top:auto;bottom:20px;right:12px;transform:none;align-items:flex-end}.tl-box{width:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 12px 6px 6px;border-radius:24px}.tl-body{flex-direction:row;padding:5px 7px;gap:6px;border-radius:999px}.tl-l{width:16px;height:16px}button.tl-l{width:28px;height:28px}.tl-t{margin:0;font-size:12px}.tl-at{display:none}.tl-ed{flex-direction:row;margin:0}.tl-pz{width:140px;margin:0 4px -10px 0}}
 @media(prefers-reduced-motion:reduce){.tl-l.green.on,.pizza,.tl-pz,.pz-steam path,.pz-pull,.pz-shine{animation:none}.pz-steam path{opacity:.35}}
 .onlwrap{position:relative;display:inline-flex}
 .onl{cursor:pointer;font:inherit;font-size:13px;background:rgba(2,14,30,.35)}
@@ -1206,6 +1206,72 @@ body.locked .top,body.locked main,body.locked .foot{visibility:hidden}
 .lockmsg.bad{color:#ff9aa8}
 @media(max-width:600px){.star{width:22px;height:22px}.stars{gap:6px}#pw{height:76px}.gbrand img{width:150px}}
 @media(prefers-reduced-motion:reduce){.star,#pw.err{animation:none}}
+/* ===== polish, Dec 2026: layout, clarity, mobile ===== */
+/* hanukkiah after login: in the free left margin when there is one, a faint watermark when there isn't, never behind text on phones */
+.hbp{width:min(520px,calc((100vw - 1240px)/2 + 2.8vw - 16px));height:auto;aspect-ratio:1;bottom:calc(4vh + 70px);opacity:1}
+@media(min-width:1420px){body.han .hbp{opacity:1}}
+@media(max-width:1419px){.hbp{width:min(46vh,420px);bottom:4vh;opacity:.12}body.han .hbp{opacity:.14}}
+@media(max-width:899px){.hbp{opacity:.08}body.han .hbp{display:none}}
+.hfoot{display:none}
+@media(max-width:899px){body.han:not(.locked) .hfoot{display:block;width:min(300px,72vw);margin:-48px auto 10px;pointer-events:none}.hfoot .hsvg{display:block;width:100%;height:auto}}
+/* traffic light: compact pill while the chat panel takes the left side */
+@media(min-width:1400px) and (max-width:1699px){body.cw-open .tl{top:auto;bottom:20px;right:12px;transform:none;align-items:flex-end}body.cw-open .tl-box{width:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 12px 6px 6px;border-radius:24px}body.cw-open .tl-body{flex-direction:row;padding:5px 7px;gap:6px;border-radius:999px}body.cw-open .tl-l{width:16px;height:16px}body.cw-open button.tl-l{width:28px;height:28px}body.cw-open .tl-t{margin:0;font-size:12px}body.cw-open .tl-ed{flex-direction:row;margin:0}body.cw-open .tl-pz{width:140px;margin:0 4px -10px 0}}
+/* locked project: the lock sits on the cover, the name and summary stay readable */
+.is-locked>*{filter:none!important;pointer-events:none}
+.is-locked .cover>img,.is-locked .cover>svg{filter:saturate(.2) brightness(.42)}
+.is-locked .sh-body,.is-locked .fbody{opacity:.8}
+/* small project cards: one overall number + a 5-part bar instead of five full meters */
+.pmini{display:grid;gap:9px;margin:2px 0 16px}
+.pmh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pmh span{font-size:13px;color:var(--dim)}
+.pmh b{font:500 15px var(--fm);font-feature-settings:"tnum";color:var(--ink)}
+.pseg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ps{display:grid;gap:6px;min-width:0}
+.pst{position:relative;display:block;height:4px;border-radius:2px;background:rgba(140,215,255,.16);overflow:hidden}
+.pst i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:2px;background:linear-gradient(270deg,#fff,#4fd8ff);box-shadow:0 0 8px rgba(79,216,255,.55)}
+.ps.full .pst i{background:var(--red)}
+.sheet.is-done .pst i{background:#3ddc84;box-shadow:0 0 8px rgba(61,220,132,.5)}
+.ps em{font-style:normal;font-size:11px;line-height:1.2;color:#86a8c4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tblock.t3{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))!important}
+.tblock.t3 div{border-top:0!important}
+.tblock.t3 div+div{border-inline-start:1px solid var(--edge)!important}
+/* project page */
+@media(min-width:901px){.phead>div:first-child{position:relative;isolation:isolate}.phead>div:first-child::before{content:'';position:absolute;inset:-32px -40px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 62% 58% at 58% 50%,rgba(2,12,26,.72),rgba(2,12,26,.4) 62%,rgba(2,12,26,0))}}
+.pnav{scrollbar-width:none}.pnav::-webkit-scrollbar{display:none}
+.pnav.mL{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px);mask-image:linear-gradient(to right,transparent 0,#000 44px)}
+.pnav.mR{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 44px);mask-image:linear-gradient(to left,transparent 0,#000 44px)}
+.pnav.mL.mR{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
+@media(min-width:601px) and (max-width:900px){.stages{grid-template-columns:repeat(5,minmax(0,1fr))}.stage{padding:14px 12px}.stage b{font-size:26px}}
+@media(max-width:600px){.stages{grid-template-columns:1fr;margin-bottom:24px}.stage{display:grid;grid-template-columns:5.4em minmax(0,1fr) 3.4em;align-items:center;column-gap:14px;padding:12px 16px}.stage b{order:3;font-size:18px;font-weight:400;margin:0;text-align:left;letter-spacing:0}.stage .mt{order:2}.stage:last-child:nth-child(odd){grid-column:auto}}
+/* comments: the send button never shrinks */
+.cmrow .btn{flex:none;white-space:nowrap}
+/* timecodes, read-only card for viewers */
+.tccard.ro{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.tcvt{margin:0;font-size:20px;font-weight:600;line-height:1.35}
+.tcq{margin:2px 0 0;padding:2px 14px;border-inline-start:3px solid rgba(94,200,255,.55);color:var(--ink);font-size:17px;line-height:1.65;white-space:pre-line}
+.tcsrc{display:inline-flex;align-items:center;gap:7px;width:fit-content;max-width:100%;color:#8fd0ff;font-size:14px;text-decoration:none;overflow:hidden}
+.tcsrc bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcsrc svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tcsrc:hover{text-decoration:underline}
+.tcside{display:grid;justify-items:center;align-content:center;gap:8px;padding:16px 20px;border:1px solid rgba(94,200,255,.28);border-radius:14px;background:rgba(2,12,26,.45);min-width:200px}
+.tcrange{display:flex;align-items:center;gap:10px;font:600 26px/1 var(--fm);color:#e8f8ff}
+.tcrange span{color:#5ec8ff;font-size:18px}
+@media(max-width:760px){.tccard.ro{grid-template-columns:1fr}.tcside{min-width:0;grid-auto-flow:row}.tcrange{font-size:22px}}
+/* header: on tablets and phones the brand and the 2000 logo share the first row, the controls wrap below (nothing hides off-screen) */
+@media(max-width:1100px){.top{position:relative;justify-content:flex-start;column-gap:10px;row-gap:12px}.top::after{content:'';order:1;flex-basis:100%;height:0}.brand{order:0;flex:1;min-width:0}.tend{display:contents}.org{order:0}.tend>.sndb{order:2}.mode{display:contents}.mode>*{order:2}}
+@media(min-width:1101px) and (max-width:1460px){body.ed .top{justify-content:flex-start;column-gap:10px;row-gap:10px;padding-top:12px;padding-bottom:12px}body.ed .top::after{content:'';order:1;flex-basis:100%;height:0}body.ed .brand{order:0;flex:1;min-width:0}body.ed .tend{display:contents}body.ed .org{order:0}body.ed .org img{height:46px}body.ed .tend>.sndb{order:2}body.ed .mode{display:contents}body.ed .mode>*{order:2}}
+@media(max-width:640px){.top{column-gap:8px;row-gap:10px}.mode .badge,.rolebadge{padding:5px 9px;gap:6px}}
+/* traffic light on tablets and phones: a status line at the top of the home page, not a floating box over the cards */
+@media(max-width:1099px){.tl{position:static;transform:none;display:flex;justify-content:flex-start;align-items:flex-start;margin:-8px 0 18px}.tl-pz{width:120px;margin:0 0 0 -6px}}
+/* easier to tap on touch screens */
+@media(pointer:coarse){.cmreply{min-height:34px;padding:6px 10px;margin-inline-start:-10px}.rbtn{min-height:36px}.cmw .rbtn{min-height:32px}}
+/* phones and tablets: no blur behind cards (smoother scrolling), slightly more solid backgrounds instead */
+@media(max-width:900px){
+.sheet,.feat,.entry,.stage,.pnav,.voread,.rpost,.rintro,.rrnav,.chat,.bscene,.bside,.scard,.tab,.film,.slist,.smain,.tccard,.empty-state{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sheet,.feat,.entry,.voread,.rpost,.rintro,.rrnav,.chat,.bscene,.bside,.film,.slist,.smain,.tccard,.empty-state{background-color:rgba(4,19,40,.9)}
+.stage{background-color:rgba(4,19,40,.92)}
+.pnav,.tab,.scard{background-color:rgba(3,16,34,.92)}
+}
 </style>
 </head>
 <body>
@@ -1321,6 +1387,7 @@ body.locked .top,body.locked main,body.locked .foot{visibility:hidden}
 </header>
 
 <main id="main"><p class="load">טוען את השרטוטים…</p></main>
+<div class="hfoot" id="hFoot" aria-hidden="true"></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true"></div>
@@ -1390,10 +1457,12 @@ const privBadge=p=>p.private?`<span class="priv">${LOCK}פרטי</span>`:'';
 const durBadge=p=>isDone(p.status)&&durTxt(p)?`<span class="dur">${CLOCK}${esc(durTxt(p))}</span>`:'';
 const hrsTxt=p=>{const v=+p.hours||0;return v>0?(Math.round(v*10)/10).toLocaleString('he-IL'):'—'};
 const fmtN=d=>{const x=dObj(d);return x?x.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'}):'—'};
-const tblock=p=>`<dl class="tblock"><div><dt>תאריך</dt><dd>${esc(fmtN(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${+p.entryCount||0}</dd></div><div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div><div><dt>שעות</dt><dd>${esc(hrsTxt(p))}</dd></div></dl>`;
+function entryCnt(p){let n=0;try{const pre=`projects/${p.id}/entries/`;for(const k of cache.keys())if(k.startsWith(pre)&&k.indexOf('/',pre.length)<0)n++}catch(e){}return n||(+p.entryCount||0)}
+const tblock=(p,small)=>`<dl class="tblock${small?' t3':''}"><div><dt>תאריך</dt><dd>${esc(fmtN(pDate(p)))}</dd></div><div><dt>עדכונים</dt><dd>${entryCnt(p)}</dd></div>${small?'':`<div><dt>התקדמות</dt><dd>${avg(p.stages)}%</dd></div>`}<div><dt>שעות</dt><dd>${esc(hrsTxt(p))}</dd></div></dl>`;
+function pmini(st){const a=avg(st);return `<div class="pmini" role="img" aria-label="התקדמות כוללת ${a}%: ${STAGES.map(([k,l])=>`${l} ${clamp(st?.[k])}%`).join(', ')}"><div class="pmh"><span>התקדמות</span><b>${a}%</b></div><div class="pseg">${STAGES.map(([k,l])=>{const v=clamp(st?.[k]);return `<span class="ps${v===100?' full':''}" title="${l} · ${v}%"><span class="pst"><i style="width:${v}%"></i></span><em>${l}</em></span>`}).join('')}</div></div>`}
 const LOCKED=p=>p.locked&&!S.edit;
 const lockBadge=p=>p.locked?`<span class="priv lockb"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>נעול</span>`:'';
-function lockWrap(html,p){if(!LOCKED(p))return html;return html.replace(/^<a class="(sheet|feat)([^"]*)" href="[^"]*"/,'<div class="$1$2 is-locked" aria-disabled="true" title="הפרויקט נעול"').replace(/<\/a>$/,'<span class="lockov" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>נעול</b></span></div>')}
+function lockWrap(html,p){if(!LOCKED(p))return html;const ov='<span class="lockov" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>נעול</b></span>';return html.replace(/^<a class="(sheet|feat)([^"]*)" href="[^"]*"/,'<div class="$1$2 is-locked" aria-disabled="true" title="הפרויקט נעול"').replace(/<\/a>$/,'</div>').replace(/(<div class="cover[^"]*">)/,'$1'+ov)}
 const WORK=['פיתוח','בהפקה','פוסט־פרודקשן'];const isWork=s=>WORK.includes(s),isDone=s=>s==='הושלם';
 function chip(s){return `<span class="chip${isWork(s)?' hot':''}${isDone(s)?' done':''}">${isWork(s)||isDone(s)?'<i class="dot"></i>':''}${esc(s||'רעיון')}</span>`}
 function cover(id,big){const u=src(id);return u?`<div class="cover"><img src="${esc(u)}" alt="" loading="lazy"></div>`:`<div class="cover blank"><svg viewBox="0 0 64 64"><use href="#glyph"/></svg></div>`}
@@ -1405,12 +1474,12 @@ function renderMode(){
   if(lastUpd){const d=new Date(lastUpd);if(!isNaN(d))m.insertAdjacentHTML('afterbegin',`<span class="badge lu" title="עדכון אחרון: ${esc(d.toLocaleString('he-IL'))}"><span class="lu-l">ע.א:</span> ${esc(d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))} <span class="lu-s">·</span> ${esc(d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit'}))}</span>`)}
   if(S.canEdit)m.insertAdjacentHTML('afterbegin',onlineBadge());
   if(S.canEdit)m.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="logout">יציאה</button>');
-  const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;
+  const lb=$('#loginBtn');if(lb)lb.hidden=S.canEdit;document.body.classList.toggle('ed',!!S.canEdit);
   const rl=S.canEdit?'עורך':S.role;if(rl)m.insertAdjacentHTML('afterbegin',`<span class="rolebadge" title="סוג הכניסה"><i></i>${esc(rl)}</span>`);
 }
 
 const pDate=p=>{const d=String(p.date||p.lastDate||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;return p.created?new Date(p.created).toLocaleDateString('en-CA'):''};
-function home(){return homeInner()+statusBox()+chatWidget()}
+function home(){return statusBox()+homeInner()+chatWidget()}
 function homeInner(){
   const ps=[...S.projects].filter(p=>S.edit||!p.private).sort((a,b)=>pDate(b).localeCompare(pDate(a))||(b.created||0)-(a.created||0));
   const head=S.edit?`<div class="sechead"><div class="acts" style="border:0;margin:0;padding:0"><div><button class="btn" data-act="editSite">הגדרות האתר וייצוא</button><button class="btn pri" data-act="newProject">+ פרויקט חדש</button></div></div></div>`:'';
@@ -1418,7 +1487,7 @@ function homeInner(){
   const live=ps.find(p=>isWork(p.status)&&!p.private);const rest=ps.filter(p=>p!==live);
   const tb=tblock;
   const feat=live?lockWrap(`<a class="feat" href="#p-${esc(live.id)}"><div class="fbody"><div class="lamp-row"><span class="lamp" aria-hidden="true"></span><b>בעבודה</b><span class="fst">${esc(live.status)}</span></div><h3>${esc(live.title||'ללא שם')}</h3>${live.logline?`<p>${esc(live.logline)}</p>`:''}${meters(live.stages)}${tb(live)}</div>${cover(live.coverId)}</a>`,live):'';
-  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>lockWrap(`<a class="sheet${isDone(p.status)?' is-done':''}${p.private?' is-priv':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}${lockBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${meters(p.stages)}${tblock(p)}</div></a>`,p)).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
+  return head+feat+(rest.length||S.edit?`<div class="grid">${rest.map(p=>lockWrap(`<a class="sheet${isDone(p.status)?' is-done':''}${p.private?' is-priv':''}" href="#p-${esc(p.id)}">${cover(p.coverId)}<div class="sh-body"><div class="chiprow">${chip(p.status)}${durBadge(p)}${privBadge(p)}${lockBadge(p)}</div><h3>${esc(p.title||'ללא שם')}</h3>${p.logline?`<p>${esc(p.logline)}</p>`:''}${pmini(p.stages)}${tblock(p,1)}</div></a>`,p)).join('')}${S.edit?'<button class="sheet add" data-act="newProject">+ פרויקט חדש</button>':''}</div>`:'');
 }
 
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -1551,7 +1620,7 @@ function render(){
   migratePrompts();
   const T=siteTitle(),ST=siteSub();
   $('#siteTitle').innerHTML=T.split('|').map((x,i)=>i?`<span class="lt">${esc(x.trim())}</span>`:esc(x.trim())).join(' <span class="sep">|</span> ');
-  const un=unread();document.title=(un?`(${un}) `:'')+T;try{ntBadge()}catch(e){}
+  const un=unread();{const pc=S.cur&&S.projects.find(x=>x.id===S.cur);document.title=(un?`(${un}) `:'')+(pc&&pc.title&&!LOCKED(pc)?pc.title+' · ':'')+T}try{ntBadge()}catch(e){}
   {const b=$('#dmBtn');if(b)b.hidden=!S.canEdit}
   renderMode();
   const m=$('#main');
@@ -1562,7 +1631,9 @@ function render(){
   m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id)keep.set(x.id,x.value)});
   {const oe=m.querySelector('#rc-body.rte');if(oe)RTE_KEEP=oe}const rsel=(()=>{const s=getSelection();if(!(RTE_KEEP&&s.rangeCount&&RTE_KEEP.contains(s.anchorNode)))return null;const g=s.getRangeAt(0);return[g.startContainer,g.startOffset,g.endContainer,g.endOffset]})();
   const kr=m.querySelector('input[data-keep-radio]:checked');if(m.querySelector('input[data-keep-radio]'))keep.set('rc-kind',kr?kr.value:'');
+  const nsl=m.querySelector('.pnav')?.scrollLeft;
   m.innerHTML=S.cur?project():home();
+  {const nn=m.querySelector('.pnav');if(nn){if(nsl!=null)nn.scrollLeft=nsl;navFx(nn)}}
   m.querySelectorAll('[data-keep]').forEach(x=>{if(x.id&&keep.has(x.id))x.value=keep.get(x.id)});
   {const ne=m.querySelector('#rc-body.rte');if(ne&&RTE_KEEP&&ne!==RTE_KEEP){ne.replaceWith(RTE_KEEP);if(rsel){RTE_KEEP.focus({preventScroll:true});try{const g=document.createRange();g.setStart(rsel[0],rsel[1]);g.setEnd(rsel[2],rsel[3]);const s=getSelection();s.removeAllRanges();s.addRange(g)}catch(e){}}}}
   if(keep.get('rc-kind')){const r=m.querySelector(`input[data-keep-radio][value="${CSS.escape(keep.get('rc-kind'))}"]`);if(r)r.checked=true}
@@ -1571,6 +1642,12 @@ function render(){
   if((S.cur&&S.view==='chat')||(!S.cur&&wOpen()))chatAfterRender();
 }
 
+/* project tab bar: fade the edge that has more tabs, keep the open tab in view */
+let NAVV='';
+function navMask(n){const max=n.scrollWidth-n.clientWidth;if(max<=2){n.classList.remove('mL','mR');return}const s=Math.abs(n.scrollLeft);n.classList.toggle('mR',s>2);n.classList.toggle('mL',s<max-2)}
+function navFx(n){const k=S.cur+':'+S.view;if(k!==NAVV){NAVV=k;const a=n.querySelector('[aria-selected="true"]');if(a&&n.scrollWidth>n.clientWidth+2){const r=a.getBoundingClientRect(),nr=n.getBoundingClientRect();if(r.left<nr.left)n.scrollLeft+=r.left-nr.left-28;else if(r.right>nr.right)n.scrollLeft+=r.right-nr.right+28}}navMask(n)}
+document.addEventListener('scroll',ev=>{const n=ev.target;if(n&&n.classList&&n.classList.contains('pnav'))navMask(n)},{capture:true,passive:true});
+addEventListener('resize',()=>{const n=document.querySelector('.pnav');if(n)navMask(n)});
 function route(){
   const h=location.hash.slice(1);const pid=h.startsWith('p-')?h.slice(2):null;
   if(pid!==S.cur){S.cur=pid;S.sel=S.goSel||null;S.goSel=null;S.view=pid&&S.goView?S.goView:S.goChat&&pid?'chat':'log';S.goChat=false;S.goView=null;S.bs=0;S.bf=0;S.ss=0;S.st='refs';subEntries();if(sb&&pid){loadResearch(pid);loadChat(pid);loadComments(pid)}window.scrollTo(0,0)}
@@ -1824,8 +1901,11 @@ function tcView(p){
     <div class="tctimes">${tcClock(it,'a','מ־',ro)}<div class="tcarrow">${TCARROW}</div>${tcClock(it,'b','עד',ro)}
     <div class="tcmeta"><span class="tcdur">${bad?'סוף לפני התחלה':`משך <b dir="ltr">${mmss(b-a)}</b>`}</span><a class="tcplay" href="${esc(play||'#')}" target="_blank" rel="noopener"${play?'':' hidden'}>▶ פתיחה מ־<b dir="ltr">${mmss(a)}</b></a></div></div>
     ${ed?`<button class="tcdel" data-act="tcdel" data-id="${it.id}" title="מחיקה" aria-label="מחיקת הטיימקוד">${TRASH_IC}</button>`:''}</article>`};
+  const view=it=>{const u=safeUrl(it.url),a=+it.a||0,b=+it.b||0,bad=b<a,play=tcTimeUrl(it.url,a);
+    return `<article class="tccard ro${bad?' bad':''}"><div class="tcmain"><h4 class="tcvt">${esc(it.title||'ללא כותרת')}</h4>${it.text?`<blockquote class="tcq">${esc(it.text)}</blockquote>`:''}${u?`<a class="tcsrc" href="${esc(u)}" target="_blank" rel="noopener">${LINK_IC}<bdi dir="ltr">${esc(u.replace(/^https:\/\/(www\.)?/,'').slice(0,70))}</bdi></a>`:''}</div>
+    <div class="tcside"><div class="tcrange" dir="ltr" aria-label="מ־${mmss(a)} עד ${mmss(b)}"><b>${mmss(a)}</b><span aria-hidden="true">→</span><b>${mmss(b)}</b></div><span class="tcdur">${bad?'סוף לפני התחלה':`משך <b dir="ltr">${mmss(b-a)}</b>`}</span>${play?`<a class="tcplay" href="${esc(play)}" target="_blank" rel="noopener">▶ פתיחה מ־<b dir="ltr">${mmss(a)}</b></a>`:''}</div></article>`};
   return `<div class="tcwrap"><div class="tchead"><div><h3>טיימקודים</h3><p>קטעים מסומנים מתוך סרטונים: מאיזו דקה ושנייה ועד איזו.</p></div>${ed&&items.length?'<button class="btn pri" data-act="tcadd">+ טיימקוד חדש</button>':''}</div>
-  ${items.length?`<div class="tclist">${items.map(card).join('')}</div>`:`<div class="empty-state"><h3>עוד אין טיימקודים</h3><p>${ed?'הוסף קישור לסרטון, כתוב משפט, וסמן מאיזה זמן עד איזה זמן.':'הטיימקודים יופיעו כאן בקרוב.'}</p>${ed?'<button class="btn pri" data-act="tcadd">+ טיימקוד ראשון</button>':''}</div>`}</div>`;
+  ${items.length?`<div class="tclist">${items.map(ed?card:view).join('')}</div>`:`<div class="empty-state"><h3>עוד אין טיימקודים</h3><p>${ed?'הוסף קישור לסרטון, כתוב משפט, וסמן מאיזה זמן עד איזה זמן.':'הטיימקודים יופיעו כאן בקרוב.'}</p>${ed?'<button class="btn pri" data-act="tcadd">+ טיימקוד ראשון</button>':''}</div>`}</div>`;
 }
 function tcSave(){TC.dirty=true;const v=++TC.v;clearTimeout(TC.t);TC.t=setTimeout(async()=>{const pid=TC.pid,items=TC.items.map(x=>({id:x.id,title:String(x.title||'').slice(0,140),url:String(x.url||'').slice(0,600),text:String(x.text||'').slice(0,2000),a:+x.a||0,b:+x.b||0}));try{await db.doc(tcPath(pid)).set({items,updated:Date.now()})}catch(e){toast('השמירה נכשלה');return}if(TC.pid===pid&&TC.v===v)TC.dirty=false},600)}
 function tcSync(it){const card=document.querySelector(`.tccard[data-tcid="${it.id}"]`);if(!card)return;const a=+it.a||0,b=+it.b||0,u=safeUrl(it.url),play=tcTimeUrl(it.url,a);card.classList.toggle('bad',b<a);const d=card.querySelector('.tcdur');if(d)d.innerHTML=b<a?'סוף לפני התחלה':`משך <b dir="ltr">${mmss(b-a)}</b>`;const pl=card.querySelector('.tcplay');if(pl){pl.hidden=!play;if(play){pl.href=play;pl.querySelector('b').textContent=mmss(a)}}const op=card.querySelector('.tcopen');if(op){op.hidden=!u;if(u)op.href=u}}
@@ -2562,7 +2642,7 @@ function menorahSVG(mode,n){
 const HAN={n:-1};
 function hanRender(){const n=hanNight();if(n===HAN.n)return;HAN.n=n;const ord=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];const nx=hanNext();
   const cap=n?`<p class="hcap lit">נר ${ord[n-1]} של חנוכה · חג אורים שמח</p>`:nx?`<p class="hcap">הנרות יודלקו בחנוכה · ${esc(nx.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))}</p>`:'';
-  const a=$('#hGate'),b=$('#hBp');if(a)a.innerHTML=menorahLux(n,'lx')+cap;if(b)b.innerHTML=n?menorahLux(n,'lb'):menorahSVG('bp',n);
+  const a=$('#hGate'),b=$('#hBp'),hf=$('#hFoot');if(a)a.innerHTML=menorahLux(n,'lx')+cap;if(b)b.innerHTML=n?menorahLux(n,'lb'):menorahSVG('bp',n);if(hf)hf.innerHTML=n?menorahLux(n,'lf'):'';
   document.body.classList.toggle('han',n>0);const pl=$('#hPill');
   if(pl)pl.innerHTML=n?`${DREIDEL}<b>חג אורים שמח</b><span class="hdots" aria-hidden="true">${Array.from({length:9},(_,i)=>i===4?'<i class="sh on"></i>':`<i class="${hanLit(i,n)?'on':''}"></i>`).join('')}</span><span class="hn">נר ${ord[n-1]}</span>`:'';
   hanFx(n>0)}
@@ -2858,7 +2938,7 @@ let gateBusy=false,gateRole=null;
 function roleFromEmail(e){e=String(e||'').toLowerCase();for(const k in ROLES)if(ROLES[k].email===e)return ROLES[k].label;return''}
 function pickRole(k){gateRole=k;document.querySelectorAll('.rolebtn').forEach(b=>{const on=b.dataset.role===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
   $('#pwwrap').hidden=false;$('#gHint').textContent=`כניסה בתור ${ROLES[k].label} · הזן סיסמה`;const p=$('#pw');p.value='';drawStars(0);$('#lockMsg').textContent='';setTimeout(()=>p.focus(),30)}
-function showGate(){const g=$('#gate');g.hidden=false;g.classList.remove('out');document.body.classList.add('locked');gateRole=null;document.querySelectorAll('.rolebtn').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked','false')});$('#pwwrap').hidden=true;$('#gHint').textContent='בחר את סוג הכניסה';$('#lockMsg').textContent='';setTimeout(()=>document.querySelector('.rolebtn')?.focus(),60)}
+function showGate(){const g=$('#gate');g.hidden=false;g.classList.remove('out');document.body.classList.add('locked');gateRole=null;document.querySelectorAll('.rolebtn').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked','false')});$('#pwwrap').hidden=true;$('#gHint').textContent='בחר את סוג הכניסה';$('#lockMsg').textContent=''}
 function hideGate(){const g=$('#gate');g.classList.add('out');document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true},750)}
 function drawStars(n){const st=$('#stars');const cur=st.children.length;if(n<cur){while(st.children.length>n)st.lastChild.remove()}else for(let i=cur;i<n;i++){const s=document.createElement('span');s.className='star';s.innerHTML=STAR;st.appendChild(s)}st.classList.remove('ok')}
 async function tryGate(){
