@@ -1108,6 +1108,10 @@ body.locked .hbp{display:none}
 .hbp .bpm{filter:drop-shadow(0 0 6px rgba(120,200,255,.35))}
 @media(max-width:1500px){.hbp{opacity:.55;height:min(48vh,460px)}}
 @media(max-width:900px){.hbp{opacity:.3;height:min(40vh,360px)}}
+.hsp{transform-box:fill-box;transform-origin:center;animation:hsp 3.6s ease-in-out infinite;opacity:0}
+@keyframes hsp{0%,70%,100%{opacity:0;transform:scale(.2) rotate(0)}80%{opacity:1;transform:scale(1) rotate(45deg)}90%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.hgate .lux{filter:drop-shadow(0 0 30px rgba(255,200,100,.25)) drop-shadow(0 22px 34px rgba(0,0,0,.55))}
+@media(prefers-reduced-motion:reduce){.hsp{animation:none;opacity:0}}
 .hfl{transform-box:fill-box;transform-origin:50% 100%;animation:hflick 1.6s ease-in-out infinite alternate}
 @keyframes hflick{0%{transform:scale(1,1) rotate(-1.5deg)}40%{transform:scale(.94,1.06) rotate(1deg)}70%{transform:scale(1.04,.96) rotate(-.5deg)}100%{transform:scale(.98,1.03) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){.hfl{animation:none}}
@@ -2460,7 +2464,47 @@ const HAN_START=['2026-12-04','2027-12-24','2028-12-12','2029-12-01','2030-12-20
 function jlmNow(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{day:Date.UTC(+p.year,+p.month-1,+p.day),h:+p.hour%24}}
 function hanNight(){const{day,h}=jlmNow();for(const s of HAN_START){const[y,m,d]=s.split('-').map(Number);const n=Math.round((day-Date.UTC(y,m-1,d))/864e5)+(h>=16?1:0);if(n>=1&&n<=8)return n}return 0}
 function hanNext(){const{day}=jlmNow();for(const s of HAN_START){const[y,m,d]=s.split('-').map(Number);const t=Date.UTC(y,m-1,d);if(t>=day)return new Date(t+12*36e5)}return null}
+function menorahLux(n){
+  const cx=300,top=250,R=[52,104,156,208],shY=top-64,cH=86,U='userSpaceOnUse';
+  const xs=[cx+208,cx+156,cx+104,cx+52,cx-52,cx-104,cx-156,cx-208];
+  const defs=`<defs>
+  <linearGradient id="lxG" gradientUnits="${U}" x1="0" y1="${shY-20}" x2="0" y2="610"><stop offset="0" stop-color="#fff7d6"/><stop offset=".08" stop-color="#f7dc86"/><stop offset=".22" stop-color="#d9a640"/><stop offset=".34" stop-color="#fff0b8"/><stop offset=".46" stop-color="#c58a23"/><stop offset=".6" stop-color="#8c5a12"/><stop offset=".72" stop-color="#e8bd5a"/><stop offset=".84" stop-color="#fff3c4"/><stop offset="1" stop-color="#a36d18"/></linearGradient>
+  <linearGradient id="lxH" gradientUnits="${U}" x1="80" y1="0" x2="520" y2="0"><stop offset="0" stop-color="#b8801f"/><stop offset=".3" stop-color="#ffe9a6"/><stop offset=".5" stop-color="#fffbe8"/><stop offset=".7" stop-color="#f1c86a"/><stop offset="1" stop-color="#9a6214"/></linearGradient>
+  <linearGradient id="lxCup" x1="0" x2="1"><stop offset="0" stop-color="#7a4a0c"/><stop offset=".22" stop-color="#e8b955"/><stop offset=".42" stop-color="#fff6d2"/><stop offset=".6" stop-color="#e6b24a"/><stop offset=".82" stop-color="#a26a16"/><stop offset="1" stop-color="#5e3a08"/></linearGradient>
+  <radialGradient id="lxBall" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#f3c962"/><stop offset=".75" stop-color="#a86f17"/><stop offset="1" stop-color="#5a3707"/></radialGradient>
+  <radialGradient id="lxGem" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".25" stop-color="#6cc7ff"/><stop offset=".6" stop-color="#1d5fd6"/><stop offset="1" stop-color="#0a1f5c"/></radialGradient>
+  <radialGradient id="lxRuby" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3ea"/><stop offset=".3" stop-color="#ff5a7a"/><stop offset=".7" stop-color="#a3102f"/><stop offset="1" stop-color="#4a0614"/></radialGradient>
+  <linearGradient id="lxWax" x1="0" x2="1"><stop offset="0" stop-color="#d9cfb8"/><stop offset=".35" stop-color="#fffdf5"/><stop offset=".6" stop-color="#f6f0e1"/><stop offset="1" stop-color="#c9bea4"/></linearGradient>
+  <radialGradient id="lxAura" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".28"/><stop offset=".6" stop-color="#ff9f2e" stop-opacity=".07"/><stop offset="1" stop-color="#ff9f2e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lxGlow"><stop offset="0" stop-color="#ffe29a" stop-opacity=".85"/><stop offset=".4" stop-color="#ffa53c" stop-opacity=".3"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="lxFl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff6a00"/><stop offset=".35" stop-color="#ff9e1f"/><stop offset=".7" stop-color="#ffd86b"/><stop offset="1" stop-color="#fff6d0"/></linearGradient>
+  <linearGradient id="lxFlB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a7bff" stop-opacity=".9"/><stop offset="1" stop-color="#3a7bff" stop-opacity="0"/></linearGradient>
+  <filter id="lxSh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>`;
+  const tube=(d,w)=>`<path d="${d}" fill="none" stroke="#3d2604" stroke-width="${w+5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#lxG)" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#lxH)" stroke-width="${w*.32}" stroke-linecap="round" opacity=".55" transform="translate(-${w*.18} -${w*.12})"/>`;
+  const ball=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r+1.6}" fill="#3d2604"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#lxBall)"/><ellipse cx="${x-r*.3}" cy="${y-r*.38}" rx="${r*.38}" ry="${r*.22}" fill="#fffdf0" opacity=".85"/>`;
+  const knob=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="7.5" fill="#3d2604"/><ellipse cx="${x}" cy="${y}" rx="13" ry="6" fill="url(#lxBall)"/><ellipse cx="${x-3}" cy="${y-2.4}" rx="6" ry="1.8" fill="#fffbe6" opacity=".8"/>`;
+  const cup=(x,y)=>`<g><path d="M${x-26} ${y-22}C${x-25} ${y-6} ${x-12} ${y+1} ${x} ${y+1}C${x+12} ${y+1} ${x+25} ${y-6} ${x+26} ${y-22}Z" fill="#3d2604" transform="translate(0 2)"/><path d="M${x-25} ${y-22}C${x-24} ${y-7} ${x-11} ${y} ${x} ${y}C${x+11} ${y} ${x+24} ${y-7} ${x+25} ${y-22}Z" fill="url(#lxCup)"/><path d="M${x-16} ${y-20}C${x-15} ${y-10} ${x-8} ${y-5} ${x} ${y-4}" fill="none" stroke="#fffbe6" stroke-width="2" opacity=".7" stroke-linecap="round"/><path d="M${x-12} ${y-21}q12 10 24 0M${x-20} ${y-19}q20 16 40 0" fill="none" stroke="#7a4c0c" stroke-width="1" opacity=".55"/><ellipse cx="${x}" cy="${y-22}" rx="26" ry="5" fill="url(#lxCup)" stroke="#3d2604" stroke-width="1.5"/>${ball(x,y+7,5.5)}</g>`;
+  const flame=(x,y,i)=>`<g class="hfl" style="animation-delay:${(i*.37)%1.6}s"><ellipse cx="${x}" cy="${y-18}" rx="30" ry="40" fill="url(#lxGlow)"/><path d="M${x} ${y-40}C${x+13} ${y-22} ${x+11} ${y-3} ${x} ${y}C${x-11} ${y-3} ${x-13} ${y-22} ${x} ${y-40}Z" fill="url(#lxFl)"/><path d="M${x} ${y-12}C${x+5} ${y-7} ${x+4} ${y-1} ${x} ${y}C${x-4} ${y-1} ${x-5} ${y-7} ${x} ${y-12}Z" fill="url(#lxFlB)"/><path d="M${x} ${y-22}C${x+4} ${y-14} ${x+4} ${y-5} ${x} ${y-3}C${x-4} ${y-5} ${x-4} ${y-14} ${x} ${y-22}Z" fill="#fffbe8" opacity=".92"/></g>`;
+  const candle=(x,cupY,lit,i,h=cH)=>{const yT=cupY-22-h;return `<g><rect x="${x-10}" y="${yT}" width="20" height="${h}" rx="4" fill="url(#lxWax)" stroke="rgba(110,85,40,.35)"/><path d="M${x-10} ${yT+6}q3 10 0 18M${x+10} ${yT+5}q-3 7 0 12" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".9"/><rect x="${x-10}" y="${cupY-34}" width="20" height="4" rx="1" fill="url(#lxH)" opacity=".9"/><path d="M${x} ${yT}v-9" stroke="#2b1d0e" stroke-width="2.2" stroke-linecap="round"/>${lit?flame(x,yT-8,i):''}</g>`};
+  const arms=R.map(r=>`M${cx-r} ${top}A${r} ${r} 0 0 0 ${cx+r} ${top}`);
+  const angKnobs=R.flatMap(r=>[35,145].map(a=>{const rad=a*Math.PI/180;return[cx+r*Math.cos(rad),top+r*Math.sin(rad)]})).filter((_,i)=>i>1);
+  const star=(x,y,s,d)=>`<path class="hsp" style="animation-delay:${d}s" d="M${x} ${y-s}L${x+s*.22} ${y-s*.22}L${x+s} ${y}L${x+s*.22} ${y+s*.22}L${x} ${y+s}L${x-s*.22} ${y+s*.22}L${x-s} ${y}L${x-s*.22} ${y-s*.22}Z" fill="#fffef2"/>`;
+  let s=`<svg viewBox="0 30 600 590" xmlns="http://www.w3.org/2000/svg" class="hsvg gold lux">${defs}<ellipse cx="${cx}" cy="360" rx="300" ry="270" fill="url(#lxAura)"/><g filter="url(#lxSh)">`;
+  s+=arms.map(d=>tube(d,12)).join('')+tube(`M${cx} ${shY} V532`,16);
+  s+=angKnobs.map(([x,y])=>ball(x,y,6.5)).join('');
+  s+=R.map(r=>knob(cx,top+r)).join('')+knob(cx,shY+26);
+  s+=`<path d="M${cx-24} 532 C${cx-26} 552 ${cx-60} 566 ${cx-112} 580 L${cx+112} 580 C${cx+60} 566 ${cx+26} 552 ${cx+24} 532Z" fill="#3d2604" transform="translate(0 2)"/><path d="M${cx-22} 532 C${cx-24} 552 ${cx-58} 566 ${cx-110} 580 L${cx+110} 580 C${cx+58} 566 ${cx+24} 552 ${cx+22} 532Z" fill="url(#lxCup)"/><path d="M${cx-14} 536C${cx-16} 552 ${cx-40} 564 ${cx-80} 576" fill="none" stroke="#fffbe6" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>${knob(cx,532)}`;
+  s+=`<ellipse cx="${cx}" cy="616" rx="190" ry="9" fill="#000" opacity=".35"/><rect x="${cx-146}" y="579" width="292" height="16" rx="5" fill="url(#lxCup)" stroke="#3d2604" stroke-width="2"/><rect x="${cx-160}" y="594" width="320" height="18" rx="6" fill="url(#lxCup)" stroke="#3d2604" stroke-width="2"/><path d="M${cx-150} 587H${cx+150}M${cx-152} 603H${cx+152}" stroke="#6b430b" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`;
+  s+=[-120,-80,80,120].map((dx,i)=>`<circle cx="${cx+dx}" cy="603" r="5.5" fill="#3d2604"/><circle cx="${cx+dx}" cy="603" r="4.3" fill="url(#${i%2?'lxRuby':'lxGem'})"/><circle cx="${cx+dx-1.3}" cy="601.6" r="1.2" fill="#fff"/>`).join('');
+  s+=`<circle cx="${cx}" cy="560" r="21" fill="#3d2604"/><circle cx="${cx}" cy="560" r="19" fill="url(#lxBall)"/><circle cx="${cx}" cy="560" r="13" fill="url(#lxGem)" stroke="#fff3c4" stroke-width="1.5"/><path d="M${cx} 551l7.8 13.5h-15.6zM${cx} 569l7.8-13.5h-15.6z" fill="none" stroke="#fff6d6" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${cx-4}" cy="555" r="2" fill="#fff" opacity=".9"/>`;
+  s+=`<circle cx="${cx}" cy="${top+28}" r="9" fill="url(#lxGem)" stroke="#3d2604" stroke-width="2"/><circle cx="${cx-2.5}" cy="${top+25}" r="2" fill="#fff"/></g>`;
+  xs.forEach((x,i)=>{s+=cup(x,top)+candle(x,top,i<n,i)});
+  s+=cup(cx,shY)+candle(cx,shY,n>0,9,cH+4);
+  s+=[[cx-208,330,9,0],[cx+120,447,7,1.3],[cx-62,300,6,2.1],[cx+208,262,8,.7],[cx,606,7,1.8],[cx-150,420,6,2.7],[cx+168,368,6,3.3]].map(([x,y,z,d])=>star(x,y,z,d)).join('');
+  return s+'</svg>'}
 function menorahSVG(mode,n){
+  if(mode==='gold')return menorahLux(n);
   const g=mode==='gold',id=mode,cx=300,top=250,R=[52,104,156,208];
   const xs=[cx+208,cx+156,cx+104,cx+52,cx-52,cx-104,cx-156,cx-208];
   const shY=top-62,cH=g?84:78;
