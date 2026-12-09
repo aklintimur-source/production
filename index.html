@@ -1484,7 +1484,9 @@ body.ops .feat .m b,body.ops .feat .m>span:last-child{font-family:var(--fm)}
 body.han .hpill{position:static;transform:none;margin:0 6px 0 auto;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(min-width:701px){body.han .brand{flex:0 1 auto}}
 @media(max-width:700px){body.han .hpill{margin:2px 0 0}}
-.onlacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.onlacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.onlacts .kickall{grid-column:1/-1}
+#idleWarn{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:calc(100vw - 24px);z-index:9000;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid rgba(255,194,102,.6);background:rgba(20,14,2,.94);color:#ffe2b0;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:15px}
+#idleWarn b{font-family:var(--fm);color:#fff}
 .vrst{color:#ffd98a;border-color:rgba(255,181,71,.45)}
 .vrst.arm{color:#fff;background:#c0392b;border-color:#ff6b5b}
 /* bell: editor reset for everyone */
@@ -2951,7 +2953,7 @@ async function logVisit(){
 function onlineBadge(){
   if(!S.canEdit)return'';const n=PR.list.length;
   const rows=PR.list.map(r=>`<li><span class="ava" style="--h:${hue(r.role||'x')}">${esc((whoName(r)||'?').trim().charAt(0))}</span><div><b>${esc(whoName(r))}</b><small>${esc(r.device||'')}${r.at?' · מ־'+esc(stTime(r.at)):''}</small></div></li>`).join('');
-  return `<div class="onlwrap"><button class="badge onl" data-act="onl" aria-expanded="${PR.open}" aria-haspopup="true"><i aria-hidden="true"></i>${n} ${n===1?'מחובר':'מחוברים'}</button>${PR.open?`<div class="onlpop" role="dialog" aria-label="מי מחובר עכשיו"><h4>מחוברים עכשיו</h4>${n?`<ul>${rows}</ul>`:'<p class="note">אין כרגע אף אחד באתר.</p>'}<div class="onlacts"><button class="btn sm" data-act="vlog">יומן כניסות</button><button class="btn sm vrst" data-act="vreset" title="מנקה את יומן הכניסות; כניסות חדשות ייספרו מעכשיו">איפוס הכניסות</button></div></div>`:''}</div>`;
+  return `<div class="onlwrap"><button class="badge onl" data-act="onl" aria-expanded="${PR.open}" aria-haspopup="true"><i aria-hidden="true"></i>${n} ${n===1?'מחובר':'מחוברים'}</button>${PR.open?`<div class="onlpop" role="dialog" aria-label="מי מחובר עכשיו"><h4>מחוברים עכשיו</h4>${n?`<ul>${rows}</ul>`:'<p class="note">אין כרגע אף אחד באתר.</p>'}<div class="onlacts"><button class="btn sm" data-act="vlog">יומן כניסות</button><button class="btn sm vrst" data-act="vreset" title="מנקה את יומן הכניסות; כניסות חדשות ייספרו מעכשיו">איפוס הכניסות</button><button class="btn sm vrst kickall" data-act="kickall" title="מנתק את כל מי שמחובר עכשיו, בכל מחשב וטלפון. אתה נשאר מחובר.">ניתוק כולם</button></div></div>`:''}</div>`;
 }
 let VR_ARM=0;
 async function visitReset(btn){if(!S.canEdit)return;if(Date.now()-VR_ARM>4000){VR_ARM=Date.now();if(btn){btn.textContent='ללחוץ שוב לאישור';btn.classList.add('arm')}setTimeout(()=>{if(btn&&btn.isConnected&&Date.now()-VR_ARM>=4000){btn.textContent='איפוס הכניסות';btn.classList.remove('arm')}},4100);return}
@@ -3454,7 +3456,7 @@ let gateBusy=false,gateRole=null;
 function roleFromEmail(e){e=String(e||'').toLowerCase();for(const k in ROLES)if(ROLES[k].email===e)return ROLES[k].label;return''}
 function pickRole(k){gateRole=k;document.querySelectorAll('.rolebtn').forEach(b=>{const on=b.dataset.role===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
   $('#pwwrap').hidden=false;$('#gHint').textContent=`כניסה בתור ${ROLES[k].label} · הזן סיסמה`;const p=$('#pw');p.value='';drawStars(0);$('#lockMsg').textContent='';setTimeout(()=>p.focus(),30)}
-function showGate(){const g=$('#gate');g.hidden=false;g.classList.remove('out');document.body.classList.add('locked');gateRole=null;document.querySelectorAll('.rolebtn').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked','false')});$('#pwwrap').hidden=true;$('#gHint').textContent='בחר את סוג הכניסה';$('#lockMsg').textContent=''}
+function showGate(){const g=$('#gate');g.hidden=false;g.classList.remove('out');document.body.classList.add('locked');gateRole=null;document.querySelectorAll('.rolebtn').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked','false')});$('#pwwrap').hidden=true;$('#gHint').textContent='בחר את סוג הכניסה';$('#lockMsg').textContent='';{let om='';try{om=localStorage.getItem('out_msg')||'';localStorage.removeItem('out_msg')}catch(e){}if(om){$('#lockMsg').textContent=om;$('#lockMsg').className='lockmsg'}}}
 function hideGate(){const g=$('#gate');g.classList.add('out');document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true},750)}
 function drawStars(n){const st=$('#stars');const cur=st.children.length;if(n<cur){while(st.children.length>n)st.lastChild.remove()}else for(let i=cur;i<n;i++){const s=document.createElement('span');s.className='star';s.innerHTML=STAR;st.appendChild(s)}st.classList.remove('ok')}
 async function tryGate(){
@@ -3462,7 +3464,7 @@ async function tryGate(){
   {const w=+lsGet('gate_wait')||0;if(Date.now()<w){$('#lockMsg').textContent=`יותר מדי ניסיונות שגויים. אפשר לנסות שוב בעוד ${Math.ceil((w-Date.now())/1000)} שניות`;$('#lockMsg').className='lockmsg bad';p.value='';drawStars(0);return}}gateBusy=true;$('#lockMsg').textContent='בודק…';$('#lockMsg').className='lockmsg';
   const{error}=await sb.auth.signInWithPassword({email:ROLES[gateRole].email,password:PW_PREFIX+v});gateBusy=false;
   if(error){{const f=(+lsGet('gate_fail')||0)+1;lsSet('gate_fail',String(f));if(f>=5){lsSet('gate_fail','0');lsSet('gate_wait',String(Date.now()+60000*Math.min(10,2**((+lsGet('gate_lv')||0)))));lsSet('gate_lv',String(Math.min(4,(+lsGet('gate_lv')||0)+1)))}}p.classList.remove('err');void p.offsetWidth;p.classList.add('err');tone(220,.25,.05,160);$('#lockMsg').textContent='סיסמה שגויה';$('#lockMsg').className='lockmsg bad';setTimeout(()=>{p.value='';drawStars(0);p.focus()},420);return}
-  lsSet('gate_fail','0');lsSet('gate_lv','0');S.role=ROLES[gateRole].label;$('#stars').classList.add('ok');$('#lockMsg').textContent='';tone(660,.18,.05,990);setTimeout(()=>tone(990,.22,.04,1320),120);
+  lsSet('gate_fail','0');lsSet('gate_lv','0');markLogin();S.role=ROLES[gateRole].label;$('#stars').classList.add('ok');$('#lockMsg').textContent='';tone(660,.18,.05,990);setTimeout(()=>tone(990,.22,.04,1320),120);
   setTimeout(()=>{hideGate();startApp()},380);
 }
 document.querySelectorAll('.rolebtn').forEach(b=>b.addEventListener('click',()=>pickRole(b.dataset.role)));
@@ -3686,6 +3688,7 @@ function studioClick(a,t,ev){
   else if(a==='decdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='למחוק?';return true}const p=proj();db.doc('projects/'+p.id).update({decisions:(p.decisions||[]).filter(x=>x.id!==t.dataset.id),updated:Date.now()})}
   else if(a==='pkind'){const p=proj();if(p&&S.canEdit&&(t.dataset.v==='series')!==isSer(p))db.doc('projects/'+p.id).update({kind:t.dataset.v==='series'?'series':'film',updated:Date.now()}).then(()=>toast(t.dataset.v==='series'?'הפרויקט הוגדר כסדרה':'הפרויקט הוגדר כסרט'))}
   else if(a==='epsel'){S.ep=+t.dataset.i;render()}else if(a==='epedit')epForm(+t.dataset.i);else if(['epadd','epsave','epdel'].includes(a))epAct(a,t);
+  else if(a==='kickall')kickAll(t);else if(a==='stayin')actTouch();
   else if(a==='tabset')tabsForm();else if(a==='tabsave')busy(t,tabsSave);
   else if(a==='wfboth'){const body=($('#wf-both')?.value||'').trim()||null;(async()=>{if(await wfAdd({project_id:S.cur,kind:'spirit',item:'film',act:'request',body})){FL.last=0;if(await wfAdd({project_id:S.cur,kind:'air',item:'film',act:'request',body})){keep.delete('wf-both');toast('נשלח לוועדה הרוחנית ולמנהל')}}})()}
   else if(a==='wfreset'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='ללחוץ שוב לאישור האיפוס';t.classList.add('arm');setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='איפוס כל האישורים והבקשות';t.classList.remove('arm')}},4000);return true}wfAdd({project_id:S.cur,kind:'all',item:'*',act:'reset'}).then(ok=>{if(ok)toast('האישורים והבקשות בפרויקט אופסו')})}
@@ -3703,8 +3706,23 @@ document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset)re
   else if(el.dataset.libup&&assets&&F?.kind==='lib'){for(const f of [...el.files].slice(0,12)){try{const{id}=await assets.upload(f);F.imgs.push(id)}catch(err){toast('ההעלאה נכשלה')}}el.value='';const box=$('#libimgs');if(box)box.innerHTML=libImgsEd()}});
 document.addEventListener('input',e=>{if(e.target.id==='rp-body'){RP.txt=e.target.value;const n=$('#rp-n');if(n)n.textContent=e.target.value.length}});
 
+/* session rules: 10 minutes without activity = signed out; the editor can sign everyone out */
+const IDLE_MS=10*60e3;let outBusy=false;
+const markLogin=()=>{const n=String(Date.now());lsSet('login_at',n);lsSet('last_act',n)};
+function actTouch(){const n=Date.now();if(n-(+lsGet('last_act')||0)>10000)lsSet('last_act',String(n));const w=$('#idleWarn');if(w)w.remove()}
+async function forceOut(msg){if(outBusy||!sb)return;outBusy=true;try{localStorage.setItem('out_msg',msg)}catch(e){}try{await sb.auth.signOut()}catch(e){}wipeLocal();location.reload()}
+function idleCheck(){if(!started||!sb)return;const last=+lsGet('last_act')||0;if(!last){lsSet('last_act',String(Date.now()));return}const left=IDLE_MS-(Date.now()-last);
+  if(left<=0){forceOut('התנתקת אוטומטית אחרי 10 דקות בלי פעילות');return}
+  let w=$('#idleWarn');if(left<=60e3){if(!w){w=document.createElement('div');w.id='idleWarn';w.setAttribute('role','alert');w.innerHTML='<span>בלי פעילות. ההתנתקות האוטומטית בעוד <b id="idleSec"></b> שניות</span><button class="btn sm pri" data-act="stayin">אני כאן</button>';document.body.appendChild(w)}const e=$('#idleSec');if(e)e.textContent=Math.ceil(left/1000)}else if(w)w.remove()}
+function kickCheck(){const k=+(S.meta&&S.meta.forceOut)||0;if(k&&(+lsGet('login_at')||0)<k)forceOut('העורך ניתק את כל המחוברים. אפשר להיכנס שוב.')}
+let KICK_ARM=0;
+async function kickAll(btn){if(!S.canEdit)return;if(Date.now()-KICK_ARM>4000){KICK_ARM=Date.now();btn.textContent='ללחוץ שוב לניתוק כולם';btn.classList.add('arm');setTimeout(()=>{if(btn.isConnected&&Date.now()-KICK_ARM>=4000){btn.textContent='ניתוק כולם';btn.classList.remove('arm')}},4100);return}
+  KICK_ARM=0;const now=Date.now();lsSet('login_at',String(now+1));try{await db.doc('site/meta').set({...(S.meta||{}),forceOut:now});S.meta={...(S.meta||{}),forceOut:now};toast('כל המחוברים נותקו. אתה נשאר מחובר.')}catch(e){toast('הניתוק לא הצליח, נסו שוב')}}
+['pointerdown','keydown','touchstart','wheel'].forEach(ev=>document.addEventListener(ev,actTouch,{passive:true,capture:true}));
+let pmT=0;document.addEventListener('pointermove',()=>{const n=Date.now();if(n-pmT>20000){pmT=n;actTouch()}},{passive:true});
+setInterval(idleCheck,5000);
 /* private traces left in this browser are removed on sign-out (shared computers) */
-function wipeLocal(){try{for(const k of Object.keys(localStorage))if(/^(nt_list|nt_snap|nt_seen|chat_name|chat_seen_all|chat_wpid|rs_name|mention_seen_)/.test(k))localStorage.removeItem(k)}catch(e){}try{sessionStorage.clear()}catch(e){}}
+function wipeLocal(){try{for(const k of Object.keys(localStorage))if(/^(nt_list|nt_snap|nt_seen|chat_name|chat_seen_all|chat_wpid|rs_name|mention_seen_|login_at|last_act)/.test(k))localStorage.removeItem(k)}catch(e){}try{sessionStorage.clear()}catch(e){}}
 /* ---------- init ---------- */
 async function init(){
   if(!window.supabase||!CFG.url||!CFG.key||/XXXX|PASTE/.test(CFG.url+CFG.key)){document.body.classList.remove('boot');S.err='config';S.ready=true;render();return}
@@ -3713,12 +3731,13 @@ async function init(){
   let sess=null;try{sess=(await sb.auth.getSession()).data.session}catch(e){}
   if(!sess){S.ready=true;render();showGate();document.body.classList.remove('boot');return}
   S.role=roleFromEmail(sess.user?.email);
+  {const la=+lsGet('last_act')||0;if(la&&Date.now()-la>IDLE_MS){forceOut('התנתקת אוטומטית אחרי 10 דקות בלי פעילות');return}if(!la)lsSet('last_act',String(Date.now()))}
   document.body.classList.remove('locked');startApp();document.body.classList.remove('boot');
 }
 let started=false;
 async function startApp(){
   if(started)return;started=true;S.ready=false;render();
-  db.doc('site/meta').onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};render();try{ntApplyReset()}catch(e){}});
+  db.doc('site/meta').onSnapshot(s=>{S.meta=s.exists?{...s.data()}:{};try{kickCheck()}catch(e){}render();try{ntApplyReset()}catch(e){}});
   db.doc('site/status').onSnapshot(s=>{S.status=s.exists?{...s.data()}:{};render()});
   db.collection('projects').onSnapshot(s=>{S.projects=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;S.err='';render()});
   const timer=setTimeout(()=>{if(!S.ready){S.err='slow';render()}},10000);
