@@ -1699,7 +1699,7 @@ body.han button:disabled{cursor:not-allowed}
 .rvm.done{background:#5fe0a0}.rvm:hover{transform:scale(1.4)}
 .rvmanual{margin:0;padding:10px 12px;border:1px dashed rgba(255,194,102,.45);color:#ffe2b0;font-size:13.5px;line-height:1.6}
 .rvup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(140,215,255,.14);background:rgba(2,14,30,.4)}
-.rvup .flab{margin:0}.rvup .note{flex:1;min-width:200px}.rvfile{color:#5fe0a0;font-size:13.5px}
+.rvup .flab{margin:0}.filmup{margin-top:14px}.rvup .note{flex:1;min-width:200px}.rvfile{color:#5fe0a0;font-size:13.5px}
 .rvpanel{border:1px solid var(--edge);background:rgba(3,18,38,.75);padding:14px;display:flex;flex-direction:column;gap:10px;max-height:min(78vh,760px);min-width:0}
 .rvpanel>header{display:flex;align-items:center;justify-content:space-between;gap:8px}.rvpanel h4{margin:0;font-size:16px}
 .rvcomp{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
@@ -2856,7 +2856,8 @@ function filmView(p){
     <div class="f"><label for="film-url">קישור</label><input id="film-url" data-keep dir="ltr" placeholder="https://drive.google.com/file/d/…" value="${esc(f.url||'')}"></div>
     <div class="f2"><div class="f"><label for="film-title">כותרת (לא חובה)</label><input id="film-title" data-keep maxlength="120" value="${esc(f.title||'')}" placeholder="${esc(p.title||'')}"></div>
     <div class="f"><label for="film-note">הערה (לא חובה)</label><input id="film-note" data-keep maxlength="200" value="${esc(f.note||'')}" placeholder="למשל: גרסה סופית, 4K"></div></div>
-    <div class="acts" style="margin-top:6px"><div><button class="btn pri" data-act="filmsave">שמירה</button></div>${url?'<button class="btn warn" data-act="filmdel">הסרת הקישור</button>':''}</div></div>`;
+    <div class="acts" style="margin-top:6px"><div><button class="btn pri" data-act="filmsave">שמירה</button></div>${url?'<button class="btn warn" data-act="filmdel">הסרת הקישור</button>':''}</div>
+    ${!url&&!f.file&&assets?`<div class="rvup filmup"><span class="flab">או העלאת הסרט עצמו</span><span class="note">קובץ MP4 עד ${MAXMB}MB. עם קובץ מועלה, הזמן נקלט לבד כשעוצרים וכותבים הערה.</span><label class="btn sm pri"><input type="file" accept="video/mp4,video/webm,video/quicktime" data-rvup="film" hidden>העלאת קובץ</label></div>`:''}</div>`;
   }
   return h;
 }
@@ -3427,7 +3428,7 @@ document.addEventListener('click',ev=>{
   else if(a==='cmrep'){const id=t.dataset.id;CM.rep=CM.rep===id?null:id;render();if(CM.rep)setTimeout(()=>{const x=document.getElementById('cm-r-'+id);x?.focus();x?.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}
   else if(a==='cmdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='בטוח?';return}busy(t,async()=>{const{error}=await sb.from('comments').delete().eq('id',t.dataset.id);toast(error?'המחיקה נכשלה':'נמחק');await loadComments(S.cur)})}
   else if(a==='filmsave')busy(t,filmSave);
-  else if(a==='filmdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת להסרה';return}busy(t,async()=>{await db.doc('projects/'+S.cur).update({film:null,updated:Date.now()});keep.delete('film-url');toast('הקישור הוסר')})}
+  else if(a==='filmdel'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='לחיצה נוספת להסרה';return}busy(t,async()=>{const pf=proj()?.film||{};await db.doc('projects/'+S.cur).update({film:pf.file?{file:pf.file,fileName:pf.fileName||'',title:pf.title||'',note:pf.note||''}:null,updated:Date.now()});keep.delete('film-url');toast('הקישור הוסר')})}
   else if(a==='ssel'){S.ss=+t.dataset.i;render();if(innerWidth<900)$('.smain')?.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(a==='sstep'){S.ss=(S.ss|0)+(+t.dataset.d);render()}
   else if(a==='stab'){S.st=t.dataset.v;render()}
