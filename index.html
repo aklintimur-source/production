@@ -3094,7 +3094,8 @@ const mSeenKey=()=>'mention_seen_'+myRole();
 async function checkMentions(){
   const role=myRole();if(!sb||!role||MN.busy)return;MN.busy=true;
   try{
-    const seen=+(lsGet(mSeenKey())||0)||Date.now()-7*864e5;const iso=new Date(seen).toISOString();
+    let srv=0;try{const{data}=await sb.from('mention_seen').select('seen_at').eq('role',role).limit(1);srv=data&&data[0]?Date.parse(data[0].seen_at)||0:0}catch(e){}
+    const seen=Math.max(+(lsGet(mSeenKey())||0)||0,srv)||Date.now()-7*864e5;const iso=new Date(seen).toISOString();
     const [a,b]=await Promise.all([
       sb.from('chat').select('id,project_id,author,role,body,created_at').in('project_id',myPids()).gt('created_at',iso).order('created_at',{ascending:false}).limit(300),
       sb.from('comments').select('id,project_id,entry_id,author,role,body,created_at').in('project_id',myPids()).gt('created_at',iso).order('created_at',{ascending:false}).limit(300)]);
@@ -3114,7 +3115,7 @@ function showMentions(list){
   const chk=el.querySelector('#mnchk');
   chk.addEventListener('change',()=>{el.querySelectorAll('[data-mnok],[data-mngo]').forEach(b=>b.disabled=!chk.checked);el.querySelector('.mnack').classList.toggle('on',chk.checked)});
   let acked=false;
-  const ack=async()=>{if(acked)return;acked=true;lsSet('mention_seen_'+me,String(Date.now()));if(isGuest())return;try{await sb.from('access_log').insert({device:`אישר קריאת ${n>1?n+' תיוגים':'תיוג'}`})}catch(e){}};
+  const ack=async()=>{if(acked)return;acked=true;const nowT=Math.max(Date.now(),...list.map(r=>Date.parse(r.created_at)||0));lsSet('mention_seen_'+me,String(nowT));try{await sb.from('mention_seen').upsert({role:me,seen_at:new Date(nowT).toISOString()},{onConflict:'role'})}catch(e){}if(isGuest())return;try{await sb.from('access_log').insert({device:`אישר קריאת ${n>1?n+' תיוגים':'תיוג'}`})}catch(e){}};
   const close=()=>{el.remove();document.body.classList.remove('mnlock')};
   el.addEventListener('click',async e=>{
     if(!chk.checked)return;
@@ -3770,7 +3771,7 @@ async function kickAll(btn){if(!S.canEdit)return;if(Date.now()-KICK_ARM>4000){KI
 let pmT=0;document.addEventListener('pointermove',()=>{const n=Date.now();if(n-pmT>20000){pmT=n;actTouch()}},{passive:true});
 setInterval(idleCheck,5000);
 /* private traces left in this browser are removed on sign-out (shared computers) */
-function wipeLocal(){try{for(const k of Object.keys(localStorage))if(/^(nt_list|nt_snap|nt_seen|chat_name|chat_seen_all|chat_wpid|rs_name|mention_seen_|login_at|last_act)/.test(k))localStorage.removeItem(k)}catch(e){}try{sessionStorage.clear()}catch(e){}}
+function wipeLocal(){try{for(const k of Object.keys(localStorage))if(/^(nt_list|nt_snap|nt_seen|chat_name|chat_seen_all|chat_wpid|rs_name|login_at|last_act)/.test(k))localStorage.removeItem(k)}catch(e){}try{sessionStorage.clear()}catch(e){}}
 /* ---------- review: frame.io-style notes pinned to a moment in the video ---------- */
 const RVN={rows:[],loaded:false,err:''};
 const rvMiss=()=>RVN.err==='missing';
