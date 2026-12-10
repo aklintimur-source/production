@@ -1720,6 +1720,13 @@ body.han button:disabled{cursor:not-allowed}
 .rva{grid-column:2;display:flex;gap:6px}
 .rvempty{margin:0}
 .rvedt{font-size:11px;color:var(--dim)}
+.rvn>.rva{grid-column:2;flex-wrap:wrap}
+.rvth{grid-column:1/-1;margin-inline-start:14px;padding-inline-start:12px;border-inline-start:2px solid rgba(140,215,255,.25);display:grid;gap:6px}
+.rvr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rvrn{padding:7px 10px;background:rgba(140,215,255,.06);border:1px solid rgba(140,215,255,.1)}
+.rvrn p{margin:3px 0 0;line-height:1.5;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.rvrn .rva{margin-top:4px;gap:10px}.rvrn.editing .rvb{display:grid}
+.rvrc textarea{width:100%;box-sizing:border-box;resize:vertical;margin-bottom:6px}
 .rvn.editing{border-inline-start-color:#4fd8ff}.rvn.editing textarea{width:100%;box-sizing:border-box;resize:vertical;margin-bottom:6px}
 .rvn.editing .rvtm{align-self:start}.rvn.editing .rvtm input{width:64px}
 .both textarea{width:100%;box-sizing:border-box;margin:0 0 8px}.both .note{margin:0 0 10px}
@@ -3762,18 +3769,25 @@ function wipeLocal(){try{for(const k of Object.keys(localStorage))if(/^(nt_list|
 const RVN={rows:[],loaded:false,err:''};
 const rvMiss=()=>RVN.err==='missing';
 async function rvLoad(){if(!sb||!RL())return;try{const{data,error}=await sb.from('review_notes').select('*').order('t',{ascending:true}).limit(5000);RVN.err=error?(/does not exist|schema cache|relation|could not find/i.test(error.message||'')?'missing':'load'):'';RVN.rows=error?[]:(data||[]).filter(r=>mine(r.project_id))}catch(e){RVN.err='load';RVN.rows=[]}RVN.loaded=true;try{rvBell()}catch(e){}render()}
-function rvBell(){if(!S.canEdit||typeof ntAdd!=='function')return;let n=0;for(const r of RVN.rows){if(r.role==='עורך'||!r.role)continue;const p=S.projects.find(x=>x.id===r.project_id);if(!p)continue;const ep=r.item!=='film'?epsOf(p).find(e=>e.k===r.item):null;n+=ntAdd({id:'rv:'+r.id,t:Date.parse(r.created_at)||Date.now(),k:'review',pid:p.id,v:'film',title:'הערה על הסרטון',text:`${p.title||''}${ep?' · פרק '+(ep.n||''):''} · ${mmss(r.t)}: ${cutT(String(r.body||'').replace(/\s+/g,' '),70)}`},1)?1:0}if(n){ntSave();ntBadge();if(NT.open)ntDraw()}}
+function rvBell(){if(!S.canEdit||typeof ntAdd!=='function')return;let n=0;for(const r of RVN.rows){if(r.role==='עורך'||!r.role)continue;const p=S.projects.find(x=>x.id===r.project_id);if(!p)continue;const ep=r.item!=='film'?epsOf(p).find(e=>e.k===r.item):null;n+=ntAdd({id:'rv:'+r.id,t:Date.parse(r.created_at)||Date.now(),k:'review',pid:p.id,v:'film',title:r.parent?'תגובה להערה על הסרטון':'הערה על הסרטון',text:`${p.title||''}${ep?' · פרק '+(ep.n||''):''} · ${mmss(r.t)}: ${cutT(String(r.body||'').replace(/\s+/g,' '),70)}`},1)?1:0}if(n){ntSave();ntBadge();if(NT.open)ntDraw()}}
 const rvNotes=(pid,item)=>RVN.rows.filter(r=>r.project_id===pid&&r.item===item);
-const RV={el:null,v:null,key:'',cap:null,ctx:null,fail:{},old:false,last:0,editId:null};
+const RV={el:null,v:null,key:'',cap:null,ctx:null,fail:{},old:false,last:0,editId:null,replyId:null};
 function rvSrc(url,file){if(file)return{kind:'file',src:src(file)};const u=safeUrl(url);if(!u)return null;if(/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u))return{kind:'file',src:u};const id=driveId(u);if(id)return{kind:'drive',id,src:`https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`};return null}
 const rvCanWrite=()=>{const r=RL();return !!r&&r!=='אורח'};
 function reviewBlock(p,item,url,file,title){const s=rvSrc(url,file);const ver=file||safeUrl(url)||'';const key=p.id+'|'+item+'|'+ver;const did=driveId(safeUrl(url));
-  const manual=!s||!!RV.fail[key];if(manual){RVI.item=item;RVI.ver=ver}const all=rvNotes(p.id,item);const cur=all.filter(n=>(n.ver||'')===ver);const old=all.length-cur.length;
-  const list=(RV.old?all:cur).slice().sort((a,b)=>(+a.t-+b.t)||String(a.created_at).localeCompare(String(b.created_at)));
+  const manual=!s||!!RV.fail[key];if(manual){RVI.item=item;RVI.ver=ver}const all=rvNotes(p.id,item);const tops=all.filter(n=>!n.parent);const cur=tops.filter(n=>(n.ver||'')===ver);const old=tops.length-cur.length;
+  const list=(RV.old?tops:cur).slice().sort((a,b)=>(+a.t-+b.t)||String(a.created_at).localeCompare(String(b.created_at)));
   const player=manual?(did?`<div class="fplayer"><iframe src="https://drive.google.com/file/d/${esc(did)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="${esc(title||'')}"></iframe></div><p class="rvmanual">הנגן של גוגל דרייב לא מאפשר לאתר לדעת באיזו שנייה עצרת, לכן כותבים את הזמן ליד ההערה. כדי שהזמן ייקלט לבד, מעלים כאן את הקובץ עצמו (עד ${MAXMB}MB).</p>`:'')
     :`<div id="rvSlot" class="rvslot" data-key="${esc(key)}" data-src="${esc(s.src)}" data-pid="${esc(p.id)}" data-item="${esc(item)}" data-ver="${esc(ver)}"></div>`;
   const ed=S.canEdit;
-  const row=n=>{const isOld=(n.ver||'')!==ver;const own=!!n.role&&n.role===RL();if(RV.editId===n.id&&own)return `<li class="rvn editing" data-t="${+n.t||0}"><label class="rvtm"><span>זמן</span><input id="rve-t" data-keep dir="ltr" maxlength="8" value="${esc(mmss(n.t))}" aria-label="זמן ההערה"></label><div class="rvb"><textarea id="rve-body" data-keep rows="3" maxlength="3000" aria-label="תיקון ההערה">${esc(n.body||'')}</textarea><div class="rva"><button class="btn sm pri" data-act="rvesave" data-id="${esc(n.id)}">שמירה</button><button class="btn sm" data-act="rvecancel">ביטול</button></div></div></li>`;return `<li class="rvn${n.done?' done':''}${isOld?' old':''}" data-t="${+n.t||0}"><button class="rvt" data-act="rvseek" data-t="${+n.t||0}" aria-label="מעבר ל־${mmss(n.t)}" dir="ltr">${mmss(n.t)}</button><div class="rvb"><div class="rvw"><b>${esc(n.author||n.role||'')}</b><time>${esc(fmtTs(n.created_at))}</time>${isOld?'<span class="rvold">גרסה קודמת</span>':''}${n.done?'<span class="rvdone">טופל</span>':''}${n.edited_at?'<span class="rvedt">נערך</span>':''}</div><p dir="auto">${esc(n.body||'')}</p></div>${ed||own?`<div class="rva">${ed?`<button class="btn sm" data-act="rvdone" data-id="${esc(n.id)}" aria-pressed="${!!n.done}">${n.done?'פתיחה מחדש':'טופל'}</button>`:''}${own&&!rvMiss()?`<button class="btn sm" data-act="rvedit" data-id="${esc(n.id)}">עריכה</button>`:''}<button class="btn sm warn" data-act="rvdel" data-id="${esc(n.id)}" aria-label="מחיקת ההערה">מחיקה</button></div>`:''}</li>`};
+  const reps=id=>all.filter(r=>r.parent===id).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  const isMine=n=>!!n.role&&n.role===RL();
+  const editBox=(n,withT)=>`${withT?`<label class="rvtm"><span>זמן</span><input id="rve-t" data-keep dir="ltr" maxlength="8" value="${esc(mmss(n.t))}" aria-label="זמן ההערה"></label>`:''}<div class="rvb"><textarea id="rve-body" data-keep rows="3" maxlength="3000" aria-label="תיקון">${esc(n.body||'')}</textarea><div class="rva"><button class="btn sm pri" data-act="rvesave" data-id="${esc(n.id)}">שמירה</button><button class="btn sm" data-act="rvecancel">ביטול</button></div></div>`;
+  const reply=r=>RV.editId===r.id&&isMine(r)?`<li class="rvrn editing">${editBox(r,false)}</li>`:`<li class="rvrn"><div class="rvw"><b>${esc(r.author||r.role||'')}</b><time>${esc(fmtTs(r.created_at))}</time>${r.edited_at?'<span class="rvedt">נערך</span>':''}</div><p dir="auto">${esc(r.body||'')}</p>${ed||isMine(r)?`<div class="rva">${isMine(r)&&!rvMiss()?`<button class="rbtn" data-act="rvedit" data-id="${esc(r.id)}">עריכה</button>`:''}<button class="rbtn warn" data-act="rvdel" data-id="${esc(r.id)}">מחיקה</button></div>`:''}</li>`;
+  const row=n=>{const isOld=(n.ver||'')!==ver;const own=isMine(n);const R=reps(n.id);
+    const thread=`${R.length?`<ol class="rvr">${R.map(reply).join('')}</ol>`:''}${RV.replyId===n.id?`<div class="rvrc"><textarea id="rvr-body" data-keep rows="2" maxlength="3000" placeholder="תגובה להערה" aria-label="תגובה להערה"></textarea><div class="rva"><button class="btn sm pri" data-act="rvrsend" data-id="${esc(n.id)}">שליחה</button><button class="btn sm" data-act="rvrcancel">ביטול</button></div></div>`:''}`;
+    if(RV.editId===n.id&&own)return `<li class="rvn editing" data-t="${+n.t||0}">${editBox(n,true)}${thread?`<div class="rvth">${thread}</div>`:''}</li>`;
+    return `<li class="rvn${n.done?' done':''}${isOld?' old':''}" data-t="${+n.t||0}"><button class="rvt" data-act="rvseek" data-t="${+n.t||0}" aria-label="מעבר ל־${mmss(n.t)}" dir="ltr">${mmss(n.t)}</button><div class="rvb"><div class="rvw"><b>${esc(n.author||n.role||'')}</b><time>${esc(fmtTs(n.created_at))}</time>${isOld?'<span class="rvold">גרסה קודמת</span>':''}${n.done?'<span class="rvdone">טופל</span>':''}${n.edited_at?'<span class="rvedt">נערך</span>':''}</div><p dir="auto">${esc(n.body||'')}</p></div><div class="rva">${rvCanWrite()&&!rvMiss()&&RV.replyId!==n.id?`<button class="btn sm" data-act="rvreply" data-id="${esc(n.id)}">תגובה${R.length?` (${R.length})`:''}</button>`:''}${ed?`<button class="btn sm" data-act="rvdone" data-id="${esc(n.id)}" aria-pressed="${!!n.done}">${n.done?'פתיחה מחדש':'טופל'}</button>`:''}${own&&!rvMiss()?`<button class="btn sm" data-act="rvedit" data-id="${esc(n.id)}">עריכה</button>`:''}${ed||own?`<button class="btn sm warn" data-act="rvdel" data-id="${esc(n.id)}" aria-label="מחיקת ההערה">מחיקה</button>`:''}</div>${thread?`<div class="rvth">${thread}</div>`:''}</li>`};
   const comp=rvCanWrite()?`<div class="rvcomp">${manual?`<label class="rvtm"><span>זמן</span><input id="rv-t" data-keep dir="ltr" inputmode="numeric" maxlength="8" placeholder="00:00" aria-label="הזמן בסרטון, דקות ושניות"></label>`:`<button class="rvcap" data-act="rvcap" title="לקלוט את הזמן הנוכחי בסרטון" aria-label="זמן ההערה"><span id="rvCapT" dir="ltr">${RV.cap!=null&&RV.key===key?mmss(RV.cap):'00:00'}</span></button>`}<textarea id="rv-body" data-keep rows="2" maxlength="3000" placeholder="${manual?'מה צריך לתקן?':'עוצרים את הסרטון וכותבים מה צריך לתקן'}" aria-label="הערה"></textarea><button class="btn pri" data-act="rvadd">הוספה</button></div><p class="rvhint">${manual?'':'הסרטון נעצר לבד כשמתחילים לכתוב. '}Ctrl+Enter לשליחה מהירה.</p>`:'';
   const miss=rvMiss()?`<p class="wfmiss">${ed?'ההערות יתחילו להישמר אחרי הפעלת טבלת ההערות ב־Supabase.':'ההערות עוד לא זמינות.'}</p>`:'';
   const up=S.edit&&assets?`<div class="rvup"><span class="flab">קובץ לסקירה</span>${file?`<span class="rvfile">✓ ${esc(cutT(title||'קובץ',40))} הועלה</span><button class="btn sm warn" data-act="rvfilex" data-item="${esc(item)}">הסרת הקובץ</button>`:`<span class="note">כדי שהזמן ייקלט לבד כשעוצרים, מעלים את הסרטון עצמו (MP4, עד ${MAXMB}MB). אפשר גרסה דחוסה לסקירה.</span>`}<label class="btn sm"><input type="file" accept="video/mp4,video/webm,video/quicktime" data-rvup="${esc(item)}" hidden>${file?'החלפת הקובץ':'העלאת קובץ'}</label></div>`:'';
@@ -3791,7 +3805,7 @@ function rvMount(){const slot=document.getElementById('rvSlot');
   RV.ctx={pid:slot.dataset.pid,item:slot.dataset.item,ver:slot.dataset.ver};
   slot.replaceWith(RV.el);rvMarks();rvCapShow();rvTick()}
 function rvMarks(){if(!RV.el||!RV.ctx)return;const bar=RV.el.querySelector('.rvbar');const d=RV.v&&RV.v.duration;if(!bar)return;if(!d||!isFinite(d)){bar.innerHTML='';return}
-  bar.innerHTML=rvNotes(RV.ctx.pid,RV.ctx.item).filter(n=>(n.ver||'')===RV.ctx.ver).map(n=>`<button class="rvm${n.done?' done':''}" data-act="rvseek" data-t="${+n.t||0}" style="left:${Math.min(100,(+n.t||0)/d*100)}%" title="${esc(mmss(n.t)+' · '+cutT(n.body||'',60))}" aria-label="${esc('הערה ב־'+mmss(n.t))}"></button>`).join('')}
+  bar.innerHTML=rvNotes(RV.ctx.pid,RV.ctx.item).filter(n=>!n.parent&&(n.ver||'')===RV.ctx.ver).map(n=>`<button class="rvm${n.done?' done':''}" data-act="rvseek" data-t="${+n.t||0}" style="left:${Math.min(100,(+n.t||0)/d*100)}%" title="${esc(mmss(n.t)+' · '+cutT(n.body||'',60))}" aria-label="${esc('הערה ב־'+mmss(n.t))}"></button>`).join('')}
 function rvTick(){if(!RV.v)return;const t=RV.v.currentTime;document.querySelectorAll('.rvn').forEach(li=>{const d=t-(+li.dataset.t||0);li.classList.toggle('now',d>=-0.25&&d<2.5)})}
 function rvCapShow(){const e=document.getElementById('rvCapT');if(e&&RV.cap!=null)e.textContent=mmss(RV.cap)}
 function rvParse(s){s=String(s||'').trim();if(!s)return null;const p=s.split(/[:.]/).map(x=>+x);if(p.some(x=>isNaN(x)||x<0))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]}
@@ -3805,8 +3819,12 @@ async function rvAdd(){if(rvMiss()){toast('צריך קודם להפעיל את �
   if(error){console.error(error);toast(/row-level|permission|policy/i.test(error.message||'')?'אין הרשאה להוסיף הערות':'ההערה לא נשמרה, נסו שוב');return}
   keep.delete('rv-body');keep.delete('rv-t');const b=$('#rv-body');if(b)b.value='';if(manualIn)manualIn.value='';toast(`ההערה נוספה ב־${mmss(t)}`);await rvLoad()}
 const RVI={item:'',ver:''};
-async function rvEditSave(id){const body=($('#rve-body')?.value||'').trim();if(!body){toast('ההערה ריקה. כדי להסיר אותה לוחצים "מחיקה"');return}const t=rvParse($('#rve-t')?.value);if(t==null){toast('כתבו את הזמן, למשל 01:24');return}
-  const{data,error}=await sb.from('review_notes').update({body:body.slice(0,3000),t:Math.round(t*10)/10}).eq('id',id).select('id');
+async function rvReply(pid){const body=($('#rvr-body')?.value||'').trim();if(!body){toast('כתבו את התגובה');$('#rvr-body')?.focus();return}const n=RVN.rows.find(x=>x.id===pid);if(!n)return;if(Date.now()-RV.last<800)return;RV.last=Date.now();
+  const{error}=await sb.from('review_notes').insert({project_id:n.project_id,item:n.item,ver:n.ver||null,t:+n.t||0,parent:n.id,body:body.slice(0,3000),author:(chatName()||RL()||'').slice(0,40)});
+  if(error){console.error(error);toast(/row-level|permission|policy/i.test(error.message||'')?'אין הרשאה להגיב':'התגובה לא נשמרה, נסו שוב');return}
+  RV.replyId=null;keep.delete('rvr-body');toast('התגובה נשלחה');await rvLoad()}
+async function rvEditSave(id){const body=($('#rve-body')?.value||'').trim();if(!body){toast('ההערה ריקה. כדי להסיר אותה לוחצים "מחיקה"');return}const tIn=$('#rve-t');const t=tIn?rvParse(tIn.value):0;if(tIn&&t==null){toast('כתבו את הזמן, למשל 01:24');return}
+  const{data,error}=await sb.from('review_notes').update(tIn?{body:body.slice(0,3000),t:Math.round(t*10)/10}:{body:body.slice(0,3000)}).eq('id',id).select('id');
   if(error||(Array.isArray(data)&&!data.length)){toast('אין אפשרות לערוך את ההערה הזו');return}RV.editId=null;keep.delete('rve-body');keep.delete('rve-t');toast('ההערה עודכנה');await rvLoad()}
 function rvSeek(t){t=+t||0;if(RV.v){try{RV.v.currentTime=t;RV.v.pause()}catch(e){}RV.cap=t;rvCapShow();const r=RV.el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)RV.el.scrollIntoView({behavior:'smooth',block:'center'})}else toast(`בנגן של דרייב צריך להגיע ידנית ל־${mmss(t)}`)}
 async function rvUpload(input){const f=input.files&&input.files[0];input.value='';if(!f||!assets)return;if(f.size>MAXMB*1024*1024){toast(`הקובץ גדול מ־${MAXMB}MB. אפשר לייצא גרסה דחוסה לסקירה (למשל 720p).`);return}
@@ -3827,10 +3845,13 @@ function rvClick(a,t){
   else if(a==='rvedit'){RV.editId=t.dataset.id;keep.delete('rve-body');keep.delete('rve-t');render();setTimeout(()=>{const e=$('#rve-body');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},30)}
   else if(a==='rvecancel'){RV.editId=null;keep.delete('rve-body');keep.delete('rve-t');render()}
   else if(a==='rvesave')rvEditSave(t.dataset.id);
+  else if(a==='rvreply'){RV.replyId=t.dataset.id;RV.editId=null;keep.delete('rvr-body');render();setTimeout(()=>$('#rvr-body')?.focus(),30)}
+  else if(a==='rvrcancel'){RV.replyId=null;keep.delete('rvr-body');render()}
+  else if(a==='rvrsend')rvReply(t.dataset.id);
   else if(a==='rvfilex'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='ללחוץ שוב להסרה';return true}rvFileX(t.dataset.item)}
   else return false;return true}
 document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='rv-body'&&RV.v){if(!RV.v.paused)RV.v.pause();else if(RV.cap==null){RV.cap=RV.v.currentTime;rvCapShow()}}});
-document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='rv-body'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();rvAdd()}});
+document.addEventListener('keydown',e=>{if(!e.target||e.key!=='Enter'||!(e.ctrlKey||e.metaKey))return;if(e.target.id==='rv-body'){e.preventDefault();rvAdd()}else if(e.target.id==='rvr-body'&&RV.replyId){e.preventDefault();rvReply(RV.replyId)}});
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.rvup!=null&&S.canEdit)rvUpload(e.target)});
 let rvT=null;function rvLive(){clearTimeout(rvT);rvT=setTimeout(rvLoad,300)}
 
