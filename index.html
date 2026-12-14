@@ -12,7 +12,7 @@
    PICTURE: a full-bleed blueprint (Temple Mount plan + sanctuary elevation + title block) that draws itself in once.
    COLOUR and TYPE: blueprint blue, ice-white line, one cyan accent (orange = in work, green = done/chat). IBM Plex Sans Hebrew + Plex Mono for readouts.
    LAYOUT: glass sheets over the plan; home = grid of sheets; project = header, stage dimension-lines, date tabs, the revision. */
-:root{color-scheme:dark;--bg:#062447;--bp:#0a3566;--line:#cfe6ff;--ink:#eef6ff;--dim:#93b9e2;--faint:rgba(191,224,255,.22);--red:#ff5b3a;--glass:rgba(5,28,58,.72);--glass2:rgba(9,44,86,.55)}
+:root{color-scheme:dark;--bg:#020c1a;--bp:#0a3566;--line:#cfe6ff;--ink:#eef6ff;--dim:#93b9e2;--faint:rgba(191,224,255,.22);--red:#ff5b3a;--glass:rgba(5,28,58,.72);--glass2:rgba(9,44,86,.55)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb);overflow-x:clip;min-height:100vh}
@@ -20,7 +20,7 @@ h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.08;margin:0;text-wr
 a{color:inherit}
 button{font:inherit;color:inherit}
 .bp{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
-.scrim{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,22,46,.15),rgba(4,22,46,.55) 60%,rgba(4,22,46,.8));pointer-events:none}
+.scrim{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(0,4,10,.55) 100%),linear-gradient(180deg,rgba(1,8,18,.3),rgba(1,8,18,.62) 60%,rgba(1,6,14,.86));pointer-events:none}
 .draw.go :is(rect,line,polygon,path,circle,polyline):not(.dash){stroke-dasharray:1;stroke-dashoffset:1;animation:dr 2.8s cubic-bezier(.55,0,.2,1) forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
 @keyframes rd{0%{stroke-dashoffset:1;stroke:#a8f0ff;stroke-opacity:1}65%{stroke-dashoffset:0;stroke:#a8f0ff;stroke-opacity:1}100%{stroke-dashoffset:0;stroke:#cfe6ff}}
@@ -1089,7 +1089,7 @@ body.locked #ntBtn,body.locked .ntp,.ntp[hidden]{display:none}
 }
 @media(max-width:380px){.brand h1 .lt,.brand h1 .sep{display:none}}
 /* hanukkiah */
-@media(min-width:1181px){#gate{padding-left:calc(min(78vh,700px)*.94 + 5vw)}}
+@media(min-width:1181px){body.han #gate{padding-left:calc(min(78vh,700px)*.94 + 5vw)}}
 .hgate{position:absolute;left:3vw;top:50%;transform:translateY(-50%);height:min(78vh,700px);aspect-ratio:600/640;pointer-events:none;z-index:0;display:flex;flex-direction:column;align-items:center}
 .gate>*:not(.hgate){position:relative;z-index:1}
 .hgate .hsvg{width:100%;flex:1;min-height:0;filter:drop-shadow(0 0 26px rgba(255,196,90,.22)) drop-shadow(0 18px 30px rgba(0,0,0,.45))}
@@ -1742,6 +1742,22 @@ body.han button:disabled{cursor:not-allowed}
 .btn.arm{background:#c0392b;border-color:#ff6b5b;color:#fff}
 .rph{margin-top:20px}.rph summary{cursor:pointer;color:var(--dim)}
 .rpi{margin-top:10px;padding:10px 14px;border:1px solid rgba(140,215,255,.12)}.rpi time{color:var(--dim);font:12px var(--fm)}.rpi pre{white-space:pre-wrap;font:13px/1.6 var(--fb);margin:6px 0 0}
+/* ===== glitch background (Dec 2026): darker plan, short RGB-split slices, scanlines ===== */
+.gl{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.gl svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:transform,clip-path}
+.gl svg :is(rect,line,polygon,path,circle,polyline){animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+.gl .gc{animation:glC 7.3s steps(1) infinite}
+@keyframes glC{0%,90.5%,100%{opacity:0;clip-path:inset(0 0 100% 0);transform:none}91%{opacity:1;clip-path:inset(18% 0 74% 0);transform:translateX(26px)}92%{opacity:1;clip-path:inset(55% 0 37% 0);transform:translateX(-34px)}93%{opacity:1;clip-path:inset(33% 0 64% 0);transform:translateX(18px)}94%{opacity:1;clip-path:inset(80% 0 14% 0);transform:translateX(-22px)}95%{opacity:0}}
+.gl .ga{filter:sepia(1) saturate(9) hue-rotate(-45deg) brightness(2.2);mix-blend-mode:screen;animation:glA 7.3s steps(1) infinite}
+.gl .gb{filter:sepia(1) saturate(7) hue-rotate(150deg) brightness(2.4);mix-blend-mode:screen;animation:glB 11.7s steps(1) infinite}
+@keyframes glA{0%,90%,100%{opacity:0;clip-path:inset(0 0 100% 0);transform:none}91%{opacity:.9;clip-path:inset(14% 0 79% 0);transform:translateX(-16px)}92%{opacity:.9;clip-path:inset(52% 0 33% 0);transform:translateX(11px)}93%{opacity:.9;clip-path:inset(31% 0 63% 0);transform:translateX(-7px)}94%{opacity:.9;clip-path:inset(76% 0 10% 0);transform:translateX(20px)}95%{opacity:0}}
+@keyframes glB{0%,94%,100%{opacity:0;clip-path:inset(0 0 100% 0);transform:none}94.6%{opacity:.9;clip-path:inset(62% 0 27% 0);transform:translateX(14px)}95.2%{opacity:.9;clip-path:inset(8% 0 86% 0);transform:translateX(-12px)}95.8%{opacity:.9;clip-path:inset(40% 0 48% 0);transform:translateX(6px)}96.4%{opacity:0}}
+.bp{animation:bpJ 9.1s steps(1) infinite}
+@keyframes bpJ{0%,96%,100%{transform:none;filter:none}96.4%{transform:translate(4px,-1px) skewX(.5deg);filter:brightness(1.25) contrast(1.1)}96.8%{transform:translate(-3px,1px);filter:brightness(.85)}97.2%{transform:none;filter:none}}
+.scan{position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.scan::after{content:"";position:absolute;left:0;right:0;top:-20%;height:14%;background:linear-gradient(180deg,transparent,rgba(120,200,255,.045),transparent);animation:scanB 8s linear infinite}
+@keyframes scanB{to{transform:translateY(860%)}}
+@media(prefers-reduced-motion:reduce){.bp,.gl svg,.scan::after{animation:none!important}.gl{display:none}}
 </style>
 </head>
 <body class="boot">
@@ -1751,7 +1767,7 @@ body.han button:disabled{cursor:not-allowed}
 <pattern id="g2" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#9cc9ff" stroke-opacity=".13"/></pattern>
 <pattern id="cols" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.7" fill="#cfe6ff" fill-opacity=".45"/></pattern>
 <pattern id="spk" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M4 0V10" stroke="#cfe6ff" stroke-opacity=".6"/></pattern>
-<radialGradient id="vig" cx="52%" cy="42%" r="78%"><stop offset="0" stop-color="#0e4787"/><stop offset=".6" stop-color="#0a3566"/><stop offset="1" stop-color="#041a35"/></radialGradient>
+<radialGradient id="vig" cx="52%" cy="42%" r="78%"><stop offset="0" stop-color="#072a52"/><stop offset=".6" stop-color="#041a36"/><stop offset="1" stop-color="#010812"/></radialGradient>
 <symbol id="glyph" viewBox="0 0 64 64"><g fill="none" stroke="#cfe6ff" stroke-width="2"><path d="M8 56H56M12 56V14H52V56M12 14V8H52V14"/><path d="M26 56V26H38V56M29 56V34H35V56"/><path d="M12 20H52M18 14V56M46 14V56"/></g></symbol>
 </defs>
 <rect width="1600" height="1000" fill="url(#vig)"/>
@@ -1829,6 +1845,7 @@ body.han button:disabled{cursor:not-allowed}
 <text x="270" y="936" text-anchor="end" class="lab">שרטוט אמנותי · ללא קנ״מ מדויק</text>
 </svg>
 <div class="scrim"></div>
+<div class="gl" id="gl" aria-hidden="true"></div><div class="scan" aria-hidden="true"></div>
 <canvas id="hanFx" aria-hidden="true"></canvas>
 <div class="hbp" id="hBp" aria-hidden="true"></div>
 <section class="gate" id="gate" hidden aria-label="כניסה לאתר">
@@ -3200,7 +3217,7 @@ function menorahSVG(mode,n){
 const HAN={n:-1};
 function hanRender(){const n=hanNight();if(n===HAN.n)return;HAN.n=n;const ord=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];const nx=hanNext();
   const cap=n?`<p class="hcap lit">נר ${ord[n-1]} של חנוכה · חג אורים שמח</p>`:nx?`<p class="hcap">הנרות יודלקו בחנוכה · ${esc(nx.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))}</p>`:'';
-  const a=$('#hGate'),b=$('#hBp'),hf=$('#hFoot');if(a)a.innerHTML=menorahLux(n,'lx')+cap;if(b)b.innerHTML=n?menorahLux(n,'lb'):menorahSVG('bp',n);if(hf)hf.innerHTML=n?menorahLux(n,'lf'):'';
+  const a=$('#hGate'),b=$('#hBp'),hf=$('#hFoot');if(a)a.innerHTML=n?menorahLux(n,'lx')+cap:'';if(b)b.innerHTML=n?menorahLux(n,'lb'):'';if(hf)hf.innerHTML=n?menorahLux(n,'lf'):'';
   document.body.classList.toggle('han',n>0);const pl=$('#hPill');
   if(pl)pl.innerHTML=n?`${DREIDEL}<b>חג אורים שמח</b><span class="hdots" aria-hidden="true">${Array.from({length:9},(_,i)=>i===4?'<i class="sh on"></i>':`<i class="${hanLit(i,n)?'on':''}"></i>`).join('')}</span><span class="hn">נר ${ord[n-1]}</span>`:'';
   hanFx(n>0)}
@@ -3223,7 +3240,10 @@ function hanFx(on){const cv=$('#hanFx');if(!cv)return;if(matchMedia('(prefers-re
       ctx.globalAlpha=al*.85;ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,q.r*4,0,6.29);ctx.fill()}
     ctx.globalAlpha=1};
   HFX.raf=requestAnimationFrame(step)}
-hanRender();setInterval(hanRender,60000);setInterval(hanHi,2500);
+hanRender();setInterval(hanRender,60000);
+/* glitch layer: two tinted copies of the plan, sliced and shifted for a few frames at a time */
+(function(){const bp=document.querySelector('.bp'),gl=document.getElementById('gl');if(!bp||!gl)return;for(const c of['gc','ga','gb']){const k=bp.cloneNode(true);k.querySelector('defs')?.remove();if(c!=='gc')k.querySelectorAll('rect[width="1600"][height="1000"]').forEach(r=>r.remove());k.removeAttribute('class');k.classList.add(c);gl.appendChild(k)}})();
+setInterval(hanHi,2500);
 /* ---------- notifications: comments + anything new in the tabs ---------- */
 const NT={list:[],open:false,prev:0,ready:false};
 const NT_IC={dm:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>',c:'<path d="M4 5h16v11H9l-5 4z"/>',r:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',e:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 8"/>',vid:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',board:'<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/>',film:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',story:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/>',tc:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',p:'<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/>'};
