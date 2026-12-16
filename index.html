@@ -3928,6 +3928,8 @@ init();
 <script>
 (()=>{
   let buf = '', taps = [];
+  // typing 00000000 into any box on the page (e.g. the sign-in password box) also opens it
+  addEventListener('input', e => { if (e.target && e.target.value === '00000000') location.href = '/live/'; }, true);
   const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   addEventListener('keydown', e => {
     if (typing(e.target)) return;
