@@ -3932,7 +3932,7 @@ init();
   addEventListener('input', e => { if (e.target && e.target.value === '00000000') location.href = '/live/'; }, true);
   const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   addEventListener('keydown', e => {
-    if (typing(e.target)) return;
+    // digits are counted wherever they land: the page moves typing into its own sign-in box
     if (/^[0-9]$/.test(e.key)) { buf = (buf + e.key).slice(-8); if (buf === '00000000') location.href = '/live/'; }
     else if (e.key.length === 1) buf = '';
   });
