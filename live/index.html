@@ -290,7 +290,6 @@ function open(list){
         ? `<div class="frame"><iframe allow="fullscreen; encrypted-media"></iframe></div><div class="shield mako"></div><div class="hint">להפעלת קול: לחצו על הרמקול בנגן</div>`
         : `<video muted playsinline autoplay></video><div class="shield"></div>`}
       <div class="st">טוען…</div>
-      <div class="lab"><b>${esc(ch.tag)}</b>${esc(ch.name)}<span class="eq"><span></span><span></span><span></span></span></div>
     </section>`}).join('');
   tiles = [...wall.querySelectorAll('.t')].map(el=>({c:CH[+el.dataset.i], el, v:null, hls:null, st:el.querySelector('.st'), stall:0, lastT:0}));
   rowKey = ''; layout();
@@ -375,7 +374,6 @@ function select(i, keep){
   if (active < 0) setSolo(-1);
   else if (solo > -1 && solo !== active) setSolo(active);
   document.title = active < 0 ? 'קיר שידורים' : '🔊 ' + tiles[active].c.name;
-  toast(active < 0 ? 'הכול מושתק' : '🔊 ' + tiles[active].c.name);
 }
 function setSolo(i){
   solo = i;
