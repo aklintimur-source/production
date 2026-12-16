@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קיר שידורים</title>
+<meta name="claude:search" content="A full-screen multiview wall of Arabic, Middle East and international English news channels. A code screen, then four picks: Israeli, Arabic, and two world sets; tiles fill the whole screen and clicking one gives it the sound.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eef1f5;--dim:#8a94a3;--acc:#ff3d3d;--acc2:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:14px/1.4 Heebo,system-ui,sans-serif;overflow:hidden;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<!-- code gate -->
+<style>
+#gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#05070a}
+#gate[hidden]{display:none}
+#gate h2{margin:0;font-size:22px;font-weight:700;color:var(--dim)}
+#code{width:300px;height:60px;text-align:center;font:800 30px Heebo,sans-serif;letter-spacing:14px;padding-left:14px;border-radius:12px;
+  border:1px solid #2a313c;background:#0d1117;color:var(--ink);outline:none}
+#code:focus{border-color:#55606f}
+#gate.bad #code{border-color:var(--acc);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+<section id="gate">
+  <h2>קוד גישה</h2>
+  <input id="code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="קוד גישה" autofocus>
+</section>
+
+<!-- home -->
+<style>
+#home{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(24px,5vh,56px);
+  background:radial-gradient(ellipse at 50% 40%,#141a24 0%,#05070a 70%);z-index:50}
+#home h1{margin:0;font-size:clamp(30px,4vw,52px);font-weight:800;line-height:1.05;letter-spacing:-.5px}
+#home .row{display:flex;gap:clamp(20px,4vw,64px);flex-wrap:wrap;justify-content:center}
+.pick{width:clamp(200px,21vw,330px);background:none;border:0;padding:0;color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.pick .art{aspect-ratio:4/3;display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#0d1117;
+  box-shadow:0 0 0 1px #ffffff14,0 20px 50px #0008;transition:transform .2s,box-shadow .2s}
+.pick:hover .art,.pick:focus-visible .art{transform:translateY(-4px) scale(1.02);box-shadow:0 0 0 3px var(--acc),0 24px 60px #000a}
+.pick:focus-visible{outline:none}
+.pick svg{width:100%;height:100%;display:block}
+.pick strong{display:block;margin-top:16px;font-size:clamp(20px,2vw,28px);font-weight:800}
+.pick span{color:var(--dim);font-size:15px}
+#home p{margin:0;color:var(--dim);font-size:13px}
+#home[hidden]{display:none}
+</style>
+<section id="home">
+  <h1>קיר שידורים</h1>
+  <div class="row">
+    <button class="pick" data-set="il">
+      <div class="art">
+        <svg viewBox="0 0 220 160" aria-label="דגל ישראל">
+          <rect width="220" height="160" fill="#fff"/>
+          <rect y="15" width="220" height="25" fill="#0038b8"/>
+          <rect y="120" width="220" height="25" fill="#0038b8"/>
+          <g fill="none" stroke="#0038b8" stroke-width="5.5">
+            <polygon points="110,52 134,93 86,93"/>
+            <polygon points="110,108 86,67 134,67"/>
+          </g>
+        </svg>
+      </div>
+      <strong>ישראל</strong><span data-n="il"></span>
+    </button>
+    <button class="pick" data-set="w1">
+      <div class="art" style="background:#06101f">
+        <svg viewBox="0 0 220 160" aria-label="כדור הארץ">
+          <defs>
+            <radialGradient id="sea" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#3c8ce0"/><stop offset=".7" stop-color="#1450a0"/><stop offset="1" stop-color="#0a2c5e"/></radialGradient>
+            <clipPath id="ball"><circle cx="110" cy="80" r="60"/></clipPath>
+          </defs>
+          <circle cx="110" cy="80" r="66" fill="#3c8ce0" opacity=".15"/>
+          <circle cx="110" cy="80" r="60" fill="url(#sea)"/>
+          <g clip-path="url(#ball)" fill="#4caf6a">
+            <path d="M62 44c10-8 24-10 32-4 6 5 2 12-4 14-7 2-6 9-1 13 6 5 2 13-6 13-6 0-8 7-4 13 3 6-2 12-9 9-9-5-14-18-15-30-1-10 1-21 7-28z"/>
+            <path d="M118 30c12-4 27-1 36 7 6 6 1 12-6 11-6-1-10 4-6 9 4 6 13 5 18 11 6 7 2 18-6 20-6 1-8 7-6 13 2 7-4 12-10 9-7-4-8-13-13-18-5-5-13-3-15-10-2-6 4-10 3-16-1-7-9-9-8-16 1-8 6-15 13-20z"/>
+            <path d="M150 104c7-2 15 2 17 8 1 6-5 10-11 9-7-1-12-11-6-17z"/>
+          </g>
+          <g clip-path="url(#ball)" fill="none" stroke="#ffffff30" stroke-width="1">
+            <ellipse cx="110" cy="80" rx="60" ry="20"/><ellipse cx="110" cy="80" rx="60" ry="42"/>
+            <ellipse cx="110" cy="80" rx="22" ry="60"/><ellipse cx="110" cy="80" rx="44" ry="60"/>
+            <line x1="50" y1="80" x2="170" y2="80"/><line x1="110" y1="20" x2="110" y2="140"/>
+          </g>
+          <circle cx="110" cy="80" r="60" fill="none" stroke="#ffffff40" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <strong>העולם</strong><span data-n="w1"></span>
+    </button>
+    <button class="pick" data-set="ar">
+      <div class="art" style="background:#0b2a2a">
+        <svg viewBox="0 0 220 160" aria-label="ערבית">
+          <rect width="220" height="160" fill="#0b2a2a"/>
+          <circle cx="110" cy="80" r="58" fill="none" stroke="#d9b45a" stroke-width="2" opacity=".6"/>
+          <circle cx="110" cy="80" r="48" fill="none" stroke="#d9b45a" stroke-width="1" opacity=".35"/>
+          <text x="110" y="98" text-anchor="middle" font-size="52" font-weight="700" fill="#f3e3b5" font-family="Tahoma,'Segoe UI',Arial,sans-serif">عربي</text>
+        </svg>
+      </div>
+      <strong>ערבית</strong><span data-n="ar"></span>
+    </button>
+    <button class="pick" data-set="w2">
+      <div class="art" style="background:#0b2a2a">
+        <svg viewBox="0 0 220 160" aria-label="כדור הארץ">
+          <defs>
+            <radialGradient id="sea2" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#3c8ce0"/><stop offset=".7" stop-color="#1450a0"/><stop offset="1" stop-color="#0a2c5e"/></radialGradient>
+            <clipPath id="ball2"><circle cx="110" cy="80" r="60"/></clipPath>
+          </defs>
+          <circle cx="110" cy="80" r="66" fill="#3c8ce0" opacity=".15"/>
+          <circle cx="110" cy="80" r="60" fill="url(#sea2)"/>
+          <g clip-path="url(#ball2)" fill="#d9b45a">
+            <path d="M62 44c10-8 24-10 32-4 6 5 2 12-4 14-7 2-6 9-1 13 6 5 2 13-6 13-6 0-8 7-4 13 3 6-2 12-9 9-9-5-14-18-15-30-1-10 1-21 7-28z"/>
+            <path d="M118 30c12-4 27-1 36 7 6 6 1 12-6 11-6-1-10 4-6 9 4 6 13 5 18 11 6 7 2 18-6 20-6 1-8 7-6 13 2 7-4 12-10 9-7-4-8-13-13-18-5-5-13-3-15-10-2-6 4-10 3-16-1-7-9-9-8-16 1-8 6-15 13-20z"/>
+            <path d="M150 104c7-2 15 2 17 8 1 6-5 10-11 9-7-1-12-11-6-17z"/>
+          </g>
+          <g clip-path="url(#ball2)" fill="none" stroke="#ffffff30" stroke-width="1">
+            <ellipse cx="110" cy="80" rx="60" ry="20"/><ellipse cx="110" cy="80" rx="60" ry="42"/>
+            <ellipse cx="110" cy="80" rx="22" ry="60"/><ellipse cx="110" cy="80" rx="44" ry="60"/>
+            <line x1="50" y1="80" x2="170" y2="80"/><line x1="110" y1="20" x2="110" y2="140"/>
+          </g>
+          <circle cx="110" cy="80" r="60" fill="none" stroke="#ffffff40" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <strong>העולם 2</strong><span data-n="w2"></span>
+    </button>
+  </div>
+  <p>לחיצה על ערוץ — קול · לחיצה כפולה — ערוץ על כל המסך · ‎H‎ — חזרה למסך הזה</p>
+</section>
+
+<!-- wall -->
+<style>
+#wall{position:fixed;inset:0;display:flex;flex-direction:column;gap:2px;background:#000}
+#wall .r{flex:1;display:flex;gap:2px;min-height:0}
+#wall.g7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+#wall[hidden]{display:none}
+#wall,#wall *,#hb{cursor:none!important}
+.t{position:relative;flex:1;background:#000;overflow:hidden}
+.t::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border:1px solid #ffffff0d}
+/* the tile under the (hidden) mouse gets a white frame; the one with sound stays red */
+.t:hover::after{border:3px solid #ffffffd9}
+.t.act:hover::after{border-color:var(--acc);box-shadow:inset 0 0 0 3px #ffffffd9,inset 0 0 24px #ff3d3d40}
+.t.act::after{border:3px solid var(--acc);box-shadow:inset 0 0 24px #ff3d3d40}
+.t.solo{position:fixed;inset:0;z-index:20}
+.t video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.t .frame{position:absolute;inset:0;overflow:hidden;background:#000}
+.t .frame iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+.t .shield{position:absolute;inset:0;z-index:3}
+.t.act .shield.mako{display:none}
+.lab{position:absolute;bottom:6px;right:6px;z-index:4;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 6px;
+  background:#000000b0;font-weight:700;font-size:13px;pointer-events:none;border-radius:3px}
+.lab b{min-width:24px;height:19px;padding:0 4px;display:grid;place-items:center;background:#ffffff1f;font-size:11px;font-weight:800;border-radius:2px}
+.t.act .lab b{background:var(--acc);color:#fff}
+.lab .eq{display:none;gap:2px;align-items:flex-end;height:12px}
+.t.act .lab .eq{display:flex}
+.eq span{width:3px;background:var(--acc2);animation:eq .9s infinite ease-in-out}
+.eq span:nth-child(2){animation-delay:.2s}.eq span:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.st{position:absolute;inset:0;display:grid;place-items:center;z-index:2;color:var(--dim);font-size:13px;pointer-events:none;background:radial-gradient(#11151b,#000)}
+.st[hidden]{display:none}
+.hint{position:absolute;top:8px;right:8px;z-index:4;padding:4px 9px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:none;pointer-events:none;border-radius:3px}
+.t.act .hint{display:block}
+/* home button: shows only when the mouse reaches the top corner */
+#hb{position:fixed;top:10px;right:10px;z-index:40;width:42px;height:42px;border-radius:50%;border:0;background:#000c;color:#fff;
+  font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;display:grid;place-items:center}
+#hb.show{opacity:1;pointer-events:auto}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:45;padding:7px 16px;border-radius:20px;background:#000d;
+  font-weight:700;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+<main id="wall" hidden></main>
+<button id="hb">⌂</button>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script>
+{
+const CH = [
+  // Israel
+  {g:'il w1', tag:'11', name:'כאן 11',          type:'hls',  src:'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8'},
+  {g:'il w1', tag:'12', name:'קשת 12',          type:'mako', src:'https://www.mako.co.il/mako-vod-live-tv/VOD-6540b8dcb64fd31006.htm'},
+  {g:'il w1', tag:'13', name:'רשת 13',          type:'hls',  src:'https://d198ztbnlup2iq.cloudfront.net/out/v1/850e31c0e6fa4d94a44d6ccd63e4b400/index.m3u8'},
+  {g:'il w1', tag:'14', name:'עכשיו 14',        type:'hls',  src:'https://r.il.cdn-redge.media/livehls/oil/ch14/live/ch14/live.livx/playlist.m3u8'},
+  {g:'il w1', tag:'15', name:'i24NEWS',         type:'hls',  src:'https://i24newshebrew-cdn.encoders.immergo.tv/master.m3u8'},
+  {g:'il w1', tag:'16', name:'ערוץ 16',         type:'hls',  src:'https://ch16israelb-cdn.encoders.immergo.tv/master.m3u8'},
+  {g:'il w1', tag:'99', name:'ערוץ הכנסת',      type:'hls',  src:'https://kneset.gostreaming.tv/p2-kneset/_definst_/myStream/playlist.m3u8'},
+  // world
+  {g:'w1', tag:'EN', name:'Al Jazeera English',    type:'hls',  src:'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8'},
+  {g:'w1', tag:'EN', name:'CBS News 24/7',         type:'hls',  src:'https://cbsn-us.cbsnstream.cbsnews.com/out/v1/55a8648e8f134e82a470f83d562deeca/master.m3u8'},
+  {g:'w1', tag:'EN', name:'ABC News Live',         type:'hls',  src:'https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8'},
+  {g:'w1', tag:'EN', name:'DW News',               type:'hls',  src:'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'},
+  {g:'w1', tag:'EN', name:'i24NEWS English',       type:'hls',  src:'https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8'},
+  {g:'w1', tag:'RT', name:'RT News',               type:'hls',  src:'https://rt-glb.rttv.com/live/rtnews/playlist.m3u8'},
+  {g:'w1', tag:'AR', name:'אל-מיאדין',             type:'hls',  src:'https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8'},
+  {g:'w1', tag:'AR', name:'אל-ערביה',              type:'hls',  src:'https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8'},
+  {g:'w1', tag:'AR', name:'אל-חדת׳',               type:'hls',  src:'https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8'},
+// Arabic
+  {g:'ar w2', tag:'AR', name:'الجزيرة',            type:'hls', src:'https://live-hls-apps-aja-fa.getaj.net/AJA/index.m3u8'},
+  {g:'ar w2', tag:'AR', name:'الجزيرة مباشر',      type:'hls', src:'https://live-hls-apps-ajm-fa.getaj.net/AJM/index.m3u8'},
+  {g:'ar w2', tag:'AR', name:'سكاي نيوز عربية',    type:'hls', src:'https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8'},
+  {g:'ar w2', tag:'AR', name:'BBC عربي',           type:'hls', src:'https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_arabic_tv/t=3840/v=pv14/b=5070016/main.m3u8'},
+  {g:'ar w2', tag:'AR', name:'فرانس 24 عربي',      type:'hls', src:'https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8'},
+  {g:'ar w2', tag:'AR', name:'DW عربية',           type:'hls', src:'https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8'},
+  {g:'ar w2', tag:'AR', name:'TRT عربي',           type:'hls', src:'https://tv-trtarabi.medya.trt.com.tr/master.m3u8'},
+  {g:'ar w2', tag:'AR', name:'RT Arabic',          type:'hls', src:'https://rt-arb.rttv.com/live/rtarab/playlist.m3u8'},
+  {g:'ar w2', tag:'AR', name:'i24NEWS عربي',       type:'hls', src:'https://i24newsarabic-cdn.encoders.immergo.tv/master.m3u8'},
+  {g:'ar w2', tag:'AR', name:'الغد',               type:'hls', src:'https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8'},
+  // world
+  {g:'w2', tag:'FA', name:'Iran International',       type:'hls', src:'https://dev-live.livetvstream.co.uk/LS-63503-4/index.m3u8'},
+  {g:'w2', tag:'EN', name:'TRT World',                type:'hls', src:'https://tv-trtworld.medya.trt.com.tr/master.m3u8'},
+  {g:'w2', tag:'EN', name:'Bloomberg',                type:'hls', src:'https://www.bloomberg.com/media-manifest/streams/phoenix-us.m3u8'},
+  {g:'w2', tag:'EN', name:'NDTV 24x7',                type:'hls', src:'https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678/ndtv24x7/master.m3u8'},
+  {g:'w2', tag:'EN', name:'CNA',                      type:'hls', src:'https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8'},
+  {g:'w2', tag:'EN', name:'WION',                     type:'hls', src:'https://d7x8z4yuq42qn.cloudfront.net/index_7.m3u8'}
+];
+// Mako page opened 640px wide: its player fills the width at this box
+const MAKO = {w:640, h:800, x:10, y:81, cw:630, ch:354};
+const KEYS = ['1','2','3','4','5','6','7','8','9','0'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem('lw_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+               set(k,v){try{localStorage.setItem('lw_'+k,JSON.stringify(v))}catch(e){}}};
+const inSet = s => CH.filter(c=>c.g.split(' ').includes(s));
+document.querySelectorAll('[data-n]').forEach(el=>{ el.textContent = inSet(el.dataset.n).length + ' ערוצים'; });
+
+
+/* ---------- code gate (keeps casual visitors out; not real security) ---------- */
+const HASH = '7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c';
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let okd = false; try { okd = sessionStorage.getItem('lw_ok') === '1'; } catch(e){}
+if (okd) $('gate').hidden = true; else $('home').hidden = true;
+$('code').addEventListener('input', async e=>{
+  const v = e.target.value.replace(/\D/g,'').slice(0,8); e.target.value = v;
+  if (v.length < 8) { $('gate').classList.remove('bad'); return; }
+  if (await sha(v) === HASH) { try { sessionStorage.setItem('lw_ok','1'); } catch(err){} $('gate').hidden = true; $('home').hidden = false; }
+  else { $('gate').classList.add('bad'); setTimeout(()=>{ e.target.value=''; $('gate').classList.remove('bad'); }, 500); }
+});
+
+let tiles = [], active = -1, solo = -1, vol = store.get('vol', 1);
+const wall = $('wall');
+
+/* rows that fill the screen: pick the row count that keeps tiles closest to 16:9 */
+function rowsFor(n){
+  const W = innerWidth, H = innerHeight; let best = null;
+  for (let r = 1; r <= n; r++){
+    const base = Math.floor(n/r), extra = n % r, counts = [];
+    for (let i = 0; i < r; i++) counts.push(base + (i < extra ? 1 : 0));
+    const score = counts.reduce((s,c)=> s + Math.abs(Math.log((W/c)/(H/r)/(16/9))), 0) / r;
+    if (!best || score < best.score) best = {score, counts};
+  }
+  return best.counts;
+}
+
+/* ---------- build / tear down ---------- */
+let rowKey = '';
+// preset grids where big (2x2) and small tiles fill a 4x4 grid exactly, every tile 16:9
+const PRESET = {
+  7:  ['1/1/3/3','1/3/3/5','3/1/5/3','3/3/4/4','3/4/4/5','4/3/5/4','4/4/5/5'],
+  10: ['1/1/3/3','1/3/3/5','3/1/4/2','3/2/4/3','3/3/4/4','3/4/4/5','4/1/5/2','4/2/5/3','4/3/5/4','4/4/5/5']
+};
+function layout(){
+  const P = PRESET[tiles.length];
+  if (P) {
+    if (rowKey === 'p') return;
+    rowKey = 'p'; wall.classList.add('g7');
+    tiles.forEach((t,i)=>{ t.el.style.gridArea = P[i]; });
+    wall.replaceChildren(...tiles.map(t=>t.el));
+    requestAnimationFrame(fitAll); return;
+  }
+  wall.classList.remove('g7');
+  const counts = rowsFor(tiles.length), key = counts.join(',');
+  if (key === rowKey) return;            // regroup only when the row split changes
+  rowKey = key; let k = 0;
+  const rows = counts.map(c=>{ const r = document.createElement('div'); r.className = 'r';
+    tiles.slice(k, k += c).forEach(t=>r.appendChild(t.el)); return r; });
+  wall.replaceChildren(...rows);
+  requestAnimationFrame(fitAll);
+}
+function open(list){
+  stopAll();
+  wall.innerHTML = list.map(ch=>{
+    const i = CH.indexOf(ch);
+    return `<section class="t" data-i="${i}">
+      ${ch.type==='mako'
+        ? `<div class="frame"><iframe allow="fullscreen; encrypted-media"></iframe></div><div class="shield mako"></div><div class="hint">להפעלת קול: לחצו על הרמקול בנגן</div>`
+        : `<video muted playsinline autoplay></video><div class="shield"></div>`}
+      <div class="st">טוען…</div>
+      <div class="lab"><b>${esc(ch.tag)}</b>${esc(ch.name)}<span class="eq"><span></span><span></span><span></span></span></div>
+    </section>`}).join('');
+  tiles = [...wall.querySelectorAll('.t')].map(el=>({c:CH[+el.dataset.i], el, v:null, hls:null, st:el.querySelector('.st'), stall:0, lastT:0}));
+  rowKey = ''; layout();
+  tiles.forEach((t,i)=>{
+    t.el.addEventListener('click', ()=>select(i));
+    t.el.addEventListener('dblclick', ()=>{ select(i, true); setSolo(solo === i ? -1 : i); });
+    t.c.type === 'mako' ? loadMako(t) : startHls(t);
+  });
+  active = -1; solo = -1;
+  $('home').hidden = true; wall.hidden = false;
+}
+function stopAll(){
+  tiles.forEach(t=>{ if (t.hls) t.hls.destroy(); if (t.v) { t.v.removeAttribute('src'); t.v.load(); } });
+  tiles = []; wall.innerHTML = ''; rowKey = '';
+}
+function goHome(){
+  stopAll(); wall.hidden = true; $('home').hidden = false; active = -1; solo = -1;
+  document.title = 'קיר שידורים';
+}
+
+/* ---------- HLS ---------- */
+function startHls(t){
+  const v = t.v = t.el.querySelector('video');
+  if (t.hls) { t.hls.destroy(); t.hls = null; }
+  const show = m => { t.st.textContent = m; t.st.hidden = !m; };
+  show('טוען…');
+  v.muted = tiles.indexOf(t) !== active; v.volume = vol;
+  if (window.Hls && Hls.isSupported()) {
+    const h = t.hls = new Hls({capLevelToPlayerSize:true, liveSyncDurationCount:3, maxBufferLength:12, backBufferLength:10});
+    h.on(Hls.Events.ERROR, (e,d)=>{
+      if (!d.fatal) return;
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR) { h.recoverMediaError(); return; }
+      show('השידור לא זמין — מנסה שוב…'); setTimeout(()=>{ if (tiles.includes(t)) startHls(t); }, 8000);
+    });
+    h.loadSource(t.c.src); h.attachMedia(v);
+  } else if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = t.c.src; }
+  else { show('הדפדפן לא תומך בשידור'); return; }
+  v.onplaying = () => show('');
+  v.play().catch(()=>{});
+}
+setInterval(()=>{
+  tiles.forEach(t=>{
+    if (!t.v) return;
+    if (t.v.currentTime === t.lastT && !t.v.paused) { if (++t.stall >= 4) { t.stall = 0; startHls(t); } }
+    else t.stall = 0;
+    t.lastT = t.v.currentTime;
+    if (t.v.paused && t.hls) t.v.play().catch(()=>{});
+    if (t.hls && t.hls.liveSyncPosition && t.v.currentTime < t.hls.liveSyncPosition - 20) t.v.currentTime = t.hls.liveSyncPosition;
+  });
+}, 4000);
+
+/* ---------- Mako (channel 12): plays muted by itself; sound is switched on inside its player,
+   and leaving the channel reloads it to make it silent again ---------- */
+function loadMako(t){
+  const f = t.el.querySelector('iframe');
+  t.st.textContent = 'טוען…'; t.st.hidden = false;
+  f.onload = () => { if (f.src.startsWith('http')) setTimeout(()=>{ t.st.hidden = true; }, 1500); };
+  f.src = 'about:blank';
+  setTimeout(()=>{ f.src = t.c.src; }, 60);
+  fitMako(t);
+}
+function fitMako(t){
+  const f = t.el.querySelector('iframe'), r = t.el.getBoundingClientRect();
+  if (!f || !r.width) return;
+  const s = Math.max(r.width / MAKO.cw, r.height / MAKO.ch);
+  f.style.width = MAKO.w + 'px'; f.style.height = MAKO.h + 'px';
+  const ox = (r.width - MAKO.cw*s)/2, oy = (r.height - MAKO.ch*s)/2;
+  f.style.transform = `translate(${ox - MAKO.x*s}px, ${oy - MAKO.y*s}px) scale(${s})`;
+}
+const fitAll = () => tiles.forEach(t=>{ if (t.c.type==='mako') fitMako(t); });
+
+/* ---------- sound ---------- */
+function select(i, keep){
+  const prev = active;
+  active = (i === active && !keep) ? -1 : i;
+  tiles.forEach((t,k)=>{
+    const on = k === active;
+    t.el.classList.toggle('act', on);
+    if (t.v) { t.v.muted = !on; t.v.volume = vol; if (on) t.v.play().catch(()=>{}); }
+  });
+  if (prev > -1 && prev !== active && tiles[prev] && tiles[prev].c.type === 'mako') loadMako(tiles[prev]);
+  if (active < 0) setSolo(-1);
+  else if (solo > -1 && solo !== active) setSolo(active);
+  document.title = active < 0 ? 'קיר שידורים' : '🔊 ' + tiles[active].c.name;
+  toast(active < 0 ? 'הכול מושתק' : '🔊 ' + tiles[active].c.name);
+}
+function setSolo(i){
+  solo = i;
+  tiles.forEach((t,k)=>t.el.classList.toggle('solo', k === solo));
+  requestAnimationFrame(fitAll);
+}
+
+/* ---------- small helpers ---------- */
+let toastT;
+function toast(m){ const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove('show'), 1200); }
+const goFull = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); };
+const toggleFull = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{}); };
+
+document.querySelectorAll('[data-set]').forEach(b=>{ b.onclick = () => { goFull(); open(inSet(b.dataset.set)); }; });
+$('hb').onclick = goHome;
+
+document.addEventListener('mousemove', e=>{ $('hb').classList.toggle('show', !wall.hidden && e.clientX > innerWidth - 90 && e.clientY < 90); });
+
+document.addEventListener('keydown', e=>{
+  if (wall.hidden) return;
+  const k = e.key.toLowerCase(), ki = KEYS.indexOf(k);
+  if (ki > -1 && ki < tiles.length) select(ki);
+  else if (k === 'm' || k === 'צ') { if (active > -1) select(active); }
+  else if (k === 'f' || k === 'כ') toggleFull();
+  else if (k === 'h' || k === 'י') goHome();
+  else if (k === 'escape' && solo > -1) setSolo(-1);
+  else if (k === 'arrowup' || k === 'arrowdown') {
+    vol = Math.min(1, Math.max(0, +(vol + (k === 'arrowup' ? .1 : -.1)).toFixed(2))); store.set('vol', vol);
+    tiles.forEach(t=>{ if (t.v) t.v.volume = vol; }); toast('עוצמה ' + Math.round(vol*100) + '%');
+  }
+  else if (k === 'arrowleft' || k === 'arrowright') {
+    const d = k === 'arrowleft' ? 1 : -1;   // RTL: left = next
+    select(((active < 0 ? (d>0?-1:0) : active) + d + tiles.length) % tiles.length, true);
+  } else return;
+  e.preventDefault();
+});
+
+new ResizeObserver(()=>{ if (tiles.length) layout(); fitAll(); }).observe(wall);
+}
+</script>
+</body>
+</html>
