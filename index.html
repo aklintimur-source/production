@@ -3923,5 +3923,23 @@ S.cur=null;
 init();
 }
 </script>
+<!-- Hidden entrance to /live/: type 00000000 anywhere on the page (not inside a text field),
+     or tap an empty spot 7 times quickly on a phone. Nothing is shown on the page. -->
+<script>
+(()=>{
+  let buf = '', taps = [];
+  const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  addEventListener('keydown', e => {
+    if (typing(e.target)) return;
+    if (/^[0-9]$/.test(e.key)) { buf = (buf + e.key).slice(-8); if (buf === '00000000') location.href = '/live/'; }
+    else if (e.key.length === 1) buf = '';
+  });
+  addEventListener('touchend', e => {
+    if (e.target.closest && e.target.closest('a,button,input,textarea,select,label,[role=button],[onclick]')) { taps = []; return; }
+    const now = Date.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+    if (taps.length >= 7) location.href = '/live/';
+  }, {passive:true});
+})();
+</script>
 </body>
 </html>
