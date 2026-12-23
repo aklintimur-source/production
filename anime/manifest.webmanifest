@@ -1,0 +1,22 @@
+{
+  "name": "אנימה בכנסת",
+  "short_name": "אנימה בכנסת",
+  "description": "ה־HUB של אנימה בכנסת",
+  "lang": "he",
+  "dir": "rtl",
+  "id": "/anime/",
+  "start_url": "/anime/",
+  "scope": "/anime/",
+  "display": "standalone",
+  "background_color": "#0b0d13",
+  "theme_color": "#0b0d13",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "share_target": { "action": "/anime/", "method": "GET", "params": { "title": "t", "text": "x", "url": "u" } },
+  "shortcuts": [
+    { "name": "תיבה", "url": "/anime/#/inbox" },
+    { "name": "פרויקטים", "url": "/anime/#/projects" },
+    { "name": "משימות", "url": "/anime/#/tasks" }
+  ]
+}
