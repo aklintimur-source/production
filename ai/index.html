@@ -66,11 +66,23 @@ h2 svg{width:18px;height:18px}
 [data-look=black] .when{grid-row:span 2}
 header .cash{width:auto;padding:0 10px;font-size:15px;font-weight:600}
 .cash[aria-pressed=true]{color:var(--act)}
-#money{padding:4px 12px 14px}
-#money p{margin:0;padding:0 8px;color:var(--soft);font-size:15px}
+.cashing{display:grid;grid-template:auto 1fr/minmax(0,1fr)}
+.cashing :is(#list,#money){grid-area:2/1}
+.cashing #list{filter:blur(2.5px);opacity:.6}
+.cashing .item{animation:none}
+#money{z-index:1;display:grid;place-items:center;padding:16px}
+.card{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;width:290px;min-height:290px;padding:20px 16px;text-align:center;border:1px solid var(--act);border-radius:18px;background:var(--panel),var(--field);box-shadow:0 18px 50px #000c,0 0 34px color-mix(in srgb,var(--act) 28%,#0000)}
+.card.more{width:100%}
+.card h2{justify-content:center;padding:0}
+.card h2::after{display:none}
+.card .x{position:absolute;top:4px;left:4px;width:44px;height:44px;font-size:22px;color:var(--soft)}
+.card .x:hover{color:var(--ink)}
+.card .go{min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.card .go:hover{border-color:var(--act)}
+#money p{margin:0;color:var(--soft);font-size:15px}
 #money .sum{color:var(--ink);font-size:17px}
-#money .sum b{font:600 38px/1.25 var(--num);color:var(--time);margin-inline-end:8px}
-#money ul{list-style:none;margin:12px 0;padding:0}
+#money .sum b{font:600 38px/1.25 var(--num);color:var(--time);display:block}
+#money ul{list-style:none;margin:10px 0 0;padding:0}
 #money li button,#money .split{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 8px;border-top:1px solid var(--line);text-align:start}
 #money li button:hover{background:#ffffff0d}
 #money .split{font-weight:600}
@@ -164,7 +176,7 @@ const WARN='<svg class="warn" viewBox="0 0 28 26" role="img" aria-label="מתק�
 const REF='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.500M20 4v7h-7"/></svg>';
 const COINS='<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.500 6v12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/></svg>';
 const CASE='<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>';
-let money=false,upd=null,rows=[],sb=null,loaded=false,editing=null,undo=null,timer,shown='';
+let money=false,more=false,upd=null,rows=[],sb=null,loaded=false,editing=null,undo=null,timer,shown='';
 
 let pip=null;
 const setLook=l=>{root.dataset.look=l;if(pip)pip.document.documentElement.dataset.look=l;store.set('look',l)};
@@ -204,8 +216,9 @@ function draw(){
 }
 function view(){
   const open=editing!==null||upd!==null;
-  if(!loaded)return;$('form').hidden=editing===null;$('upd').hidden=upd===null;$('money').hidden=open||!money||!rows.length;$('list').hidden=open||money||!rows.length;$('msg').hidden=open||rows.length>0;
-  $('cash').setAttribute('aria-pressed',money);if(money)drawMoney();
+  if(!loaded)return;$('form').hidden=editing===null;$('upd').hidden=upd===null;$('money').hidden=open||!money||!rows.length;$('list').hidden=open||!rows.length;$('msg').hidden=open||rows.length>0;
+  $('cash').setAttribute('aria-pressed',money);
+  const cover=!$('money').hidden;$('list').inert=cover;$('list').parentElement.classList.toggle('cashing',cover);if(cover)drawMoney();
   if(loaded&&!rows.length)$('msg').textContent='אין עדיין משתמשים. לחיצה על + תוסיף את הראשון.';
 }
 // subscription cost; each currency is summed on its own, yearly plans count as a twelfth per month
@@ -214,12 +227,18 @@ function drawMoney(){
   const m=a=>a.cycle==='year'?a.price/12:+a.price,paid=rows.filter(a=>+a.price>0),cs=[...new Set(paid.map(a=>a.cur))];
   const tot=(l,k)=>cs.map(c=>[c,l.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0)*k]).filter(x=>x[1]>0).map(x=>f(...x)).join(' + ')||'0';
   const work=a=>a.group==='work',miss=rows.length-paid.length;
-  $('money').innerHTML='<h2>עלות המנויים</h2>'+(paid.length?cs.map(c=>'<p class="sum"><b>'+f(c,paid.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0))+'</b>לחודש</p>').join('')+'<p>'+tot(paid,12)+' לשנה</p>':'<p>עוד לא הוזנו מחירים. לחיצה על משתמש מוסיפה מחיר.</p>')
-  +'<ul>'+[[false,'אישי'],[true,'ערוץ 2000']].map(([w,t])=>{const l=rows.filter(a=>work(a)===w).sort((a,b)=>a.name.localeCompare(b.name));return l.length?'<li class="split"><span>'+t+'</span><span>'+(tot(l.filter(a=>+a.price>0),1)+' <small>לחודש</small>').replace(/^0 .*/,'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+f(a.cur,+a.price)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):''}).join('')+'</ul>'
-  +(miss&&paid.length?'<p class="none">'+(miss===1?'משתמש אחד בלי מחיר לא נכלל בסכום':miss+' משתמשים בלי מחיר לא נכללים בסכום')+'</p>':'');
+  $('money').innerHTML='<div class="card'+(more?' more':'')+'" role="dialog" aria-label="עלות המנויים"><button class="x" data-do="x" aria-label="סגירה">×</button><h2>עלות המנויים</h2>'+(paid.length?cs.map(c=>'<p class="sum"><b>'+f(c,paid.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0))+'</b>לחודש</p>').join('')+'<p>'+tot(paid,12)+' לשנה</p>':'<p>עוד לא הוזנו מחירים.</p>')
+  +'<ul>'+[[false,'אישי'],[true,'ערוץ 2000']].map(([w,t])=>{const l=rows.filter(a=>work(a)===w).sort((a,b)=>a.name.localeCompare(b.name));return l.length?'<li class="split"><span>'+t+'</span><span>'+(tot(l.filter(a=>+a.price>0),1)+' <small>לחודש</small>').replace(/^0 .*/,'')+'</span></li>'+(more?l:[]).map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+f(a.cur,+a.price)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):''}).join('')+'</ul>'
+  +(miss&&paid.length?'<p class="none">'+(miss===1?'משתמש אחד בלי מחיר לא נכלל בסכום':miss+' משתמשים בלי מחיר לא נכללים בסכום')+'</p>':'')+'<button class="go" data-do="more">'+(more?'הסתרת הפירוט':paid.length?'פירוט ומחירים':'הזנת מחירים')+'</button></div>';
 }
-$('cash').onclick=()=>{if(!loaded)return;money=editing!==null||upd!==null||!money;editing=upd=null;view()};
-$('money').onclick=e=>{const b=e.target.closest('button');if(b){open(b.dataset.id);$('price').focus()}};
+$('cash').onclick=()=>{if(!loaded)return;money=editing!==null||upd!==null||!money;more=false;editing=upd=null;view();$('money').querySelector('.x')?.focus()};
+const shut=()=>{money=false;view();$('cash').focus()};
+$('money').onkeydown=e=>{if(e.key==='Escape')shut()};
+$('money').onclick=e=>{const b=e.target.closest('button');
+  if(e.target===e.currentTarget||b?.dataset.do==='x')shut();
+  else if(b?.dataset.do){more=!more;drawMoney();$('money').querySelector('.go').focus()}
+  else if(b){open(b.dataset.id);$('price').focus()}
+};
 function tick(){
   for(const e of $('list').querySelectorAll('.left')){
     const ms=e.dataset.at-Date.now(),t=span(ms);
