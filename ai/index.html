@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>שעון קרדיטים</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#17173f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%234a3fb0%22/%3E%3Cstop offset=%221%22 stop-color=%22%230d0b2e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22256%22 height=%22256%22 rx=%2256%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke-width=%2218%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%22128%22 cy=%22128%22 r=%2272%22 stroke=%22%23fff%22 stroke-opacity=%22.2%22/%3E%3Cpath d=%22M128 56a72 72 0 1 1-62 109%22 stroke=%22%238ff0f5%22/%3E%3Cpath d=%22M128 84v44l28 18%22 stroke=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#c9c8e6;--time:#c9b0ff;--warn:#ffc64d;--line:#8c8cff52;--panel:linear-gradient(165deg,#34368af0,#17173ff5 45%,#12122ff5);--field:#0d0d2b;--act:#8ff0f5;--num:'IBM Plex Mono',ui-monospace,monospace}
+:root[data-look=black]{--soft:#c3c7cc;--time:#7df5c4;--line:#ffffff30;--panel:linear-gradient(170deg,#1a1d23,#0c0e12 30%);--field:#050608;--act:#7df5c4;--num:'IBM Plex Sans Hebrew',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.35 'IBM Plex Sans Hebrew',system-ui,sans-serif;background:#07041d;display:grid;justify-items:center;align-items:safe center;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(142deg,#0000 12%,#4a35c288 20%,#0000 27%,#0000 44%,#2a1a86aa 52%,#7a63ff66 55%,#0000 60%,#0000 76%,#3a27a899 85%,#0000 93%),radial-gradient(90% 60% at 80% 0,#2b1a80,#07041d)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{width:min(400px,calc(100% - 32px));margin:16px 0;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 24px 70px #000a,inset 0 1px #ffffff2e;overflow:hidden}
+header{display:flex;align-items:center;direction:ltr;padding:6px 8px 6px 18px;border-bottom:1px solid var(--line)}
+h1{flex:1;margin:0;font-size:16px;font-weight:600;letter-spacing:.09em}
+header button{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--soft)}
+header button:hover{color:var(--ink);background:#ffffff14}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#list{padding:4px 12px 14px}
+h2{display:flex;align-items:center;gap:8px;margin:0;padding:12px 8px 8px;font-size:15px;font-weight:600}
+h2::after{content:'';flex:1;height:1px;background:var(--line)}
+h2 svg{width:18px;height:18px}
+.item{display:flex;align-items:center;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(100deg,#ffffff0a,#a8a8ff24);transition:border-color .2s}
+.item:hover{border-color:var(--act)}
+.row{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 14px 10px 0;text-align:start;border-radius:12px}
+.ref{flex:none;width:38px;height:44px;display:grid;place-items:center;color:var(--soft);border-radius:10px}
+.ref:hover{color:var(--act)}
+.warn{display:none;width:28px;height:26px;stroke:none}
+.alarm{--time:#fff;--soft:#ffe3e3;--act:#fff;border-color:#ff5a5a;background:#c40d1c;box-shadow:0 0 22px #ff1f35aa;animation:alarm 1s steps(1) infinite}
+.alarm.seen{animation:none}
+.alarm .left{color:#fff;font-weight:600}
+.alarm .stale{color:#fff}
+.alarm .warn{display:block}
+@keyframes alarm{50%{background:#5c0410;box-shadow:none}}
+.name{font-weight:600;font-size:17px;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.when{display:flex;align-items:center;gap:10px;direction:ltr}
+.left{font:600 19px/1.3 var(--num);font-variant-numeric:tabular-nums;color:var(--time);white-space:nowrap;text-shadow:0 0 14px color-mix(in srgb,currentColor 55%,#0000)}
+.date{font-size:14px;color:var(--soft)}
+.clock{color:var(--time);display:none}
+.soon:not(.alarm) :is(.left,.clock){color:var(--warn)}
+.cred{white-space:nowrap;font-size:15px;color:var(--soft);display:flex;gap:6px;align-items:center}
+.cred svg{display:none;width:17px;height:17px;color:var(--time)}
+.stale{color:var(--warn)}
+.bar{direction:ltr;width:164px;height:6px;border-radius:6px;background:#ffffff24;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#a56bff,#83eef7)}
+[data-look=black] .item{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0}
+[data-look=black] .item:not(.alarm){background:none}
+[data-look=black] .item:not(.alarm):hover{background:#ffffff0d}
+[data-look=black] :is(.item:not(.alarm) .clock,.cred svg){display:block}
+[data-look=black] .bar{display:none}
+[data-look=black] .when{gap:8px}
+[data-look=black] .when{grid-row:span 2}
+#msg{margin:0;padding:28px 16px;text-align:center;color:var(--soft)}
+#pin[aria-pressed=true]{color:var(--act)}
+.app body{display:block}
+.app main{width:100%;min-height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+.app header{app-region:drag;-webkit-app-region:drag}
+.app header button{app-region:no-drag;-webkit-app-region:no-drag}
+@media(max-width:359px){.left{font-size:16px}.bar{width:130px}.ref{width:36px}}
+</style>
+<main id="main">
+<header>
+<h1>HIGGSFIELD</h1>
+<button id="look" aria-label="החלפת עיצוב" title="החלפת עיצוב"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 8l7-1M12 12h8.500M12 16l7 1"/></svg></button>
+<button id="add" aria-label="הוספת משתמש" title="הוספת משתמש"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="pin" hidden aria-pressed="false" aria-label="חלון קטן צף" title="חלון קטן צף"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg></button>
+<button id="lock" hidden aria-label="יציאה" title="יציאה"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+</header>
+<style>
+#gate{grid-template-columns:minmax(0,1fr);padding:28px 18px}
+#code{text-align:center;letter-spacing:.4em}
+#gerr{margin:0;min-height:1.4em;text-align:center;color:#ff9c9c;font-size:15px}
+#away{margin:0;color:#c9c8e6;padding:24px;text-align:center}
+</style>
+<form id="gate" hidden><label>קוד העורך<input id="code" type="password" dir="ltr" autocomplete="current-password" required></label>
+<div class="acts"><button type="submit">כניסה</button></div><p id="gerr" role="alert"></p></form>
+<p id="msg">טוען…</p>
+<section id="list" aria-label="משתמשים"></section>
+<style>
+form{padding:12px 18px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+form h2{grid-column:1/-1;padding:0}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.wide{grid-column:1/-1}
+input:not([type=checkbox]),select{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-size:16px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--act)}
+.acts{display:flex;gap:8px}
+.acts button{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line)}
+.acts button:hover{border-color:var(--act)}
+.acts [type=submit]{flex:1;border:0;background:var(--act);color:#07121a;font-weight:600}
+#del{color:#ff9c9c}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;padding:6px 16px;min-height:44px;border-radius:12px;background:#fff;color:#14122e;font-size:15px}
+#toast button{height:36px;font-weight:600;text-decoration:underline}
+</style>
+<form id="form" hidden autocomplete="off">
+<h2 id="ftitle"></h2>
+<label class="wide">שם המשתמש<input id="name" dir="ltr" required maxlength="40"></label>
+<label>קרדיטים שנותרו<input id="credits" type="number" inputmode="numeric" min="0" step="any" dir="ltr" required></label>
+<label>מתוך (מכסה מלאה)<input id="quota" type="number" inputmode="numeric" min="0" step="any" dir="ltr"></label>
+<label class="wide">מועד האיפוס<input id="reset" type="datetime-local" dir="ltr" required></label>
+<label class="wide">שיוך<select id="group"><option value="me">אישי</option><option value="work">ערוץ 2000</option></select></label>
+<label class="wide">התראה אדומה מהבהבת<select id="alertH"><option value="1">בשעה האחרונה</option><option value="3">ב-3 השעות האחרונות</option><option value="6">ב-6 השעות האחרונות</option><option value="12">ב-12 השעות האחרונות</option><option value="24">ביממה האחרונה</option></select></label>
+<label class="wide check"><input id="monthly" type="checkbox">מתאפס כל חודש באותו תאריך</label>
+<div class="acts wide"><button type="submit">שמירה</button><button type="button" id="cancel">ביטול</button><button type="button" id="del">מחיקה</button></div>
+</form>
+<style>
+#upd p{grid-column:1/-1;margin:0;font-size:15px;color:var(--soft)}
+#upd a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;text-align:center}
+#upd a:hover{border-color:var(--act)}
+</style>
+<form id="upd" hidden autocomplete="off">
+<h2>עדכון קרדיטים · <span id="utitle" dir="ltr"></span></h2>
+<p>לראות את המספר באתר, לחזור ולהקליד אותו:</p>
+<a href="https://higgsfield.ai" target="_blank" rel="noopener">פתיחת Higgsfield</a>
+<label class="wide">קרדיטים שנותרו<input id="ucred" type="number" inputmode="numeric" min="0" step="any" dir="ltr" required></label>
+<div class="acts wide"><button type="submit">שמירה</button><button type="button" id="ucancel">ביטול</button></div>
+</form>
+</main>
+<p id="away" hidden>השעון פתוח בחלון הצף. סגירת החלון תחזיר אותו לכאן.</p>
+<div id="toast" role="status" hidden><span></span><button id="undo">ביטול המחיקה</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="../config.js"></script>
+<script>
+{
+// elements are looked up once: the panel can move into the floating window
+const EL={};document.querySelectorAll('[id]').forEach(e=>EL[e.id]=e);
+const $=i=>EL[i],root=document.documentElement;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const store={get(k){try{return localStorage.getItem('ai:'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ai:'+k,v)}catch{}}};
+const F=['name','credits','quota','reset','group','alertH'];
+const CLOCK='<svg class="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const WARN='<svg class="warn" viewBox="0 0 28 26" role="img" aria-label="מתקרב לאיפוס"><path d="M14 2.500 26 23.500H2z" fill="#ffd400" stroke="#111" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 9v7" stroke="#e0001b" stroke-width="3.200"/><circle cx="14" cy="20" r="1.800" fill="#e0001b"/></svg>';
+const REF='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.500M20 4v7h-7"/></svg>';
+const COINS='<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.500 6v12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/></svg>';
+const CASE='<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>';
+let upd=null,rows=[],sb=null,loaded=false,editing=null,undo=null,timer,shown='';
+
+let pip=null;
+const setLook=l=>{root.dataset.look=l;if(pip)pip.document.documentElement.dataset.look=l;store.set('look',l)};
+setLook(store.get('look')==='black'?'black':'glass');
+$('look').onclick=()=>setLook(root.dataset.look==='black'?'glass':'black');
+
+// next reset: monthly accounts roll forward, clamped to the month's last day
+const next=a=>{
+  const at=+a.resetAt,now=Date.now();
+  if(!a.monthly||at>now)return at;
+  const d=new Date(at);
+  for(let m=1;m<1200;m++){
+    const last=new Date(d.getFullYear(),d.getMonth()+m+1,0).getDate();
+    const t=+new Date(d.getFullYear(),d.getMonth()+m,Math.min(d.getDate(),last),d.getHours(),d.getMinutes());
+    if(t>now)return t;
+  }
+  return at;
+};
+const span=ms=>{
+  if(ms<=0)return 'התאפס';
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+  return d?`${d}d ${p2(h)}h ${p2(m)}m`:h?`${p2(h)}h ${p2(m)}m`:`${p2(m)}m ${p2(s%60)}s`;
+};
+const row=a=>{
+  const n=next(a),d=new Date(n),stale=+a.resetAt<=Date.now(),c=+a.credits||0,q=+a.quota||0;
+  return `<div class="item" data-n="${n}" data-k="${esc(a.id)}" data-w="${(+a.alertH||6)*36e5}"><button class="row" data-id="${esc(a.id)}" title="לחיצה לעריכה"><span class="name">${esc(a.name)}</span>
+<span class="when">${CLOCK}${WARN}<span class="left" data-at="${n}"></span><span class="date">${p2(d.getDate())}/${p2(d.getMonth()+1)}</span></span>
+<span class="cred">${COINS}${stale?'<span class="stale">התאפס, לעדכן קרדיטים</span>':`<span>${c.toLocaleString('en-US')} קרדיטים</span>`}</span>
+${q&&!stale?`<span class="bar"><i style="width:${Math.min(100,c/q*100)}%"></i></span>`:''}</button><button class="ref" data-id="${esc(a.id)}" aria-label="עדכון קרדיטים: ${esc(a.name)}" title="עדכון קרדיטים">${REF}</button></div>`;
+};
+const sig=()=>rows.map(a=>a.id+next(a)+(+a.resetAt<=Date.now())).join();
+function draw(){
+  shown=sig();
+  const part=(g,t)=>{const r=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>next(a)-next(b));return r.length?`<h2>${t}</h2>`+r.map(row).join(''):''};
+  $('list').innerHTML=part('me','אישי')+part('work',CASE+'ערוץ 2000');
+  view();tick();
+}
+function view(){
+  const open=editing!==null||upd!==null;
+  if(!loaded)return;$('form').hidden=editing===null;$('upd').hidden=upd===null;$('list').hidden=open||!rows.length;$('msg').hidden=open||rows.length>0;
+  if(loaded&&!rows.length)$('msg').textContent='אין עדיין משתמשים. לחיצה על + תוסיף את הראשון.';
+}
+function tick(){
+  for(const e of $('list').querySelectorAll('.left')){
+    const ms=e.dataset.at-Date.now(),t=span(ms);
+    if(e.textContent!==t)e.textContent=t;
+    const c=e.closest('.item'),al=ms>0&&ms<=+c.dataset.w;
+    c.classList.toggle('soon',ms<864e5);c.classList.toggle('alarm',al);
+    c.classList.toggle('seen',al&&store.get('seen-'+c.dataset.k)===c.dataset.n);
+  }
+}
+const beat=()=>{if(sig()!==shown)draw();else tick()};
+setInterval(beat,1000);
+
+function open(id,vals){
+  const a=rows.find(r=>r.id===id);editing=id;
+  const d=new Date(a?next(a):Date.now()+30*864e5),local=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const v=vals||{name:a?.name??'',credits:a?.credits??'',quota:a?.quota||'',reset:local,group:a?.group??'me',alertH:a?.alertH||6,monthly:a?.monthly??true};
+  F.forEach(k=>$(k).value=v[k]);$('monthly').checked=v.monthly;
+  $('ftitle').textContent=id?'עריכת משתמש':'משתמש חדש';$('del').hidden=!id;
+  view();const f=$(id?'credits':'name');f.focus();f.select?.();
+}
+const close=()=>{editing=upd=null;view()};
+$('add').onclick=()=>{upd=null;open('')};
+$('cancel').onclick=close;
+$('form').onkeydown=e=>{if(e.key==='Escape')close()};
+$('list').onclick=e=>{
+  const b=e.target.closest('.row,.ref');if(!b)return;
+  const c=b.closest('.item');if(c.classList.contains('alarm'))store.set('seen-'+c.dataset.k,c.dataset.n);
+  b.matches('.ref')?openUpd(b.dataset.id):open(b.dataset.id);
+};
+function openUpd(id){
+  const a=rows.find(x=>x.id===id);if(!a)return;
+  upd=id;$('utitle').textContent=a.name;
+  $('ucred').value='';
+  view();$('ucred').focus();
+}
+$('ucancel').onclick=close;
+$('upd').onkeydown=e=>{if(e.key==='Escape')close()};
+$('upd').onsubmit=async e=>{
+  e.preventDefault();
+  const a=rows.find(x=>x.id===upd);if(!a)return close();
+  const {id,...d}=a,v=+$('ucred').value;
+  close();
+  if(!await put(id,{...d,credits:v,resetAt:next(a)}))return;
+  toast('הקרדיטים עודכנו');
+};
+
+function toast(t,u){
+  undo=u||null;$('toast').firstElementChild.textContent=t;$('undo').hidden=!u;$('toast').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,u?8000:4000);
+}
+// the list lives on the editor's own user record, so only that signed-in user can read it
+async function pullRows(){
+  const{data,error}=await sb.auth.getUser();if(error)throw error;
+  const l=data.user?.user_metadata?.ai_credits;return Array.isArray(l)?l:[];
+}
+async function put(id,data){
+  const old=rows;rows=rows.filter(r=>r.id!==id);if(data)rows=[...rows,{...data,id}];draw();
+  try{
+    const fresh=(await pullRows()).filter(r=>r.id!==id);if(data)fresh.push({...data,id});
+    const{error}=await sb.auth.updateUser({data:{ai_credits:fresh}});if(error)throw error;
+    rows=fresh;draw();
+    return true;
+  }catch{rows=old;draw();toast('השמירה נכשלה, נסו שוב');return false}
+}
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!loaded)return toast('הנתונים עדיין נטענים, עוד רגע');
+  const id=editing||'a'+Date.now().toString(36),data={name:$('name').value.trim(),credits:+$('credits').value,quota:+$('quota').value||0,resetAt:+new Date($('reset').value),group:$('group').value,alertH:+$('alertH').value,monthly:$('monthly').checked};
+  if(!data.name)return $('name').focus();
+  const vals=form();close();
+  if(!await put(id,data)){if(editing===null)open(rows.some(r=>r.id===id)?id:'',vals);return}
+};
+$('del').onclick=async()=>{
+  const id=editing,{id:_,...data}=rows.find(r=>r.id===id)||{};close();
+  if(data.name&&await put(id,null))toast('המשתמש נמחק',()=>put(id,data));
+};
+$('undo').onclick=()=>{const u=undo;$('toast').hidden=true;u?.()};
+const form=()=>({...Object.fromEntries(F.map(k=>[k,$(k).value])),monthly:$('monthly').checked});
+
+const EMAIL='timor@production.local';
+function gate(m){
+  loaded=false;rows=[];editing=upd=null;$('list').innerHTML='';
+  for(const k of['list','form','upd','msg','add','lock'])$(k).hidden=true;
+  $('gate').hidden=false;$('gerr').textContent=m||'';$('code').value='';$('code').focus();
+}
+async function load(first){
+  try{
+    const l=await pullRows();
+    if(first){loaded=true;$('gate').hidden=true;$('add').hidden=$('lock').hidden=false}
+    if(!loaded)return;
+    if(first||JSON.stringify(l)!==JSON.stringify(rows)){rows=l;draw()}
+  }catch(e){
+    if(e?.status===401||e?.status===403||e?.name==='AuthSessionMissingError')gate();
+    else if(first){$('gate').hidden=true;$('msg').hidden=false;$('msg').textContent='אין חיבור לשרת. אפשר לרענן את הדף.'}
+  }
+}
+let busy=false,bad=+store.get('bad')||0;
+$('gate').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const wait=Math.ceil(((+store.get('until')||0)-Date.now())/1000);
+  if(wait>0)return $('gerr').textContent=`יותר מדי ניסיונות. לנסות שוב בעוד ${wait} שניות`;
+  busy=true;$('gerr').textContent='בודק…';
+  let err=null;
+  try{err=(await sb.auth.signInWithPassword({email:EMAIL,password:$('code').value})).error}catch(x){err=x}
+  busy=false;
+  if(!err){bad=0;store.set('bad',0);$('gerr').textContent='';return load(true)}
+  if(err.status===400){
+    store.set('bad',++bad);if(bad>=5)store.set('until',Date.now()+Math.min(300,15*2**(bad-5))*1000);
+    gate('הקוד לא נכון');
+  }else $('gerr').textContent=err.status===429?'יותר מדי ניסיונות. לחכות רגע ולנסות שוב':'אין חיבור לשרת. לנסות שוב בעוד רגע';
+};
+$('lock').onclick=async()=>{try{await sb.auth.signOut({scope:'local'})}catch{}gate()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&editing===null&&upd===null)load()});
+setInterval(()=>{if(loaded&&editing===null&&upd===null)load()},300000);
+
+// floating window: small, always on top, no address bar and no maximize button
+if('documentPictureInPicture'in window){
+  const M=$('main'),b=$('pin');b.hidden=false;
+  b.onclick=async()=>{
+    if(pip)return pip.close();
+    try{pip=await documentPictureInPicture.requestWindow({width:400,height:Math.max(620,Math.min(M.offsetHeight,820))})}
+    catch{return toast('הדפדפן לא פתח חלון צף')}
+    const d=pip.document,h=d.documentElement;
+    h.lang='he';h.dir='rtl';h.className='app';h.dataset.look=root.dataset.look;d.title=document.title;
+    document.head.querySelectorAll('style,link[rel=stylesheet]').forEach(x=>d.head.append(x.cloneNode(true)));
+    d.body.append(M,$('toast'));$('away').hidden=false;b.setAttribute('aria-pressed','true');
+    const t=pip.setInterval(beat,1000);
+    pip.addEventListener('pagehide',()=>{pip.clearInterval(t);pip=null;document.body.prepend(M);document.body.append($('toast'));$('away').hidden=true;b.setAttribute('aria-pressed','false')});
+  };
+}
+// opened as an app window
+if(matchMedia('(display-mode: standalone)').matches){root.classList.add('app');try{resizeTo(416,740)}catch{}}
+
+(async()=>{
+  const C=window.PRODUCTION_CONFIG;$('add').hidden=true;
+  if(!window.supabase||!C?.url)return $('msg').textContent='הדף לא נטען במלואו. אפשר לרענן.';
+  sb=window.supabase.createClient(C.url,C.key,{auth:{storageKey:'ai:sb-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch{}
+  ses?load(true):gate();
+})();
+}
+</script>
+</body>
+</html>
