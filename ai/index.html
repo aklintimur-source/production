@@ -64,6 +64,19 @@ h2 svg{width:18px;height:18px}
 [data-look=black] .bar{display:none}
 [data-look=black] .when{gap:8px}
 [data-look=black] .when{grid-row:span 2}
+header .cash{width:auto;padding:0 10px;font-size:15px;font-weight:600}
+.cash[aria-pressed=true]{color:var(--act)}
+#money{padding:4px 12px 14px}
+#money p{margin:0;padding:0 8px;color:var(--soft);font-size:15px}
+#money .sum{color:var(--ink);font-size:17px}
+#money .sum b{font:600 38px/1.25 var(--num);color:var(--time);margin-inline-end:8px}
+#money ul{list-style:none;margin:12px 0;padding:0}
+#money li button,#money .split{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 8px;border-top:1px solid var(--line);text-align:start}
+#money li button:hover{background:#ffffff0d}
+#money .split{font-weight:600}
+#money small{font-size:14px;color:var(--soft)}
+#money .none{color:var(--warn)}
+.three{display:grid;grid-template-columns:1.2fr .8fr 1.2fr;gap:12px}
 #msg{margin:0;padding:28px 16px;text-align:center;color:var(--soft)}
 #pin[aria-pressed=true]{color:var(--act)}
 .app body{display:block}
@@ -75,6 +88,7 @@ h2 svg{width:18px;height:18px}
 <main id="main">
 <header>
 <h1>HIGGSFIELD</h1>
+<button id="cash" class="cash" aria-pressed="false" title="עלות המנויים">כסף</button>
 <button id="look" aria-label="החלפת עיצוב" title="החלפת עיצוב"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 8l7-1M12 12h8.500M12 16l7 1"/></svg></button>
 <button id="add" aria-label="הוספת משתמש" title="הוספת משתמש"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <button id="pin" hidden aria-pressed="false" aria-label="חלון קטן צף" title="חלון קטן צף"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg></button>
@@ -89,6 +103,7 @@ h2 svg{width:18px;height:18px}
 <form id="gate" hidden><label>קוד העורך<input id="code" type="password" dir="ltr" autocomplete="current-password" required></label>
 <div class="acts"><button type="submit">כניסה</button></div><p id="gerr" role="alert"></p></form>
 <p id="msg">טוען…</p>
+<section id="money" hidden aria-label="עלות המנויים"></section>
 <section id="list" aria-label="משתמשים"></section>
 <style>
 form{padding:12px 18px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
@@ -112,8 +127,9 @@ input:not([type=checkbox]),select{width:100%;height:44px;padding:0 12px;border:1
 <label>קרדיטים שנותרו<input id="credits" type="number" inputmode="numeric" min="0" step="any" dir="ltr" required></label>
 <label>מתוך (מכסה מלאה)<input id="quota" type="number" inputmode="numeric" min="0" step="any" dir="ltr"></label>
 <label class="wide">מועד האיפוס<input id="reset" type="datetime-local" dir="ltr" required></label>
-<label class="wide">שיוך<select id="group"><option value="me">אישי</option><option value="work">ערוץ 2000</option></select></label>
-<label class="wide">התראה אדומה מהבהבת<select id="alertH"><option value="1">בשעה האחרונה</option><option value="3">ב-3 השעות האחרונות</option><option value="6">ב-6 השעות האחרונות</option><option value="12">ב-12 השעות האחרונות</option><option value="24">ביממה האחרונה</option></select></label>
+<div class="wide three"><label>מחיר המנוי<input id="price" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label><label>מטבע<select id="cur"><option>$</option><option>₪</option><option>€</option></select></label><label>חיוב<select id="cycle"><option value="month">חודשי</option><option value="year">שנתי</option></select></label></div>
+<label>שיוך<select id="group"><option value="me">אישי</option><option value="work">ערוץ 2000</option></select></label>
+<label>התראה אדומה<select id="alertH"><option value="1">שעה לפני</option><option value="3">3 שעות לפני</option><option value="6">6 שעות לפני</option><option value="12">12 שעות לפני</option><option value="24">יממה לפני</option></select></label>
 <label class="wide check"><input id="monthly" type="checkbox">מתאפס כל חודש באותו תאריך</label>
 <div class="acts wide"><button type="submit">שמירה</button><button type="button" id="cancel">ביטול</button><button type="button" id="del">מחיקה</button></div>
 </form>
@@ -142,13 +158,13 @@ const $=i=>EL[i],root=document.documentElement;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const store={get(k){try{return localStorage.getItem('ai:'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ai:'+k,v)}catch{}}};
-const F=['name','credits','quota','reset','group','alertH'];
+const F=['name','credits','quota','reset','group','alertH','price','cur','cycle'];
 const CLOCK='<svg class="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const WARN='<svg class="warn" viewBox="0 0 28 26" role="img" aria-label="מתקרב לאיפוס"><path d="M14 2.500 26 23.500H2z" fill="#ffd400" stroke="#111" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 9v7" stroke="#e0001b" stroke-width="3.200"/><circle cx="14" cy="20" r="1.800" fill="#e0001b"/></svg>';
 const REF='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.500M20 4v7h-7"/></svg>';
 const COINS='<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.500 6v12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/></svg>';
 const CASE='<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>';
-let upd=null,rows=[],sb=null,loaded=false,editing=null,undo=null,timer,shown='';
+let money=false,upd=null,rows=[],sb=null,loaded=false,editing=null,undo=null,timer,shown='';
 
 let pip=null;
 const setLook=l=>{root.dataset.look=l;if(pip)pip.document.documentElement.dataset.look=l;store.set('look',l)};
@@ -188,9 +204,22 @@ function draw(){
 }
 function view(){
   const open=editing!==null||upd!==null;
-  if(!loaded)return;$('form').hidden=editing===null;$('upd').hidden=upd===null;$('list').hidden=open||!rows.length;$('msg').hidden=open||rows.length>0;
+  if(!loaded)return;$('form').hidden=editing===null;$('upd').hidden=upd===null;$('money').hidden=open||!money||!rows.length;$('list').hidden=open||money||!rows.length;$('msg').hidden=open||rows.length>0;
+  $('cash').setAttribute('aria-pressed',money);if(money)drawMoney();
   if(loaded&&!rows.length)$('msg').textContent='אין עדיין משתמשים. לחיצה על + תוסיף את הראשון.';
 }
+// subscription cost; each currency is summed on its own, yearly plans count as a twelfth per month
+function drawMoney(){
+  const f=(c,n)=>'<bdi dir="ltr">'+esc(c)+n.toLocaleString('en-US',{maximumFractionDigits:2})+'</bdi>';
+  const m=a=>a.cycle==='year'?a.price/12:+a.price,paid=rows.filter(a=>+a.price>0),cs=[...new Set(paid.map(a=>a.cur))];
+  const tot=(l,k)=>cs.map(c=>[c,l.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0)*k]).filter(x=>x[1]>0).map(x=>f(...x)).join(' + ')||'0';
+  const work=a=>a.group==='work',miss=rows.length-paid.length;
+  $('money').innerHTML='<h2>עלות המנויים</h2>'+(paid.length?cs.map(c=>'<p class="sum"><b>'+f(c,paid.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0))+'</b>לחודש</p>').join('')+'<p>'+tot(paid,12)+' לשנה</p>':'<p>עוד לא הוזנו מחירים. לחיצה על משתמש מוסיפה מחיר.</p>')
+  +'<ul>'+[[false,'אישי'],[true,'ערוץ 2000']].map(([w,t])=>{const l=rows.filter(a=>work(a)===w).sort((a,b)=>a.name.localeCompare(b.name));return l.length?'<li class="split"><span>'+t+'</span><span>'+(tot(l.filter(a=>+a.price>0),1)+' <small>לחודש</small>').replace(/^0 .*/,'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+f(a.cur,+a.price)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):''}).join('')+'</ul>'
+  +(miss&&paid.length?'<p class="none">'+(miss===1?'משתמש אחד בלי מחיר לא נכלל בסכום':miss+' משתמשים בלי מחיר לא נכללים בסכום')+'</p>':'');
+}
+$('cash').onclick=()=>{if(!loaded)return;money=editing!==null||upd!==null||!money;editing=upd=null;view()};
+$('money').onclick=e=>{const b=e.target.closest('button');if(b){open(b.dataset.id);$('price').focus()}};
 function tick(){
   for(const e of $('list').querySelectorAll('.left')){
     const ms=e.dataset.at-Date.now(),t=span(ms);
@@ -206,7 +235,7 @@ setInterval(beat,1000);
 function open(id,vals){
   const a=rows.find(r=>r.id===id);editing=id;
   const d=new Date(a?next(a):Date.now()+30*864e5),local=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  const v=vals||{name:a?.name??'',credits:a?.credits??'',quota:a?.quota||'',reset:local,group:a?.group??'me',alertH:a?.alertH||6,monthly:a?.monthly??true};
+  const v=vals||{name:a?.name??'',credits:a?.credits??'',quota:a?.quota||'',reset:local,group:a?.group??'me',alertH:a?.alertH||6,price:a?.price||'',cur:a?.cur||'$',cycle:a?.cycle||'month',monthly:a?.monthly??true};
   F.forEach(k=>$(k).value=v[k]);$('monthly').checked=v.monthly;
   $('ftitle').textContent=id?'עריכת משתמש':'משתמש חדש';$('del').hidden=!id;
   view();const f=$(id?'credits':'name');f.focus();f.select?.();
@@ -258,7 +287,7 @@ async function put(id,data){
 $('form').onsubmit=async e=>{
   e.preventDefault();
   if(!loaded)return toast('הנתונים עדיין נטענים, עוד רגע');
-  const id=editing||'a'+Date.now().toString(36),data={name:$('name').value.trim(),credits:+$('credits').value,quota:+$('quota').value||0,resetAt:+new Date($('reset').value),group:$('group').value,alertH:+$('alertH').value,monthly:$('monthly').checked};
+  const id=editing||'a'+Date.now().toString(36),data={name:$('name').value.trim(),credits:+$('credits').value,quota:+$('quota').value||0,resetAt:+new Date($('reset').value),group:$('group').value,alertH:+$('alertH').value,price:+$('price').value||0,cur:$('cur').value,cycle:$('cycle').value,monthly:$('monthly').checked};
   if(!data.name)return $('name').focus();
   const vals=form();close();
   if(!await put(id,data)){if(editing===null)open(rows.some(r=>r.id===id)?id:'',vals);return}
