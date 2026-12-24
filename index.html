@@ -1930,6 +1930,10 @@ body.ops .uq{bottom:92px}.uq header{display:flex;align-items:center;gap:4px;padd
 .gbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}.gbar .gbh{margin:0}#gbs{margin-top:16px}
 .gb2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:6px}.gb2 .gbv{width:100%;margin:6px 0}@media(max-width:600px){.gb2{grid-template-columns:1fr;gap:4px}}
 .gba{position:sticky;bottom:-4vh;z-index:3;background:#04142a;margin-inline:-12px;padding:12px;border-top:1px solid rgba(122,231,255,.2)}.gba .note:empty{display:none}
+.gate .gnote{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));inset-inline:0;margin:0;text-align:center;font-size:13px;color:#9db8d2}
+.vsum{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(122,231,255,.18);border:1px solid rgba(122,231,255,.18);margin:14px 0}.vsum div{background:#04142a;padding:12px 8px;text-align:center}.vsum b{display:block;font:500 24px var(--fm)}.vsum span{font-size:13px;color:#b5cde3}.vsum .bad b{color:#ff8d8d}
+.vtabs{display:flex;gap:6px;margin:16px 0 4px}.vtabs button{flex:1;min-height:44px;border:1px solid rgba(122,231,255,.22);background:#04142a;color:#b5cde3;font-size:15px;cursor:pointer}.vtabs button[aria-selected=true]{background:#0b2b4a;border-color:#4fd8ff;color:#fff}.vtabs small{font-family:var(--fm);margin-inline-start:4px}
+.vday li p{grid-column:2/-1;margin:0;font-size:13px;color:#a9c3da;line-height:1.6}.vday li.vv{grid-template-columns:52px minmax(0,1fr);align-items:start}.vv b{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;font-weight:500}.vv em{font-style:normal;font-weight:400;font-size:13px;color:#a9c3da}.vv i{font-style:normal;font-size:13px;color:#ff9d9d}.vbots{margin-top:16px}.vbots summary{cursor:pointer;color:#b5cde3;min-height:36px}@media(max-width:600px){.vsum{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body class="boot">
@@ -2033,6 +2037,7 @@ body.ops .uq{bottom:92px}.uq header{display:flex;align-items:center;gap:4px;padd
     <div class="pwwrap" id="pwwrap" hidden><input id="pw" type="password" inputmode="numeric" autocomplete="off" aria-label="סיסמה" maxlength="32"><div class="stars" id="stars" aria-hidden="true"></div></div>
     <p class="lockmsg" id="lockMsg" aria-live="polite"></p>
   </form>
+  <p class="gnote">הכניסות לאתר נרשמות</p>
 </section>
 
 <header class="top">
@@ -3195,17 +3200,6 @@ function onlineBadge(){
 let VR_ARM=0;
 async function visitReset(btn){if(!S.canEdit)return;if(Date.now()-VR_ARM>4000){VR_ARM=Date.now();if(btn){btn.textContent='ללחוץ שוב לאישור';btn.classList.add('arm')}setTimeout(()=>{if(btn&&btn.isConnected&&Date.now()-VR_ARM>=4000){btn.textContent='איפוס הכניסות';btn.classList.remove('arm')}},4100);return}
   VR_ARM=0;try{const now=Date.now();await db.doc('site/meta').set({...(S.meta||{}),visitReset:now});S.meta={...(S.meta||{}),visitReset:now};toast('יומן הכניסות אופס. מעכשיו נספרות כניסות חדשות');if($('#vlogbody'))openVisitLog()}catch(e){toast('האיפוס לא הצליח, נסו שוב')}}
-async function openVisitLog(){
-  if(!S.canEdit)return;PR.open=false;renderMode();
-  openModal(`<h2>יומן כניסות</h2><p class="note">כל כניסה לאתר נרשמת פעם אחת לכל חלון דפדפן. רק העורך רואה את היומן.</p><div id="vlogbody"><p class="load">טוען…</p></div><div class="acts"><div><button class="btn" data-act="close">סגירה</button></div></div>`);
-  let q=sb.from('access_log').select('created_at,role,name,device').or('device.is.null,device.not.like.אנימה · %');const vr=+(S.meta&&S.meta.visitReset)||0;if(vr)q=q.gt('created_at',new Date(vr).toISOString());
-  const{data,error}=await q.order('created_at',{ascending:false}).limit(500);
-  const box=$('#vlogbody');if(!box)return;
-  if(error){box.innerHTML=`<p class="note">${/does not exist|schema cache|relation/i.test(error.message||'')?'היומן עוד לא הופעל במסד הנתונים.':'לא הצלחנו לטעון את היומן.'}</p>`;return}
-  if(!data?.length){box.innerHTML='<p class="note">עוד אין כניסות ביומן.</p>';return}
-  const days=new Map();for(const r of data){const k=new Date(r.created_at).toLocaleDateString('en-CA');if(!days.has(k))days.set(k,[]);days.get(k).push(r)}
-  box.innerHTML=[...days].map(([k,rs])=>`<section class="vday"><h4>${esc(dayLabel(rs[0].created_at))} <span>${esc(new Date(rs[0].created_at).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'}))}</span><em>${rs.length} כניסות</em></h4><ol>${rs.map(r=>`<li><time>${esc(hm(r.created_at))}</time><b>${esc(whoName(r))}</b><small>${esc(r.device||'')}</small></li>`).join('')}</ol></section>`).join('');
-}
 /* ---------- ask the site (AI assistant via Edge Function "ask") ---------- */
 const ASK={q:'',a:'',busy:false,err:'',hist:[]};
 const cutT=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
@@ -3708,7 +3702,7 @@ async function tryGate(){
   {const w=+lsGet('gate_wait2')||0;if(Date.now()<w){$('#lockMsg').textContent=`יותר מדי ניסיונות שגויים. אפשר לנסות שוב בעוד ${Math.ceil((w-Date.now())/1000)} שניות`;$('#lockMsg').className='lockmsg bad';p.value='';drawStars(0);return}}gateBusy=true;$('#lockMsg').textContent='בודק…';$('#lockMsg').className='lockmsg';
   const{error}=await sb.auth.signInWithPassword({email:ROLES[gateRole].email,password:PW_PREFIX+v});gateBusy=false;
   if(error&&!(error.status===400&&/invalid_credentials|Invalid login/i.test((error.code||'')+' '+(error.message||'')))){p.value='';drawStars(0);$('#lockMsg').textContent='השרת לא זמין כרגע — זו לא הסיסמה. נסו שוב בעוד דקה.';$('#lockMsg').className='lockmsg bad';console.warn('login error',error.status,error.code,error.message);return}
-  if(error){{const f=(+lsGet('gate_fail2')||0)+1;lsSet('gate_fail2',String(f));if(f>=5){lsSet('gate_fail2','0');lsSet('gate_wait2',String(Date.now()+60000*Math.min(10,2**((+lsGet('gate_lv2')||0)))));lsSet('gate_lv2',String(Math.min(4,(+lsGet('gate_lv2')||0)+1)))}}p.classList.remove('err');void p.offsetWidth;p.classList.add('err');tone(220,.25,.05,160);$('#lockMsg').textContent='סיסמה שגויה';$('#lockMsg').className='lockmsg bad';setTimeout(()=>{p.value='';drawStars(0);p.focus()},420);return}
+  if(error){{const f=(+lsGet('gate_fail2')||0)+1;lsSet('gate_fail2',String(f));if(f>=5){lsSet('gate_fail2','0');lsSet('gate_wait2',String(Date.now()+60000*Math.min(10,2**((+lsGet('gate_lv2')||0)))));lsSet('gate_lv2',String(Math.min(4,(+lsGet('gate_lv2')||0)+1)))}}p.classList.remove('err');void p.offsetWidth;p.classList.add('err');tone(220,.25,.05,160);$('#lockMsg').textContent='סיסמה שגויה';$('#lockMsg').className='lockmsg bad';vsPing(ROLES[gateRole].label);setTimeout(()=>{p.value='';drawStars(0);p.focus()},420);return}
   lsSet('gate_fail2','0');lsSet('gate_lv2','0');markLogin();S.role=ROLES[gateRole].label;$('#stars').classList.add('ok');$('#lockMsg').textContent='';tone(660,.18,.05,990);setTimeout(()=>tone(990,.22,.04,1320),120);
   setTimeout(()=>{hideGate();startApp()},380);
 }
@@ -4434,6 +4428,7 @@ function v2After(){if(TH.on)thSync();if(S.goClip&&S.cur&&S.view==='vid'){const k
 function v2Click(a,t,ev){if(document.body.classList.contains('tmo')&&t.closest('#tend')&&!['onl','vlog','vreset','kickall'].includes(a))tMenu(false);
   if(a==='ckopen')ckOpen();else if(a==='tmenu')tMenu();else if(a==='dosx'){S.dosOpen=!S.dosOpen;render();if(!S.dosOpen)navTop();else window.scrollTo(0,0)}
   else if(/^gb(open|proj|auto|pick|rm|save)$/.test(a)){ev.preventDefault();gbAct(a,t)}
+  else if(a==='vltab'){VL.tab=t.dataset.k;vlDraw()}
   else if(a==='sgopen'){ev.preventDefault();sgForm()}else if(['sgdup','sgvid','sgimg','sgorp'].includes(a))sgAct(a,t);
   else if(a==='clfilt'){ev.preventDefault();const pid=t.dataset.pid;CL.pid=pid;CL.sc=t.dataset.sc||'';CL.st=t.dataset.f||'';if(S.cur===pid){S.view='vid';render();navTop()}else{S.goView='vid';location.hash='p-'+pid}}
   else if(a==='reelgo'){const p=S.projects.find(x=>x.id===t.dataset.pid);if(p){const L=homeReel(p).map(x=>x.v.k);thOpen(p.id,L,L[0])}}
@@ -4604,11 +4599,44 @@ async function gbSave(){const L=GB.sel,say=m=>{GB.busy=m;const e=$('#gbm');if(e)
     const gone=old.filter(f=>!L.some(x=>x.f===f));if(gone.length)await sb.storage.from(BUCKET).remove(gone.flatMap(f=>[f+'.mp4',f+'.webp'])).catch(()=>{});
     say('');if(F?.kind==='gb')closeModal();toast(L.length?'נשמר. הקליפים יופיעו במסך הכניסה תוך דקה':'נשמר. מסך הכניסה חזר לרקע הרגיל')}
   catch(e){console.error(e);err(e?.gb||'השמירה לא הושלמה. אפשר ללחוץ שוב על שמירה, ומה שכבר הוכן לא יוכן מחדש.')}}
+/* ================= who opened the site, also without signing in. read by the editor only ================= */
+const VS={id:'',secs:0,sent:-1,on:false};
+const ssGet=k=>{try{return sessionStorage.getItem(k)||''}catch(e){return''}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
+function vsRef(){try{if(!document.referrer)return'';const u=new URL(document.referrer);return u.host===location.host?'':u.host}catch(e){return''}}
+async function vsStart(){if(VS.on||!sb)return;VS.on=true;VS.secs=+ssGet('vs_s')||0;
+  const old=ssGet('vs_id').split('|');if(old[0]&&Date.now()-(+old[1]||0)<36e5*40)VS.id=old[0];
+  else{let v=lsGet('vs_b');if(!/^[a-z0-9]{8,40}$/.test(v)){v=uid('b')+Math.random().toString(36).slice(2,8);lsSet('vs_b',v)}
+    try{const{data}=await sb.rpc('visit_open',{p_vid:v,p_info:{device:devStr(),screen:`${screen.width}×${screen.height}`,lang:navigator.language||'',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'',ref:vsRef(),auto:navigator.webdriver?'1':''}});if(!data)return;VS.id=data;VS.secs=0;ssSet('vs_id',data+'|'+Date.now())}catch(e){return}}
+  setInterval(()=>{if(!document.hidden){VS.secs+=5;ssSet('vs_s',VS.secs);if(VS.secs===20||VS.secs%60===0)vsPing()}},5000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)vsLeave()});addEventListener('pagehide',vsLeave)}
+async function vsPing(fail){if(!VS.id)return;VS.sent=VS.secs;try{await sb.rpc('visit_ping',{p_id:VS.id,p_secs:VS.secs,p_fail:fail||null})}catch(e){}}
+function vsLeave(){if(!VS.id||VS.sent===VS.secs)return;VS.sent=VS.secs;try{fetch(CFG.url+'/rest/v1/rpc/visit_ping',{method:'POST',keepalive:true,headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:VS.id,p_secs:VS.secs})}).catch(()=>{})}catch(e){}}
+/* the log */
+const VL={tab:'in',log:[],vis:null,err:''};
+const vlName=(t,c)=>{try{return new Intl.DisplayNames(['he'],{type:t}).of(c)||c}catch(e){return c}};
+const vlDur=s=>s<5?'פחות מ־5 שניות':s<60?`${s} שניות`:s<3600?`${Math.round(s/60)} דק׳`:`${Math.floor(s/3600)}:${pad2(Math.floor(s%3600/60))} שעות`;
+const vlWhere=v=>[v.geo?.city,v.country&&!/^(XX|T1)$/.test(v.country)?vlName('region',v.country):v.geo?.country].filter(Boolean).join(', ');
+async function vlGeo(){const ips=[...new Set((VL.vis||[]).filter(v=>v.ip&&!v.geo).map(v=>v.ip))].slice(0,40);for(const ip of ips){if(!$('#vlogbody'))return;try{const r=await fetch(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`);if(!r.ok)continue;const j=await r.json();const g={city:String(j.city||''),country:String(j.country||''),org:String(j.organization_name||'')};VL.vis.forEach(v=>{if(v.ip===ip)v.geo=g});sb.rpc('visit_geo',{p_ip:ip,p_geo:g}).then(()=>{},()=>{});vlDraw()}catch(e){return}}}
+function vlRow(v){const i=v.info||{};const L=[vlWhere(v),v.geo?.org,v.ip?`<bdi dir="ltr">${esc(v.ip)}</bdi>`:''];const D=[i.device,i.screen?`<bdi dir="ltr">${esc(i.screen)}</bdi>`:'',i.lang?vlName('language',String(i.lang).split('-')[0]):''];const j=(A,raw)=>A.map((x,n)=>x?(raw.includes(n)?x:esc(x)):'').filter(Boolean).join(' · ');
+  return `<li class="vv"><time>${esc(hm(v.created_at))}</time><div><b>${esc(v.again?'ביקור חוזר':'ביקור ראשון')}<em>${esc(vlDur(v.secs))}</em>${v.fails?`<i>${v.fails===1?'ניסיון סיסמה שגוי':v.fails+' ניסיונות סיסמה שגויים'}${v.fail_role?': '+esc(v.fail_role):''}</i>`:''}</b><p>${j(L,[2])||'מיקום לא ידוע'}</p><p>${j(D,[1])}${i.ref?` · הגיע מ־<bdi dir="ltr">${esc(i.ref)}</bdi>`:''}</p></div></li>`}
+function vlDays(A,row,unit){const days=new Map();for(const r of A){const k=new Date(r.created_at).toLocaleDateString('en-CA');if(!days.has(k))days.set(k,[]);days.get(k).push(r)}return[...days.values()].map(rs=>`<section class="vday"><h4>${esc(dayLabel(rs[0].created_at))} <span>${esc(new Date(rs[0].created_at).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'}))}</span><em>${unit(rs)}</em></h4><ol>${rs.map(row).join('')}</ol></section>`).join('')}
+function vlDraw(){const b=$('#vlogbody');if(!b)return;const V=VL.vis||[],ppl=V.filter(v=>!v.bot),out=ppl.filter(v=>!v.login_role),bots=V.filter(v=>v.bot),td=new Date().toLocaleDateString('en-CA'),T=ppl.filter(v=>new Date(v.created_at).toLocaleDateString('en-CA')===td);
+  const people=A=>{const n=new Set(A.map(v=>v.vid||v.ip||v.id)).size;return n===1?'דפדפן אחד':n+' דפדפנים'},ent=n=>n===1?'כניסה אחת':n+' כניסות';const near=r=>V.find(v=>v.login_role===r.role&&v.login_at&&Math.abs(Date.parse(v.login_at)-Date.parse(r.created_at))<12e4);
+  const sum=VL.vis?`<div class="vsum"><div><b>${T.length}</b><span>פתחו את האתר היום</span></div><div><b>${T.filter(v=>v.login_role).length}</b><span>מהם התחברו</span></div><div><b>${T.filter(v=>!v.login_role).length}</b><span>רק נכנסו</span></div><div class="${T.some(v=>v.fails)?'bad':''}"><b>${T.reduce((a,v)=>a+v.fails,0)}</b><span>סיסמאות שגויות</span></div></div>`:'';
+  const tabs=`<div class="vtabs" role="tablist">${[['in','התחברו',VL.log.length],['out','רק נכנסו',out.length]].map(([k,l,n])=>`<button type="button" role="tab" data-act="vltab" data-k="${k}" aria-selected="${VL.tab===k}">${l} <small>${n}</small></button>`).join('')}</div>`;
+  let h='';if(VL.tab==='in')h=VL.err?`<p class="note">${esc(VL.err)}</p>`:VL.log.length?vlDays(VL.log,r=>{const v=near(r);return `<li><time>${esc(hm(r.created_at))}</time><b>${esc(whoName(r))}</b><small>${esc(r.device||'')}</small>${v?`<p>${[esc(vlWhere(v)),esc(v.geo?.org||''),v.ip?`<bdi dir="ltr">${esc(v.ip)}</bdi>`:'',esc(vlDur(v.secs))].filter(Boolean).join(' · ')}</p>`:''}</li>`},rs=>ent(rs.length)):'<p class="note">עוד אין כניסות ביומן.</p>';
+  else h=!VL.vis?'<p class="note">לא הצלחנו לטעון את הכניסות.</p>':(out.length?vlDays(out,vlRow,rs=>ent(rs.length)+' · '+people(rs)):'<p class="note">עוד אין כניסות בלי התחברות. הרישום התחיל ב־24.12.2026.</p>')+(bots.length?`<details class="vbots"><summary>בוטים וסורקים (${bots.length})</summary>${vlDays(bots,vlRow,rs=>ent(rs.length))}</details>`:'')+'<p class="note">העיר והספק משוערים לפי כתובת ה־IP, ולא תמיד מדויקים. הרשומות נמחקות אחרי 90 יום.</p>';
+  const op=b.querySelector('details')?.open;b.innerHTML=sum+tabs+h;if(op&&b.querySelector('details'))b.querySelector('details').open=true}
+async function openVisitLog(){if(!S.canEdit)return;PR.open=false;renderMode();
+  openModal(`<h2>יומן כניסות</h2><p class="note">כל פתיחה של האתר נרשמת פעם אחת לכל חלון דפדפן. רק העורך רואה את היומן.</p><div id="vlogbody"><p class="load">טוען…</p></div><div class="acts"><div><button class="btn" data-act="close">סגירה</button></div></div>`);
+  let q=sb.from('access_log').select('created_at,role,name,device').or('device.is.null,device.not.like.אנימה · %'),w=sb.from('visits').select('id,created_at,vid,again,ip,country,bot,info,secs,fails,fail_role,login_role,login_at,geo');const vr=+(S.meta&&S.meta.visitReset)||0;if(vr){const t=new Date(vr).toISOString();q=q.gt('created_at',t);w=w.gt('created_at',t)}
+  const[a,c]=await Promise.all([q.order('created_at',{ascending:false}).limit(500),w.order('created_at',{ascending:false}).limit(1000)]);
+  VL.err=a.error?'לא הצלחנו לטעון את היומן.':'';VL.log=a.data||[];VL.vis=c.error?null:c.data||[];vlDraw();vlGeo()}
 
 /* ---------- init ---------- */
 async function init(){
   if(!window.supabase||!CFG.url||!CFG.key||/XXXX|PASTE/.test(CFG.url+CFG.key)){document.body.classList.remove('boot');S.err='config';S.ready=true;render();return}
-  sb=window.supabase.createClient(CFG.url,CFG.key);db=DB;
+  sb=window.supabase.createClient(CFG.url,CFG.key);db=DB;setTimeout(vsStart,900);
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'){wipeLocal();location.reload();return}if(ev==='TOKEN_REFRESHED')checkEditor(session)});
   let sess=null;try{sess=(await sb.auth.getSession()).data.session}catch(e){}
   if(!sess){S.ready=true;render();showGate();document.body.classList.remove('boot');return}
@@ -4636,7 +4664,7 @@ async function startApp(){
   }).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadAll().catch(()=>{});markSeen();render();}});
   try{const{data}=await sb.auth.getSession();await checkEditor(data.session)}catch(e){}
-  startPresence();logVisit().catch(()=>{});rvLoad();sb.channel('rv-live').on('postgres_changes',{event:'*',schema:'public',table:'review_notes'},rvLive).subscribe();loadFlow();sb.channel('flow-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'flow'},pl=>wfLive(pl.new)).subscribe();setTimeout(()=>checkMentions(),1500);setTimeout(()=>dmCheck(),2200);setTimeout(()=>{if(S.canEdit){mjRun();sgPeek()}},7000);setInterval(()=>{if(S.canEdit)mjRun()},60000);
+  startPresence();logVisit().catch(()=>{});vsStart().then(()=>vsPing());rvLoad();sb.channel('rv-live').on('postgres_changes',{event:'*',schema:'public',table:'review_notes'},rvLive).subscribe();loadFlow();sb.channel('flow-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'flow'},pl=>wfLive(pl.new)).subscribe();setTimeout(()=>checkMentions(),1500);setTimeout(()=>dmCheck(),2200);setTimeout(()=>{if(S.canEdit){mjRun();sgPeek()}},7000);setInterval(()=>{if(S.canEdit)mjRun()},60000);
   sb.channel('dms-live').on('postgres_changes',{event:'*',schema:'public',table:'dms'},pl=>dmLive(pl)).subscribe();
   S.cur=undefined;route();
 }
