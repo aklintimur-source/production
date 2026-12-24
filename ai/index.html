@@ -238,12 +238,12 @@ function drawMoney(){
   const paid=rows.filter(a=>+a.price>0),miss=rows.length-paid.length,cur=a=>a.cur||'$';
   const sum=l=>l.reduce((s,a)=>s+(+a.price||0)*(fx[cur(a)]||1)/(a.cycle==='year'?12:1),0),all=sum(paid);
   if(!more){
-    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(all)+'</b>'+(miss?'לחודש, סכום חלקי':'לחודש'):'להזין מחירים')+'</button>';
+    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(all*12)+'</b>'+(miss?'לשנה, סכום חלקי':'לשנה'):'להזין מחירים')+'</button>';
     return;
   }
   const used=['$','€'].filter(c=>paid.some(a=>cur(a)===c));
   $('money').innerHTML='<div class="card" role="dialog" aria-label="עלות המנויים"><button class="x" data-do="x" aria-label="סגירה">×</button><h2>עלות המנויים</h2>'
-  +(paid.length?'<p class="sum"><b>'+nis(all)+'</b>לחודש</p><p>'+nis(all*12)+' לשנה</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
+  +(paid.length?'<p class="sum"><b>'+nis(all*12)+'</b>לשנה</p><p class="sum">'+nis(all)+' לחודש</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
   +'<ul>'+[['me','אישי'],['work','ערוץ 2000']].map(([g,t])=>{
     const l=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>a.name.localeCompare(b.name)),n=sum(l);
     return l.length?'<li class="split"><span>'+t+'</span><span>'+(n?nis(n)+' <small>לחודש</small>':'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+num(cur(a),+a.price,2)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):'';
