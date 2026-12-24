@@ -1913,6 +1913,18 @@ body.ops .uq{bottom:92px}.uq header{display:flex;align-items:center;gap:4px;padd
 @media(max-width:700px){.film.series .epl{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.film.series .epl li{flex:0 0 118px}}
 @media(max-width:640px){.hubnav{display:grid!important;grid-template-columns:repeat(4,auto);gap:4px}.hubnav a{padding:0 5px;font-size:14px;justify-content:center;white-space:nowrap;gap:5px}.rvup .flab,.rvup .note{flex:1 0 100%}.rvfile{flex:1 0 100%}.rvup .btn{flex:1;white-space:nowrap}.film .review{padding:0 12px 12px}.film.series .epl,.epcur .ephd{padding-inline:12px}.sgc{grid-template-columns:1fr}.clbar .btn,.clbar label.btn{flex:1 1 auto}.clgap{display:none}.clg,.clg.sz-l{--cw:100%}.clg.sz-m{--cw:100%}.clg.sz-s{--cw:150px}.cltip{flex-direction:column;align-items:flex-start}.uq{left:12px;bottom:12px}.dosm-c{width:84px}.dosm-t b{font-size:18px}.dosm-b{gap:12px}.rb-t b{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.gbg{transition:none}.rl-spin{animation-duration:2s}.feat .cover img,.sheet .cover img,.rb-s img{transition:none}}
+/* clips on the login screen: added as light over the plan, so its lines stay visible */
+.gclips{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:var(--o,.45);mix-blend-mode:screen;transition:opacity .7s}.gclips.out{opacity:0}
+.gcs{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.5s ease}.gcs.on{opacity:1}.gcs video{width:100%;height:100%;object-fit:cover;display:block}
+.gclips::after{content:"";position:absolute;inset:0;z-index:1;mix-blend-mode:multiply;background:radial-gradient(ellipse at 50% 42%,#a9cbe6,#4a7ba4 90%)}
+.gbw{font-weight:500;color:#ffd98a}.gbv{position:relative;aspect-ratio:16/9;max-height:250px;margin:14px auto;overflow:hidden;background:#020c1a;border:1px solid var(--line2,rgba(122,231,255,.25));isolation:isolate}
+.gbv svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}.gbp{position:absolute;inset:0;background:#7ba6c8 center/cover no-repeat;background-blend-mode:multiply;mix-blend-mode:screen;transition:background-image .8s,opacity .15s}
+.gbv i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(2,9,20,.62),rgba(2,9,20,.12) 62%)}.gbv span{position:absolute;inset:30% 0 auto;text-align:center;font-size:18px;font-weight:300}.gbv em{position:absolute;inset:46% 24% 24%;border:1px solid rgba(79,216,255,.5);background:rgba(2,12,27,.84)}
+.gbo output{color:var(--ink);margin-inline-start:6px}.gbo input{width:100%;accent-color:#4fd8ff}.gbh{margin:0 0 8px;font-size:14.5px;color:#b5cde3}
+.gbl,.gbg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.gbl{margin-bottom:16px}.gbg2{max-height:min(38vh,340px);overflow:auto;padding:3px}
+:is(.gbl,.gbg2) button{position:relative;aspect-ratio:16/9;padding:0;border:1px solid rgba(122,231,255,.22);background:#04101f;overflow:hidden;cursor:pointer}:is(.gbl,.gbg2) img{width:100%;height:100%;object-fit:cover;display:block}
+.gbg2 button:hover{border-color:#4fd8ff}.gbg2 button[aria-pressed=true]{outline:2px solid #4fd8ff}:is(.gbl,.gbg2) :is(b,span,u){position:absolute;top:0;min-width:24px;padding:2px 6px;font:600 13px var(--fm);text-align:center;text-decoration:none}
+:is(.gbl,.gbg2) b{right:0;background:#4fd8ff;color:#021222}.gbg2 span{left:0;background:rgba(2,10,22,.8)}.gbl u{left:0;background:rgba(2,10,22,.8)}
 </style>
 </head>
 <body class="boot">
@@ -2394,6 +2406,7 @@ function siteForm(){
   openModal(`<h2>הגדרות האתר</h2>
   <div class="f"><label for="st">שם האתר</label><input id="st" name="title" value="${esc(siteTitle())}" maxlength="80"></div>
   <div class="f"><label for="ss">שורת משנה</label><input id="ss" name="subtitle" value="${esc(siteSub())}" maxlength="160"></div>
+  <div class="box"><h3>רקע מסך הכניסה</h3><p class="note">קליפים מהפרויקטים שינגנו ברקע של מסך הכניסה, בשילוב עם השרטוט.</p><button class="btn" data-act="gbopen" style="margin-top:12px">בחירת קליפים</button></div>
   <div class="box"><h3>אחסון</h3><p class="note">כמה מקום תפוס, עותקים כפולים, סרטונים כבדים וקבצים שלא בשימוש.</p><button class="btn" data-act="sgopen" style="margin-top:12px">פתיחת האחסון</button></div>
   <div class="box"><h3>סרטים מגוגל דרייב בנגן של האתר</h3><p class="note">עם מפתח API של Google Drive, סרט מדרייב מתנגן בנגן של האתר: הזמן נקלט לבד כשעוצרים, ואפשר לצייר על התמונה, בלי להעלות את הקובץ. יוצרים את המפתח ב־Google Cloud Console (מפעילים את Google Drive API, יוצרים API key, ומגבילים אותו ל־timordavid.com).</p><div class="f" style="margin-top:12px"><label for="sdk">מפתח Google Drive</label><input id="sdk" name="drivekey" dir="ltr" autocomplete="off" spellcheck="false" maxlength="80" value="${esc(driveKey())}" placeholder="AIza…"></div></div>
   <div class="box"><h3>העברת הנתונים מהאתר הקודם</h3><p class="note">בחר את קובץ ה־HTML שייצאת מהגרסה הקודמת (production-site.html). כל הפרויקטים, העדכונים והתמונות יועתקו לכאן.</p><label class="btn" style="margin-top:12px">בחירת קובץ לייבוא<input type="file" accept=".html,.htm,.json" data-imp="1" hidden></label></div>
@@ -3682,8 +3695,8 @@ let gateBusy=false,gateRole=null;
 function roleFromEmail(e){e=String(e||'').toLowerCase();for(const k in ROLES)if(ROLES[k].email===e)return ROLES[k].label;return''}
 function pickRole(k){gateRole=k;document.querySelectorAll('.rolebtn').forEach(b=>{const on=b.dataset.role===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
   $('#pwwrap').hidden=false;$('#gHint').textContent=`כניסה בתור ${ROLES[k].label} · הזן סיסמה`;const p=$('#pw');p.value='';drawStars(0);$('#lockMsg').textContent='';setTimeout(()=>p.focus(),30)}
-function showGate(){const g=$('#gate');g.hidden=false;g.classList.remove('out');document.body.classList.add('locked');gateRole=null;document.querySelectorAll('.rolebtn').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked','false')});$('#pwwrap').hidden=true;$('#gHint').textContent='בחר את סוג הכניסה';$('#lockMsg').textContent='';{let om='';try{om=localStorage.getItem('out_msg')||'';localStorage.removeItem('out_msg')}catch(e){}if(om){$('#lockMsg').textContent=om;$('#lockMsg').className='lockmsg'}}}
-function hideGate(){const g=$('#gate');g.classList.add('out');document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true},750)}
+function showGate(){const g=$('#gate');g.hidden=false;g.classList.remove('out');document.body.classList.add('locked');gbStart();gateRole=null;document.querySelectorAll('.rolebtn').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-checked','false')});$('#pwwrap').hidden=true;$('#gHint').textContent='בחר את סוג הכניסה';$('#lockMsg').textContent='';{let om='';try{om=localStorage.getItem('out_msg')||'';localStorage.removeItem('out_msg')}catch(e){}if(om){$('#lockMsg').textContent=om;$('#lockMsg').className='lockmsg'}}}
+function hideGate(){const g=$('#gate');g.classList.add('out');gbStop();document.body.classList.remove('locked');setTimeout(()=>{g.hidden=true},750)}
 function drawStars(n){const st=$('#stars');const cur=st.children.length;if(n<cur){while(st.children.length>n)st.lastChild.remove()}else for(let i=cur;i<n;i++){const s=document.createElement('span');s.className='star';s.innerHTML=STAR;st.appendChild(s)}st.classList.remove('ok')}
 async function tryGate(){
   const p=$('#pw'),v=p.value;if(!v||gateBusy||!gateRole)return;
@@ -3962,10 +3975,10 @@ const MDQ=new Map();let mdT=0;
 function mdPut(pid,id,e){const path=pid?`projects/${pid}/media`:'prompts/_media';if(!MDQ.has(path))MDQ.set(path,{});const q=MDQ.get(path);q[id]=e;clearTimeout(mdT);if(Object.keys(q).length>=12)mdFlush();else mdT=setTimeout(mdFlush,2500)}
 function mdFlush(){clearTimeout(mdT);const L=[...MDQ];MDQ.clear();return Promise.all(L.map(([path,m])=>qPut(path,()=>put(path,{m:{...(cache.get(path)?.m||{}),...m},updated:Date.now()})).catch(e=>{console.error(e);MDQ.set(path,{...m,...(MDQ.get(path)||{})});mdT=setTimeout(mdFlush,15000)})))}
 /* upload with real progress and two retries */
-async function putFile(name,blob,onP){
+async function putFile(name,blob,onP,cc='max-age=31536000'){
   const once=async()=>{const tk=(await sb.auth.getSession()).data.session?.access_token;if(!tk)throw new Error('auth');
     return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',`${String(CFG.url).replace(/\/+$/,'')}/storage/v1/object/${BUCKET}/${encodeURIComponent(name)}`);
-      x.setRequestHeader('authorization','Bearer '+tk);x.setRequestHeader('apikey',CFG.key);x.setRequestHeader('cache-control','max-age=31536000');x.setRequestHeader('x-upsert','false');x.setRequestHeader('content-type',blob.type||{mp4:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',webm:'video/webm'}[name.split('.').pop()]||'application/octet-stream');
+      x.setRequestHeader('authorization','Bearer '+tk);x.setRequestHeader('apikey',CFG.key);x.setRequestHeader('cache-control',cc);x.setRequestHeader('x-upsert','false');x.setRequestHeader('content-type',blob.type||{mp4:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',webm:'video/webm'}[name.split('.').pop()]||'application/octet-stream');
       if(onP)x.upload.onprogress=e=>e.lengthComputable&&onP(e.loaded/e.total);x.onload=()=>x.status<300||/Duplicate|already exists/i.test(x.responseText||'')?ok(name):no(Object.assign(new Error(x.responseText||String(x.status)),{status:x.status}));x.onerror=()=>no(new Error('net'));x.send(blob)})};
   for(let i=0;;i++){try{return await once()}catch(e){if(i>=2||(e.status&&e.status<500&&e.status!==429))throw e;await new Promise(r=>setTimeout(r,900*(i+1)))}}}
 const newId=(name,type)=>uid('f')+'.'+((String(name||'').split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||String(type||'').split('/')[1]||'bin');
@@ -3995,7 +4008,7 @@ const VQ={hi:{l:'איכות גבוהה',w:1920,bpp:.12,max:4.8e6},lo:{l:'חסכ�
 /* a light H.264 copy; the sound is copied as is when possible */
 async function vidLight(I,o,onP){const M=I.M;const w=Math.min(o.w,I.w)&~1,h=Math.round(w*I.h/I.w/2)*2,fps=Math.min(30,I.fps||24);const br=Math.round(Math.max(2.5e5,Math.min(o.max,w*h*fps*o.bpp)));
   const out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});const ch=Math.min(2,I.ch||2),canAac=await M.canEncodeAudio('aac',{numberOfChannels:ch,sampleRate:48000}),copy=I.ac==='aac'&&(I.ch||2)<=2&&!(o.abr&&canAac);
-  const audio=!I.ac?{discard:true}:copy?{}:{codec:canAac?'aac':'opus',bitrate:o.abr||128e3,numberOfChannels:ch,forceTranscode:true};
+  const audio=!I.ac||o.mute?{discard:true}:copy?{}:{codec:canAac?'aac':'opus',bitrate:o.abr||128e3,numberOfChannels:ch,forceTranscode:true};
   const c=await M.Conversion.init({input:I.input,output:out,tracks:'primary',...(o.trim?{trim:o.trim}:{}),video:{width:w,height:h,fit:'fill',codec:'avc',bitrate:br,keyFrameInterval:1.5,forceTranscode:true,...(I.fps>31?{frameRate:30}:{})},audio,tags:{},showWarnings:false});
   if(!c.isValid)throw new Error('convert');if(onP)c.onProgress=p=>onP(Math.min(1,p));await c.execute();const B=new Blob([out.target.buffer],{type:'video/mp4'});B.vw=w;B.vh=h;return B}
 async function mkVid(id,data,size){const I=await vidInfo(data);const e={w:I.w,h:I.h,d:Math.round(I.dur*100)/100,f:I.fps,c:I.vc,b:size||0};
@@ -4411,10 +4424,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 {const h=document.querySelector('.top');if(h&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')).observe(h)}
 /* a film that is playing, or files on their way up, count as activity: nobody is signed out in the middle */
 const ACT={t:0};
-function v2Active(){if(UQ.busy||SG.busy)return true;if([...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&v.currentTime>0))return true;if(document.activeElement?.tagName==='IFRAME'&&!document.hidden&&document.hasFocus()){ACT.t=ACT.t||Date.now();return Date.now()-ACT.t<2.5*36e5}ACT.t=0;return false}
+function v2Active(){if(UQ.busy||SG.busy||GB.busy)return true;if([...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&v.currentTime>0))return true;if(document.activeElement?.tagName==='IFRAME'&&!document.hidden&&document.hasFocus()){ACT.t=ACT.t||Date.now();return Date.now()-ACT.t<2.5*36e5}ACT.t=0;return false}
 function v2After(){if(TH.on)thSync();if(S.goClip&&S.cur&&S.view==='vid'){const k=S.goClip;S.goClip=null;setTimeout(()=>{const p=proj();if(p)thOpen(p.id,clReel(p,clVids(p).map((v,i)=>({v,n:i+1}))).map(x=>x.v.k),k,false)},60)}}
 function v2Click(a,t,ev){if(document.body.classList.contains('tmo')&&t.closest('#tend')&&!['onl','vlog','vreset','kickall'].includes(a))tMenu(false);
   if(a==='ckopen')ckOpen();else if(a==='tmenu')tMenu();else if(a==='dosx'){S.dosOpen=!S.dosOpen;render();if(!S.dosOpen)navTop();else window.scrollTo(0,0)}
+  else if(/^gb(open|pick|rm|save)$/.test(a)){ev.preventDefault();gbAct(a,t)}
   else if(a==='sgopen'){ev.preventDefault();sgForm()}else if(['sgdup','sgvid','sgimg','sgorp'].includes(a))sgAct(a,t);
   else if(a==='clfilt'){ev.preventDefault();const pid=t.dataset.pid;CL.pid=pid;CL.sc=t.dataset.sc||'';CL.st=t.dataset.f||'';if(S.cur===pid){S.view='vid';render();navTop()}else{S.goView='vid';location.hash='p-'+pid}}
   else if(a==='reelgo'){const p=S.projects.find(x=>x.id===t.dataset.pid);if(p){const L=homeReel(p).map(x=>x.v.k);thOpen(p.id,L,L[0])}}
@@ -4432,8 +4446,8 @@ async function sgRefs(){const own=[...cache].filter(([p])=>!/\/media$|^prompts\/
 async function safeDel(ids){const R=await sgRefs();const L=[...new Set(ids)].filter(id=>id&&!R.own.includes(id)&&!R.ext.includes(id));return L.length?delFiles(L):0}
 async function sgScan(){const rows=await sgList();const R=await sgRefs(),fixed=n=>R.ext.includes(n)||R.ver.includes(n),used=n=>R.own.includes(n)||R.ext.includes(n);const base=new Map(rows.filter(r=>!isDv(r.n)).map(r=>[r.n.replace(/\.[^.]+$/,''),r]));
   const main=rows.filter(r=>!isDv(r.n)),dv=rows.filter(r=>isDv(r.n));const sum=L=>L.reduce((a,r)=>a+r.s,0);
-  const groups=new Map();for(const r of main){if(!r.e)continue;const k=r.e+'|'+r.s;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}const dups=[];for(const g of groups.values())if(g.length>1){const keep=g.find(r=>fixed(r.n))||g.find(r=>used(r.n))||g[0];for(const r of g)if(r!==keep&&!fixed(r.n))dups.push({r,keep})}
-  const dupN=new Set(dups.map(d=>d.r.n));const old=Date.now()-36e5;const orph=main.filter(r=>!used(r.n)&&!dupN.has(r.n)&&r.t<old).concat(dv.filter(r=>r.t<old&&!base.has(r.n.replace(/^(th|vw|sp)_/,'').replace(/\.[^.]+$/,''))));
+  const groups=new Map();for(const r of main){if(!r.e||/^bg_|^gate\.json$/.test(r.n))continue;const k=r.e+'|'+r.s;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}const dups=[];for(const g of groups.values())if(g.length>1){const keep=g.find(r=>fixed(r.n))||g.find(r=>used(r.n))||g[0];for(const r of g)if(r!==keep&&!fixed(r.n))dups.push({r,keep})}
+  const dupN=new Set(dups.map(d=>d.r.n));const old=Date.now()-36e5;const orph=main.filter(r=>r.n!=='gate.json'&&!(/^bg_/.test(r.n)&&used(r.n.replace(/\.[^.]+$/,'')))&&!used(r.n)&&!dupN.has(r.n)&&r.t<old).concat(dv.filter(r=>r.t<old&&!base.has(r.n.replace(/^(th|vw|sp)_/,'').replace(/\.[^.]+$/,''))));
   const heavyV=[];for(const p of S.projects)for(const v of p.media?.videos||[]){if(!v.id||dupN.has(v.id)||fixed(v.id))continue;const r=main.find(x=>x.n===v.id),x=md(v.id);if(!r||x?.l)continue;const rate=x?.d?r.s*8/x.d:0;if(rate?rate>6e6||x.c&&x.c!=='avc':r.s>4e6)heavyV.push({r,pid:p.id,name:clName(v)})}
   const refs=new Set(S.projects.flatMap(p=>storyOf(p).flatMap(s=>(s.refs||[]).map(r=>r.id))).concat(libItems().flatMap(x=>x.imgs||[])));const heavyI=main.filter(r=>/^image\/(png|webp|jpeg)$/.test(r.m)&&r.s>2.5e6&&used(r.n)&&!fixed(r.n)&&!refs.has(r.n)&&!dupN.has(r.n)&&S.projects.some(p=>p.coverId===r.n||JSON.stringify(p.media||{}).includes(r.n)));
   const total=sum(rows);lsSet('sg_sum',JSON.stringify({t:Date.now(),b:total}));SG.rows=rows;SG.plan={total,vid:sum(main.filter(r=>/^video/.test(r.m))),img:sum(main.filter(r=>/^image/.test(r.m))),dv:sum(dv),oth:sum(main.filter(r=>!/^(video|image)/.test(r.m))),dups,orph,heavyV,heavyI};return SG.plan}
@@ -4525,7 +4539,7 @@ void main(){vec2 p=gl_FragCoord.xy/R;p.y=1.-p.y;float as=R.x/R.y;
     paint();if(more)raf=requestAnimationFrame(frame)}
   const kick=()=>{if(!raf&&ready)raf=requestAnimationFrame(frame)};
   BG.glitch=(ms=380,a=1)=>{if(still||!ready||quiet())return;gT0=performance.now();gEnd=gT0+ms;gA=a;kick();if(document.querySelector('.dos-title')){document.body.classList.add('gz');setTimeout(()=>document.body.classList.remove('gz'),440)}};BG.kick=kick;
-  function next(){setTimeout(()=>{const v=[...document.querySelectorAll('video')].some(x=>!x.paused);if(!v)BG.glitch(260+Math.random()*320,.75+Math.random()*.25);next()},5200+Math.random()*7800)}
+  function next(){setTimeout(()=>{const v=[...document.querySelectorAll('video:not(.gcv)')].some(x=>!x.paused);if(!v)BG.glitch(260+Math.random()*320,.75+Math.random()*.25);next()},5200+Math.random()*7800)}
   ld.then(async i=>{img=i;try{await Promise.race([document.fonts.load('500 22px "IBM Plex Sans Hebrew"','ב'),new Promise(r=>setTimeout(r,2500))])}catch(e){}size();ready=true;BG.on=true;paint();svg.after(cv);
     const show=()=>{cv.classList.add('on');setTimeout(()=>{document.body.classList.add('gbgon')},900);BG.glitch(520,1)};setTimeout(show,still?0:2900);if(!still)next();
     let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(size())paint()},160)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();kick()}});
@@ -4534,6 +4548,53 @@ void main(){vec2 p=gl_FragCoord.xy/R;p.y=1.-p.y;float as=R.x/R.y;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();BG.on=ready=false;cv.remove();document.body.classList.remove('gbgon')})})();
 /* the light that passes over the header and the logo runs only while it is seen */
 (()=>{const t=document.querySelector('.top'),o=document.querySelector('.orgfx');if(!t||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let n=0;const run=(e,ms)=>{e.classList.add('sh');setTimeout(()=>e.classList.remove('sh'),ms)};const go=()=>{if(!document.hidden&&!document.body.classList.contains('thon')){if(o)run(o,1650);if(n++%2)run(t,3200)}};setTimeout(go,1400);setInterval(go,7000)})();
+/* ================= login screen: clips chosen by the editor play softly together with the plan ================= */
+/* gate.json is public on purpose: the login screen reads it before anyone signs in. it holds only names of small, silent copies made for this screen */
+const GB={max:8,el:null,url:new Map(),busy:'',sel:[],o:45,pid:'',tm:0,pv:0};
+const gbOk=f=>/^bg_[a-z0-9]{4,30}$/.test(String(f||''));
+const gbO=o=>Math.max(10,Math.min(80,Math.round(+o)||45));
+async function gbBlob(f){if(!GB.url.has(f))GB.url.set(f,fetch(src(f+'.mp4')).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.blob()}).then(b=>URL.createObjectURL(b)).catch(e=>{GB.url.delete(f);throw e}));return GB.url.get(f)}
+async function gbStart(){if(GB.el||!CFG.url)return;const el=document.createElement('div');el.className='gclips';el.setAttribute('aria-hidden','true');GB.el=el;const live=()=>GB.el===el;let j=null;
+  try{const r=await fetch(src('gate.json')+'?t='+Math.floor(Date.now()/6e4));if(r.ok)j=await r.json()}catch(e){}
+  const L=(Array.isArray(j?.c)?j.c:[]).filter(gbOk).slice(0,GB.max);if(!live())return;if(!L.length){GB.el=null;return}
+  el.style.setProperty('--o',gbO(j.o)/100);document.querySelector('.scrim').after(el);const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;let i=-1;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));const seen=()=>document.hidden?new Promise(r=>document.addEventListener('visibilitychange',r,{once:true})).then(seen):null;
+  while(live()){i=(i+1)%L.length;const f=L[i],s=document.createElement('div');s.className='gcs';s.style.backgroundImage=`url("${src(f+'.webp')}")`;let hold=7000;
+    if(!still)try{const v=document.createElement('video');v.className='gcv';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.loop=L.length<2;v.src=await gbBlob(f);if(!live())return;
+      await Promise.race([new Promise((ok,no)=>{v.oncanplay=ok;v.onerror=no}),wait(6000).then(()=>{throw 0})]);s.append(v);el.append(s);await v.play();hold=Math.max(2500,(v.duration||7)*1000-1500)}catch(e){s.querySelector('video')?.remove()}
+    if(!live())return;if(!s.isConnected)el.append(s);void s.offsetWidth;s.classList.add('on');if(el.children.length>1)BG.glitch?.(420,.8);
+    for(const o of [...el.children])if(o!==s)setTimeout(()=>{o.querySelector('video')?.pause();o.remove()},1700);
+    if(L.length<2)return;if(!still)gbBlob(L[(i+1)%L.length]).catch(()=>{});await wait(hold);await seen()}}
+function gbStop(){const el=GB.el;GB.el=null;if(!el)return;el.classList.add('out');setTimeout(()=>{el.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src')});el.remove();for(const p of GB.url.values())p.then(u=>URL.revokeObjectURL(u),()=>{});GB.url.clear()},800)}
+/* choosing the clips (settings, editor only) */
+const gbClip=x=>clVids(S.projects.find(p=>p.id===x.pid)||{}).find(v=>v.k===x.k);
+const gbPic=x=>{if(gbOk(x.f))return src(x.f+'.webp');const v=gbClip(x);return v&&md(v.id)?.t?src(dvId(v.id,'th')):''};
+function gbForm(){if(GB.busy){toast('השמירה הקודמת עוד רצה');return}const g=S.meta?.gate||{};GB.sel=(Array.isArray(g.c)?g.c:[]).filter(x=>gbOk(x.f)).map(x=>({...x}));GB.o=gbO(g.o);const P=S.projects.filter(p=>clVids(p).some(v=>v.id));GB.pid=P.some(p=>p.id===GB.pid)?GB.pid:P.some(p=>p.id===GB.sel[0]?.pid)?GB.sel[0].pid:P[0]?.id||'';F={kind:'gb'};
+  openModal(`<h2>רקע מסך הכניסה</h2><p class="note">הקליפים ינגנו בלי קול, בשילוב עם השרטוט, רק במסך הכניסה. <b class="gbw">מסך הכניסה פתוח לכל מי שיש לו את הכתובת, גם בלי סיסמה, אז הקליפים שתבחר יהיו גלויים.</b></p>
+  <div class="gbv" id="gbv" aria-hidden="true"><div class="gbp" id="gbp"></div><i></i><span><b>תימור דוד</b> | סרטים</span><em></em></div>
+  <div class="f gbo"><label for="gbo">כמה הקליפים נראים <output id="gbon">${GB.o}%</output></label><input id="gbo" type="range" min="10" max="80" step="5" value="${GB.o}"></div>
+  <div id="gbs"></div>${P.length?`<div class="f"><label for="gbpj">קליפים מהפרויקט</label><select id="gbpj">${P.map(p=>`<option value="${esc(p.id)}"${p.id===GB.pid?' selected':''}>${esc(p.title||'ללא שם')}</option>`).join('')}</select></div>`:'<p class="note">עוד אין קליפים בפרויקטים.</p>'}<div id="gbg" class="gbg2"></div>
+  <div class="acts"><div><button class="btn pri" data-act="gbsave" id="gbsv">שמירה</button><button class="btn" data-act="close">ביטול</button></div><p class="note" id="gbm" role="status"></p></div>`);
+  const b=document.querySelector('.bp')?.cloneNode(true);if(b){b.removeAttribute('class');b.removeAttribute('id');$('#gbv').prepend(b)}
+  $('#gbo').addEventListener('input',e=>{GB.o=gbO(e.target.value);$('#gbon').textContent=GB.o+'%';gbShow()});$('#gbpj')?.addEventListener('change',e=>{GB.pid=e.target.value;gbDraw()});gbDraw();clearInterval(GB.tm);GB.tm=setInterval(()=>{if(!$('#gbv')||!$('#modal').classList.contains('on')){clearInterval(GB.tm);return}GB.pv++;gbShow()},2600)}
+function gbShow(x){const p=$('#gbp');if(!p)return;const L=GB.sel;if(x)GB.pv=Math.max(0,L.indexOf(x));const u=L.length?gbPic(L[GB.pv%L.length]):'';p.style.opacity=GB.o/100;p.style.backgroundImage=u?`url("${u}")`:'none';p.hidden=!u}
+function gbDraw(){const g=$('#gbg'),s=$('#gbs');if(!g||!s)return;const at=k=>GB.sel.findIndex(x=>x.k===k&&x.pid===GB.pid);
+  s.innerHTML=`<p class="gbh">${GB.sel.length?`נבחרו ${GB.sel.length} מתוך ${GB.max}, לפי סדר הניגון. לחיצה מסירה.`:`עוד לא נבחרו קליפים. אפשר עד ${GB.max}.`}</p>${GB.sel.length?`<div class="gbl">${GB.sel.map((x,i)=>`<button type="button" data-act="gbrm" data-i="${i}" aria-label="הסרת קליפ ${i+1}"><img src="${esc(gbPic(x))}" alt=""><b>${i+1}</b><u>✕</u></button>`).join('')}</div>`:''}`;
+  const p=S.projects.find(p=>p.id===GB.pid);g.innerHTML=p?clVids(p).map((v,i)=>{if(!v.id)return'';const n=at(v.k),t=md(v.id)?.t;return `<button type="button" data-act="gbpick" data-k="${esc(v.k)}" aria-pressed="${n>=0}" title="${esc(clName(v)||'קליפ '+pad2(i+1))}">${t?`<img src="${esc(src(dvId(v.id,'th')))}" alt="" loading="lazy" decoding="async">`:''}<span>${pad2(i+1)}</span>${n>=0?`<b>${n+1}</b>`:''}</button>`}).join(''):'';gbShow()}
+async function gbAct(a,t){if(!S.canEdit)return;if(a==='gbopen'){gbForm();return}if(GB.busy)return;
+  if(a==='gbrm'){GB.sel.splice(+t.dataset.i,1);gbDraw();return}
+  if(a==='gbpick'){const k=t.dataset.k,i=GB.sel.findIndex(x=>x.k===k&&x.pid===GB.pid);let x=null;if(i>=0)GB.sel.splice(i,1);else if(GB.sel.length>=GB.max){toast(`אפשר עד ${GB.max} קליפים`);return}else GB.sel.push(x={k,pid:GB.pid});const y=$('#gbg').scrollTop;gbDraw();$('#gbg').scrollTop=y;if(x)gbShow(x);return}
+  if(a==='gbsave')gbSave()}
+async function gbSave(){const L=GB.sel,say=m=>{GB.busy=m;const e=$('#gbm');if(e)e.textContent=m;const b=$('#gbsv');if(b)b.disabled=!!m};const err=m=>{say('');const e=$('#gbm');if(e)e.textContent=m;else toast(m)};
+  try{let n=0;for(const x of L){n++;if(gbOk(x.f))continue;const v=gbClip(x);if(!v?.id)throw{gb:`קליפ ${n} כבר לא קיים. צריך להסיר אותו`};const lab=`מכין קליפ ${n} מתוך ${L.length}`;say(lab);const f=uid('bg_');if(!gbOk(f))throw new Error('id');
+      const I=await vidInfo(await ocGet(v.id)||await getFile(v.id));if(!I.dec)throw{gb:`הדפדפן הזה לא יודע לקרוא את קליפ ${n}`};let b,s;try{b=await vidLight(I,{w:1280,bpp:.1,max:1.4e6,mute:true,trim:{start:0,end:Math.min(7,I.dur)}},p=>say(`${lab} · ${Math.round(p*100)}%`));s=md(v.id)?.t?await getFile(dvId(v.id,'th')):(await vidStrip(I)).th}finally{try{I.input.dispose()}catch(_){}}
+      await putFile(f+'.webp',s);await putFile(f+'.mp4',b);x.f=f}
+    say('שומר');const old=(S.meta?.gate?.c||[]).map(x=>x.f).filter(gbOk);const gate={o:GB.o,c:L.map(x=>({k:x.k,pid:x.pid,f:x.f}))};await db.doc('site/meta').set({...(S.meta||{}),gate});S.meta={...(S.meta||{}),gate};
+    const txt=JSON.stringify({o:GB.o,c:L.map(x=>x.f)});const rm=await sb.storage.from(BUCKET).remove(['gate.json']);if(rm.error)throw rm.error;await putFile('gate.json',new Blob([txt],{type:'application/json'}),null,'max-age=60');
+    const back=await fetch(src('gate.json')+'?c='+uid('r')).then(r=>r.ok?r.text():'');if(back!==txt)throw new Error('gate.json');
+    const gone=old.filter(f=>!L.some(x=>x.f===f));if(gone.length)await sb.storage.from(BUCKET).remove(gone.flatMap(f=>[f+'.mp4',f+'.webp'])).catch(()=>{});
+    say('');if(F?.kind==='gb')closeModal();toast(L.length?'נשמר. הקליפים יופיעו במסך הכניסה תוך דקה':'נשמר. מסך הכניסה חזר לרקע הרגיל')}
+  catch(e){console.error(e);err(e?.gb||'השמירה לא הושלמה. אפשר ללחוץ שוב על שמירה, ומה שכבר הוכן לא יוכן מחדש.')}}
 
 /* ---------- init ---------- */
 async function init(){
