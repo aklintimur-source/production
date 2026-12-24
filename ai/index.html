@@ -68,17 +68,17 @@ header .cash{width:auto;padding:0 10px;font-size:15px;font-weight:600}
 .cash[aria-pressed=true]{color:var(--act)}
 .cashing{display:grid;grid-template:auto 1fr/minmax(0,1fr)}
 .cashing :is(#list,#money){grid-area:2/1}
-.cashing #list{filter:blur(2.5px);opacity:.6}
+.cashing #list{filter:blur(8px);opacity:.55}
 .cashing .item{animation:none}
 #money{z-index:1;display:grid;place-items:center;padding:16px}
-.card{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;width:290px;min-height:290px;padding:20px 16px;text-align:center;border:1px solid var(--act);border-radius:18px;background:var(--panel),var(--field);box-shadow:0 18px 50px #000c,0 0 34px color-mix(in srgb,var(--act) 28%,#0000)}
-.card.more{width:100%}
+.card{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;width:100%;padding:20px 16px;text-align:center;border:1px solid var(--act);border-radius:18px;background:var(--panel),var(--field);box-shadow:0 18px 50px #000c,0 0 34px color-mix(in srgb,var(--act) 28%,#0000)}
+.card.total{width:230px;height:230px;align-items:center;font-size:16px;color:var(--soft)}
+.card.total:hover{filter:brightness(1.15)}
+.card.total b{font:600 46px/1.2 var(--num);color:var(--time)}
 .card h2{justify-content:center;padding:0}
 .card h2::after{display:none}
 .card .x{position:absolute;top:4px;left:4px;width:44px;height:44px;font-size:22px;color:var(--soft)}
 .card .x:hover{color:var(--ink)}
-.card .go{min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:10px;font-size:15px}
-.card .go:hover{border-color:var(--act)}
 #money p{margin:0;color:var(--soft);font-size:15px}
 #money .sum{color:var(--ink);font-size:17px}
 #money .sum b{font:600 38px/1.25 var(--num);color:var(--time);display:block}
@@ -218,25 +218,45 @@ function view(){
   const open=editing!==null||upd!==null;
   if(!loaded)return;$('form').hidden=editing===null;$('upd').hidden=upd===null;$('money').hidden=open||!money||!rows.length;$('list').hidden=open||!rows.length;$('msg').hidden=open||rows.length>0;
   $('cash').setAttribute('aria-pressed',money);
-  const cover=!$('money').hidden;$('list').inert=cover;$('list').parentElement.classList.toggle('cashing',cover);if(cover)drawMoney();
+  const cover=!$('money').hidden;$('list').inert=cover;$('list').parentElement.classList.toggle('cashing',cover);if(cover){drawMoney();const o=$('money').ownerDocument;if(o.activeElement===o.body||o.activeElement?.closest('[hidden]'))$('money').querySelector('button').focus()}
   if(loaded&&!rows.length)$('msg').textContent='אין עדיין משתמשים. לחיצה על + תוסיף את הראשון.';
 }
-// subscription cost; each currency is summed on its own, yearly plans count as a twelfth per month
-function drawMoney(){
-  const f=(c,n)=>'<bdi dir="ltr">'+esc(c)+n.toLocaleString('en-US',{maximumFractionDigits:2})+'</bdi>';
-  const m=a=>a.cycle==='year'?a.price/12:+a.price,paid=rows.filter(a=>+a.price>0),cs=[...new Set(paid.map(a=>a.cur))];
-  const tot=(l,k)=>cs.map(c=>[c,l.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0)*k]).filter(x=>x[1]>0).map(x=>f(...x)).join(' + ')||'0';
-  const work=a=>a.group==='work',miss=rows.length-paid.length;
-  $('money').innerHTML='<div class="card'+(more?' more':'')+'" role="dialog" aria-label="עלות המנויים"><button class="x" data-do="x" aria-label="סגירה">×</button><h2>עלות המנויים</h2>'+(paid.length?cs.map(c=>'<p class="sum"><b>'+f(c,paid.filter(a=>a.cur===c).reduce((s,a)=>s+m(a),0))+'</b>לחודש</p>').join('')+'<p>'+tot(paid,12)+' לשנה</p>':'<p>עוד לא הוזנו מחירים.</p>')
-  +'<ul>'+[[false,'אישי'],[true,'ערוץ 2000']].map(([w,t])=>{const l=rows.filter(a=>work(a)===w).sort((a,b)=>a.name.localeCompare(b.name));return l.length?'<li class="split"><span>'+t+'</span><span>'+(tot(l.filter(a=>+a.price>0),1)+' <small>לחודש</small>').replace(/^0 .*/,'')+'</span></li>'+(more?l:[]).map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+f(a.cur,+a.price)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):''}).join('')+'</ul>'
-  +(miss&&paid.length?'<p class="none">'+(miss===1?'משתמש אחד בלי מחיר לא נכלל בסכום':miss+' משתמשים בלי מחיר לא נכללים בסכום')+'</p>':'')+'<button class="go" data-do="more">'+(more?'הסתרת הפירוט':paid.length?'פירוט ומחירים':'הזנת מחירים')+'</button></div>';
+// subscription cost in shekels; yearly plans count as a twelfth per month
+let fx={d:'2026-12-23','$':3.3086,'€':3.5329};
+try{fx=JSON.parse(store.get('fx'))||fx}catch{}
+async function rates(){
+  if(Date.now()-(+store.get('fxAt')||0)<432e5)return;
+  try{
+    const j=await(await fetch('https://api.frankfurter.dev/v1/latest?base=ILS&symbols=USD,EUR')).json(),u=1/j.rates.USD,e=1/j.rates.EUR;
+    if(!(u>0&&e>0&&isFinite(u+e)))return;
+    fx={d:String(j.date),'$':u,'€':e};store.set('fx',JSON.stringify(fx));store.set('fxAt',Date.now());
+    if(!$('money').hidden)drawMoney();
+  }catch{}
 }
-$('cash').onclick=()=>{if(!loaded)return;money=editing!==null||upd!==null||!money;more=false;editing=upd=null;view();$('money').querySelector('.x')?.focus()};
+function drawMoney(){
+  const num=(c,n,d)=>'<bdi dir="ltr">'+esc(c)+n.toLocaleString('en-US',{maximumFractionDigits:d})+'</bdi>',nis=n=>num('₪',n,0);
+  const paid=rows.filter(a=>+a.price>0),miss=rows.length-paid.length,cur=a=>a.cur||'$';
+  const sum=l=>l.reduce((s,a)=>s+(+a.price||0)*(fx[cur(a)]||1)/(a.cycle==='year'?12:1),0),all=sum(paid);
+  if(!more){
+    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(all)+'</b>'+(miss?'לחודש, סכום חלקי':'לחודש'):'להזין מחירים')+'</button>';
+    return;
+  }
+  const used=['$','€'].filter(c=>paid.some(a=>cur(a)===c));
+  $('money').innerHTML='<div class="card" role="dialog" aria-label="עלות המנויים"><button class="x" data-do="x" aria-label="סגירה">×</button><h2>עלות המנויים</h2>'
+  +(paid.length?'<p class="sum"><b>'+nis(all)+'</b>לחודש</p><p>'+nis(all*12)+' לשנה</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
+  +'<ul>'+[['me','אישי'],['work','ערוץ 2000']].map(([g,t])=>{
+    const l=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>a.name.localeCompare(b.name)),n=sum(l);
+    return l.length?'<li class="split"><span>'+t+'</span><span>'+(n?nis(n)+' <small>לחודש</small>':'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+num(cur(a),+a.price,2)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):'';
+  }).join('')+'</ul>'
+  +(miss&&paid.length?'<p class="none">'+(miss===1?'משתמש אחד בלי מחיר לא נכלל בסכום':miss+' משתמשים בלי מחיר לא נכללים בסכום')+'</p>':'')
+  +(used.length?'<p>'+used.map(c=>'<bdi dir="ltr">'+c+'1 = ₪'+fx[c].toFixed(2)+'</bdi>').join(' · ')+' · שער מ-'+esc(fx.d.split('-').reverse().join('/'))+'</p>':'')+'</div>';
+}
+$('cash').onclick=()=>{if(!loaded)return;money=editing!==null||upd!==null||!money;more=false;editing=upd=null;view();if(money){rates();$('money').querySelector('button')?.focus()}};
 const shut=()=>{money=false;view();$('cash').focus()};
 $('money').onkeydown=e=>{if(e.key==='Escape')shut()};
 $('money').onclick=e=>{const b=e.target.closest('button');
   if(e.target===e.currentTarget||b?.dataset.do==='x')shut();
-  else if(b?.dataset.do){more=!more;drawMoney();$('money').querySelector('.go').focus()}
+  else if(b?.dataset.do){more=true;drawMoney();$('money').querySelector('.x').focus()}
   else if(b){open(b.dataset.id);$('price').focus()}
 };
 function tick(){
