@@ -1925,6 +1925,11 @@ body.ops .uq{bottom:92px}.uq header{display:flex;align-items:center;gap:4px;padd
 :is(.gbl,.gbg2) button{position:relative;aspect-ratio:16/9;padding:0;border:1px solid rgba(122,231,255,.22);background:#04101f;overflow:hidden;cursor:pointer}:is(.gbl,.gbg2) img{width:100%;height:100%;object-fit:cover;display:block}
 .gbg2 button:hover{border-color:#4fd8ff}.gbg2 button[aria-pressed=true]{outline:2px solid #4fd8ff}:is(.gbl,.gbg2) :is(b,span,u){position:absolute;top:0;min-width:24px;padding:2px 6px;font:600 13px var(--fm);text-align:center;text-decoration:none}
 :is(.gbl,.gbg2) b{right:0;background:#4fd8ff;color:#021222}.gbg2 span{left:0;background:rgba(2,10,22,.8)}.gbl u{left:0;background:rgba(2,10,22,.8)}
+.gbn{margin-bottom:12px}.gbj{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.gbj button{flex:none;display:flex;gap:10px;align-items:center;max-width:250px;padding:6px 6px 6px 14px;border:1px solid rgba(122,231,255,.22);background:#04142a;color:var(--ink);text-align:start;cursor:pointer}.gbj button:hover{border-color:#4fd8ff}.gbj button[aria-pressed=true]{outline:2px solid #4fd8ff;outline-offset:-1px;background:#0b2b4a}
+.gbj img{width:64px;height:38px;object-fit:cover}.gbj b,.gbj small{display:block}.gbj b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}.gbj small{font-size:13px;color:#b5cde3}
+.gbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}.gbar .gbh{margin:0}#gbs{margin-top:16px}
+.gb2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:6px}.gb2 .gbv{width:100%;margin:6px 0}@media(max-width:600px){.gb2{grid-template-columns:1fr;gap:4px}}
+.gba{position:sticky;bottom:-4vh;z-index:3;background:#04142a;margin-inline:-12px;padding:12px;border-top:1px solid rgba(122,231,255,.2)}.gba .note:empty{display:none}
 </style>
 </head>
 <body class="boot">
@@ -4428,7 +4433,7 @@ function v2Active(){if(UQ.busy||SG.busy||GB.busy)return true;if([...document.que
 function v2After(){if(TH.on)thSync();if(S.goClip&&S.cur&&S.view==='vid'){const k=S.goClip;S.goClip=null;setTimeout(()=>{const p=proj();if(p)thOpen(p.id,clReel(p,clVids(p).map((v,i)=>({v,n:i+1}))).map(x=>x.v.k),k,false)},60)}}
 function v2Click(a,t,ev){if(document.body.classList.contains('tmo')&&t.closest('#tend')&&!['onl','vlog','vreset','kickall'].includes(a))tMenu(false);
   if(a==='ckopen')ckOpen();else if(a==='tmenu')tMenu();else if(a==='dosx'){S.dosOpen=!S.dosOpen;render();if(!S.dosOpen)navTop();else window.scrollTo(0,0)}
-  else if(/^gb(open|pick|rm|save)$/.test(a)){ev.preventDefault();gbAct(a,t)}
+  else if(/^gb(open|proj|auto|pick|rm|save)$/.test(a)){ev.preventDefault();gbAct(a,t)}
   else if(a==='sgopen'){ev.preventDefault();sgForm()}else if(['sgdup','sgvid','sgimg','sgorp'].includes(a))sgAct(a,t);
   else if(a==='clfilt'){ev.preventDefault();const pid=t.dataset.pid;CL.pid=pid;CL.sc=t.dataset.sc||'';CL.st=t.dataset.f||'';if(S.cur===pid){S.view='vid';render();navTop()}else{S.goView='vid';location.hash='p-'+pid}}
   else if(a==='reelgo'){const p=S.projects.find(x=>x.id===t.dataset.pid);if(p){const L=homeReel(p).map(x=>x.v.k);thOpen(p.id,L,L[0])}}
@@ -4570,20 +4575,24 @@ function gbStop(){const el=GB.el;GB.el=null;if(!el)return;el.classList.add('out'
 const gbClip=x=>clVids(S.projects.find(p=>p.id===x.pid)||{}).find(v=>v.k===x.k);
 const gbPic=x=>{if(gbOk(x.f))return src(x.f+'.webp');const v=gbClip(x);return v&&md(v.id)?.t?src(dvId(v.id,'th')):''};
 function gbForm(){if(GB.busy){toast('השמירה הקודמת עוד רצה');return}const g=S.meta?.gate||{};GB.sel=(Array.isArray(g.c)?g.c:[]).filter(x=>gbOk(x.f)).map(x=>({...x}));GB.o=gbO(g.o);const P=S.projects.filter(p=>clVids(p).some(v=>v.id));GB.pid=P.some(p=>p.id===GB.pid)?GB.pid:P.some(p=>p.id===GB.sel[0]?.pid)?GB.sel[0].pid:P[0]?.id||'';F={kind:'gb'};
-  openModal(`<h2>רקע מסך הכניסה</h2><p class="note">הקליפים ינגנו בלי קול, בשילוב עם השרטוט, רק במסך הכניסה. <b class="gbw">מסך הכניסה פתוח לכל מי שיש לו את הכתובת, גם בלי סיסמה, אז הקליפים שתבחר יהיו גלויים.</b></p>
-  <div class="gbv" id="gbv" aria-hidden="true"><div class="gbp" id="gbp"></div><i></i><span><b>תימור דוד</b> | סרטים</span><em></em></div>
-  <div class="f gbo"><label for="gbo">כמה הקליפים נראים <output id="gbon">${GB.o}%</output></label><input id="gbo" type="range" min="10" max="80" step="5" value="${GB.o}"></div>
-  <div id="gbs"></div>${P.length?`<div class="f"><label for="gbpj">קליפים מהפרויקט</label><select id="gbpj">${P.map(p=>`<option value="${esc(p.id)}"${p.id===GB.pid?' selected':''}>${esc(p.title||'ללא שם')}</option>`).join('')}</select></div>`:'<p class="note">עוד אין קליפים בפרויקטים.</p>'}<div id="gbg" class="gbg2"></div>
-  <div class="acts"><div><button class="btn pri" data-act="gbsave" id="gbsv">שמירה</button><button class="btn" data-act="close">ביטול</button></div><p class="note" id="gbm" role="status"></p></div>`);
+  openModal(`<h2>רקע מסך הכניסה</h2><p class="note gbn">בוחרים פרויקט, ואז קליפים מתוכו. אפשר לשלב כמה פרויקטים. <b class="gbw">הקליפים יהיו גלויים לכל מי שנכנס לכתובת, גם בלי סיסמה.</b></p>
+  ${P.length?`<div class="gbj" id="gbj" role="group" aria-label="בחירת פרויקט">${P.map(p=>`<button type="button" data-act="gbproj" data-pid="${esc(p.id)}">${src(p.coverId)?`<img src="${esc(thumb(p.coverId))}" alt="">`:''}<span><b>${esc(p.title||'ללא שם')}</b><small>${clVids(p).filter(v=>v.id).length} קליפים</small></span></button>`).join('')}</div><div class="gbar"><p class="gbh" id="gbc"></p><button type="button" class="btn sm" data-act="gbauto">בחירה אוטומטית מהפרויקט</button></div>`:'<p class="note">עוד אין קליפים בפרויקטים.</p>'}<div id="gbg" class="gbg2"></div>
+  <div id="gbs"></div>
+  <div class="gb2"><div class="gbv" id="gbv" aria-hidden="true"><div class="gbp" id="gbp"></div><i></i><span><b>תימור דוד</b> | סרטים</span><em></em></div>
+  <div class="f gbo"><label for="gbo">כמה הקליפים נראים <output id="gbon">${GB.o}%</output></label><input id="gbo" type="range" min="10" max="80" step="5" value="${GB.o}"></div></div>
+  <div class="acts gba"><div><button class="btn pri" data-act="gbsave" id="gbsv">שמירה</button><button class="btn" data-act="close">ביטול</button></div><p class="note" id="gbm" role="status"></p></div>`);setTimeout(()=>{document.activeElement?.blur?.();$('#modal').scrollTop=0},45);
   const b=document.querySelector('.bp')?.cloneNode(true);if(b){b.removeAttribute('class');b.removeAttribute('id');$('#gbv').prepend(b)}
-  $('#gbo').addEventListener('input',e=>{GB.o=gbO(e.target.value);$('#gbon').textContent=GB.o+'%';gbShow()});$('#gbpj')?.addEventListener('change',e=>{GB.pid=e.target.value;gbDraw()});gbDraw();clearInterval(GB.tm);GB.tm=setInterval(()=>{if(!$('#gbv')||!$('#modal').classList.contains('on')){clearInterval(GB.tm);return}GB.pv++;gbShow()},2600)}
+  $('#gbo').addEventListener('input',e=>{GB.o=gbO(e.target.value);$('#gbon').textContent=GB.o+'%';gbShow()});gbDraw();clearInterval(GB.tm);GB.tm=setInterval(()=>{if(!$('#gbv')||!$('#modal').classList.contains('on')){clearInterval(GB.tm);return}GB.pv++;gbShow()},2600)}
 function gbShow(x){const p=$('#gbp');if(!p)return;const L=GB.sel;if(x)GB.pv=Math.max(0,L.indexOf(x));const u=L.length?gbPic(L[GB.pv%L.length]):'';p.style.opacity=GB.o/100;p.style.backgroundImage=u?`url("${u}")`:'none';p.hidden=!u}
 function gbDraw(){const g=$('#gbg'),s=$('#gbs');if(!g||!s)return;const at=k=>GB.sel.findIndex(x=>x.k===k&&x.pid===GB.pid);
-  s.innerHTML=`<p class="gbh">${GB.sel.length?`נבחרו ${GB.sel.length} מתוך ${GB.max}, לפי סדר הניגון. לחיצה מסירה.`:`עוד לא נבחרו קליפים. אפשר עד ${GB.max}.`}</p>${GB.sel.length?`<div class="gbl">${GB.sel.map((x,i)=>`<button type="button" data-act="gbrm" data-i="${i}" aria-label="הסרת קליפ ${i+1}"><img src="${esc(gbPic(x))}" alt=""><b>${i+1}</b><u>✕</u></button>`).join('')}</div>`:''}`;
+  const c=$('#gbc');if(c)c.textContent=GB.sel.length?`נבחרו ${GB.sel.length} מתוך ${GB.max}`:`לוחצים על קליפים כדי לבחור, עד ${GB.max}`;document.querySelectorAll('[data-act=gbproj]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pid===GB.pid));
+  s.innerHTML=`${GB.sel.length?`<p class="gbh">סדר הניגון. לחיצה על קליפ מסירה אותו.</p><div class="gbl">${GB.sel.map((x,i)=>`<button type="button" data-act="gbrm" data-i="${i}" aria-label="הסרת קליפ ${i+1}"><img src="${esc(gbPic(x))}" alt=""><b>${i+1}</b><u>✕</u></button>`).join('')}</div>`:''}`;
   const p=S.projects.find(p=>p.id===GB.pid);g.innerHTML=p?clVids(p).map((v,i)=>{if(!v.id)return'';const n=at(v.k),t=md(v.id)?.t;return `<button type="button" data-act="gbpick" data-k="${esc(v.k)}" aria-pressed="${n>=0}" title="${esc(clName(v)||'קליפ '+pad2(i+1))}">${t?`<img src="${esc(src(dvId(v.id,'th')))}" alt="" loading="lazy" decoding="async">`:''}<span>${pad2(i+1)}</span>${n>=0?`<b>${n+1}</b>`:''}</button>`}).join(''):'';gbShow()}
 async function gbAct(a,t){if(!S.canEdit)return;if(a==='gbopen'){gbForm();return}if(GB.busy)return;
   if(a==='gbrm'){GB.sel.splice(+t.dataset.i,1);gbDraw();return}
   if(a==='gbpick'){const k=t.dataset.k,i=GB.sel.findIndex(x=>x.k===k&&x.pid===GB.pid);let x=null;if(i>=0)GB.sel.splice(i,1);else if(GB.sel.length>=GB.max){toast(`אפשר עד ${GB.max} קליפים`);return}else GB.sel.push(x={k,pid:GB.pid});const y=$('#gbg').scrollTop;gbDraw();$('#gbg').scrollTop=y;if(x)gbShow(x);return}
+  if(a==='gbproj'){GB.pid=t.dataset.pid;gbDraw();$('#gbg').scrollTop=0;return}
+  if(a==='gbauto'){const p=S.projects.find(p=>p.id===GB.pid),seen=new Set();let L=clVids(p||{}).filter(v=>{if(!v.id||v.st==='no')return false;const m=md(v.id),k=m?.b?m.b+'|'+m.d:v.id;return seen.has(k)?false:seen.add(k)});const ch=L.filter(v=>v.st==='sel');if(ch.length>=3)L=ch;const n=Math.min(GB.max,L.length);const old=GB.sel;GB.sel=[...Array(n)].map((_,i)=>L[Math.floor((i+.5)*L.length/n)]).map(v=>old.find(x=>x.k===v.k&&x.pid===GB.pid)||{k:v.k,pid:GB.pid});gbDraw();return}
   if(a==='gbsave')gbSave()}
 async function gbSave(){const L=GB.sel,say=m=>{GB.busy=m;const e=$('#gbm');if(e)e.textContent=m;const b=$('#gbsv');if(b)b.disabled=!!m};const err=m=>{say('');const e=$('#gbm');if(e)e.textContent=m;else toast(m)};
   try{let n=0;for(const x of L){n++;if(gbOk(x.f))continue;const v=gbClip(x);if(!v?.id)throw{gb:`קליפ ${n} כבר לא קיים. צריך להסיר אותו`};const lab=`מכין קליפ ${n} מתוך ${L.length}`;say(lab);const f=uid('bg_');if(!gbOk(f))throw new Error('id');
