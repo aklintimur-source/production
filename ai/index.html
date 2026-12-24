@@ -48,9 +48,9 @@ h2 svg{width:18px;height:18px}
 @keyframes alarm{50%{background:#5c0410;box-shadow:none}}
 .name{font-weight:600;font-size:17px;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .when{display:flex;align-items:center;gap:10px;direction:ltr}
-.left{font:600 19px/1.3 var(--num);font-variant-numeric:tabular-nums;color:var(--time);white-space:nowrap;text-shadow:0 0 14px color-mix(in srgb,currentColor 55%,#0000)}
+.left{font:500 15px/1.3 var(--num);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--time) 70%,var(--soft));white-space:nowrap}
 .date{font-size:14px;color:var(--soft)}
-.clock{color:var(--time);display:none}
+.when .clock{width:16px;height:16px;color:var(--soft);display:none}
 .soon:not(.alarm) :is(.left,.clock){color:var(--warn)}
 .cred{white-space:nowrap;font-size:15px;color:var(--soft);display:flex;gap:6px;align-items:center}
 .cred svg{display:none;width:17px;height:17px;color:var(--time)}
@@ -95,7 +95,7 @@ header .cash{width:auto;padding:0 10px;font-size:15px;font-weight:600}
 .app main{width:100%;min-height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
 .app header{app-region:drag;-webkit-app-region:drag}
 .app header button{app-region:no-drag;-webkit-app-region:no-drag}
-@media(max-width:359px){.left{font-size:16px}.bar{width:130px}.ref{width:36px}}
+@media(max-width:359px){.bar{width:130px}.ref{width:36px}}
 </style>
 <main id="main">
 <header>
@@ -197,8 +197,8 @@ const next=a=>{
 };
 const span=ms=>{
   if(ms<=0)return 'התאפס';
-  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
-  return d?`${d}d ${p2(h)}h ${p2(m)}m`:h?`${p2(h)}h ${p2(m)}m`:`${p2(m)}m ${p2(s%60)}s`;
+  // whole hours only; minutes take over in the last hour
+  return ms>=36e5?Math.floor(ms/36e5)+'h':Math.ceil(ms/6e4)+'m';
 };
 const row=a=>{
   const n=next(a),d=new Date(n),stale=+a.resetAt<=Date.now(),c=+a.credits||0,q=+a.quota||0;
