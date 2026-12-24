@@ -135,7 +135,8 @@ input:not([type=checkbox]),select{width:100%;height:44px;padding:0 12px;border:1
 </style>
 <form id="form" hidden autocomplete="off">
 <h2 id="ftitle"></h2>
-<label class="wide">שם המשתמש<input id="name" dir="ltr" required maxlength="40"></label>
+<label>שם המשתמש<input id="name" dir="ltr" required maxlength="40"></label>
+<label>משלמים מאז<input id="since" type="month" dir="ltr" max="2099-12" required></label>
 <label>קרדיטים שנותרו<input id="credits" type="number" inputmode="numeric" min="0" step="any" dir="ltr" required></label>
 <label>מתוך (מכסה מלאה)<input id="quota" type="number" inputmode="numeric" min="0" step="any" dir="ltr"></label>
 <label class="wide">מועד האיפוס<input id="reset" type="datetime-local" dir="ltr" required></label>
@@ -170,7 +171,7 @@ const $=i=>EL[i],root=document.documentElement;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const store={get(k){try{return localStorage.getItem('ai:'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ai:'+k,v)}catch{}}};
-const F=['name','credits','quota','reset','group','alertH','price','cur','cycle'];
+const F=['name','credits','quota','reset','group','alertH','price','cur','cycle','since'];
 const CLOCK='<svg class="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const WARN='<svg class="warn" viewBox="0 0 28 26" role="img" aria-label="מתקרב לאיפוס"><path d="M14 2.500 26 23.500H2z" fill="#ffd400" stroke="#111" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 9v7" stroke="#e0001b" stroke-width="3.200"/><circle cx="14" cy="20" r="1.800" fill="#e0001b"/></svg>';
 const REF='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.500M20 4v7h-7"/></svg>';
@@ -233,17 +234,28 @@ async function rates(){
     if(!$('money').hidden)drawMoney();
   }catch{}
 }
+// charges so far: monthly plans on the reset day of each month, yearly plans once a year
+const start=a=>/^[0-9]{4}-[0-9]{2}$/.test(a.since)?a.since:'2026-08';
+const charges=a=>{
+  const[y,m]=start(a).split('-').map(Number),n=new Date(),gone=(n.getFullYear()-y)*12+n.getMonth()+1-m;
+  if(gone<0)return 0;
+  if(a.cycle==='year')return Math.floor(gone/12)+1;
+  const last=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+  return Math.max(1,gone+(n.getDate()>=Math.min(new Date(+a.resetAt).getDate(),last)?1:0));
+};
 function drawMoney(){
   const num=(c,n,d)=>'<bdi dir="ltr">'+esc(c)+n.toLocaleString('en-US',{maximumFractionDigits:d})+'</bdi>',nis=n=>num('₪',n,0);
   const paid=rows.filter(a=>+a.price>0),miss=rows.length-paid.length,cur=a=>a.cur||'$';
   const sum=l=>l.reduce((s,a)=>s+(+a.price||0)*(fx[cur(a)]||1)/(a.cycle==='year'?12:1),0),all=sum(paid);
+  const spent=paid.reduce((s,a)=>s+a.price*(fx[cur(a)]||1)*charges(a),0),first=paid.map(start).sort()[0]||'2026-08';
+  const since='שולם מאז '+new Date(+first.slice(0,4),first.slice(5)-1,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
   if(!more){
-    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(all*12)+'</b>'+(miss?'לשנה, סכום חלקי':'לשנה'):'להזין מחירים')+'</button>';
+    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(spent)+'</b>'+since+(miss?'<small>סכום חלקי</small>':''):'להזין מחירים')+'</button>';
     return;
   }
   const used=['$','€'].filter(c=>paid.some(a=>cur(a)===c));
   $('money').innerHTML='<div class="card" role="dialog" aria-label="עלות המנויים"><button class="x" data-do="x" aria-label="סגירה">×</button><h2>עלות המנויים</h2>'
-  +(paid.length?'<p class="sum"><b>'+nis(all*12)+'</b>לשנה</p><p class="sum">'+nis(all)+' לחודש</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
+  +(paid.length?'<p class="sum"><b>'+nis(spent)+'</b>'+since+'</p><p>'+nis(all)+' לחודש · '+nis(all*12)+' לשנה</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
   +'<ul>'+[['me','אישי'],['work','ערוץ 2000']].map(([g,t])=>{
     const l=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>a.name.localeCompare(b.name)),n=sum(l);
     return l.length?'<li class="split"><span>'+t+'</span><span>'+(n?nis(n)+' <small>לחודש</small>':'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+num(cur(a),+a.price,2)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):'';
@@ -274,7 +286,7 @@ setInterval(beat,1000);
 function open(id,vals){
   const a=rows.find(r=>r.id===id);editing=id;
   const d=new Date(a?next(a):Date.now()+30*864e5),local=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  const v=vals||{name:a?.name??'',credits:a?.credits??'',quota:a?.quota||'',reset:local,group:a?.group??'me',alertH:a?.alertH||6,price:a?.price||'',cur:a?.cur||'$',cycle:a?.cycle||'month',monthly:a?.monthly??true};
+  const v=vals||{name:a?.name??'',credits:a?.credits??'',quota:a?.quota||'',reset:local,group:a?.group??'me',alertH:a?.alertH||6,price:a?.price||'',cur:a?.cur||'$',cycle:a?.cycle||'month',since:a?.since||'2026-08',monthly:a?.monthly??true};
   F.forEach(k=>$(k).value=v[k]);$('monthly').checked=v.monthly;
   $('ftitle').textContent=id?'עריכת משתמש':'משתמש חדש';$('del').hidden=!id;
   view();const f=$(id?'credits':'name');f.focus();f.select?.();
@@ -326,7 +338,7 @@ async function put(id,data){
 $('form').onsubmit=async e=>{
   e.preventDefault();
   if(!loaded)return toast('הנתונים עדיין נטענים, עוד רגע');
-  const id=editing||'a'+Date.now().toString(36),data={name:$('name').value.trim(),credits:+$('credits').value,quota:+$('quota').value||0,resetAt:+new Date($('reset').value),group:$('group').value,alertH:+$('alertH').value,price:+$('price').value||0,cur:$('cur').value,cycle:$('cycle').value,monthly:$('monthly').checked};
+  const id=editing||'a'+Date.now().toString(36),data={name:$('name').value.trim(),credits:+$('credits').value,quota:+$('quota').value||0,resetAt:+new Date($('reset').value),group:$('group').value,alertH:+$('alertH').value,price:+$('price').value||0,cur:$('cur').value,cycle:$('cycle').value,since:$('since').value,monthly:$('monthly').checked};
   if(!data.name)return $('name').focus();
   const vals=form();close();
   if(!await put(id,data)){if(editing===null)open(rows.some(r=>r.id===id)?id:'',vals);return}
