@@ -150,6 +150,9 @@ const EL={};sh.querySelectorAll('[id]').forEach(e=>EL[e.id]=e);
 const $=i=>EL[i],root=host;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
+// account names are shown shortened; the full name appears only in the edit form
+const cut=n=>{const c=[...String(n??'').split('@')[0].trim()];return c.slice(0,2).join('')+'•••'+(c.length>6?c.slice(-2).join(''):'')};
+const mask=a=>{const m=cut(a.name),same=rows.filter(r=>cut(r.name)===m).map(r=>r.id).sort();return same.length>1?m+' ('+(same.indexOf(a.id)+1)+')':m};
 const store={get(k){try{return localStorage.getItem('ai:'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ai:'+k,v)}catch{}}};
 const F=['name','credits','quota','reset','group','alertH','price','cur','cycle','since'];
 const CLOCK='<svg class="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -183,10 +186,10 @@ const span=ms=>{
 };
 const row=a=>{
   const n=next(a),d=new Date(n),stale=+a.resetAt<=Date.now(),c=+a.credits||0,q=+a.quota||0;
-  return `<div class="item" data-n="${n}" data-k="${esc(a.id)}" data-w="${(+a.alertH||6)*36e5}"><button class="row" data-id="${esc(a.id)}" title="לחיצה לעריכה"><span class="name">${esc(a.name)}</span>
+  return `<div class="item" data-n="${n}" data-k="${esc(a.id)}" data-w="${(+a.alertH||6)*36e5}"><button class="row" data-id="${esc(a.id)}" title="לחיצה לעריכה"><span class="name">${esc(mask(a))}</span>
 <span class="when">${CLOCK}${WARN}<span class="left" data-at="${n}"></span><span class="date">${p2(d.getDate())}/${p2(d.getMonth()+1)}</span></span>
 <span class="cred">${COINS}${stale?'<span class="stale">התאפס, לעדכן קרדיטים</span>':`<span>${c.toLocaleString('en-US')} קרדיטים</span>`}</span>
-${q&&!stale?`<span class="bar"><i style="width:${Math.min(100,c/q*100)}%"></i></span>`:''}</button><button class="ref" data-id="${esc(a.id)}" aria-label="עדכון קרדיטים: ${esc(a.name)}" title="עדכון קרדיטים">${REF}</button></div>`;
+${q&&!stale?`<span class="bar"><i style="width:${Math.min(100,c/q*100)}%"></i></span>`:''}</button><button class="ref" data-id="${esc(a.id)}" aria-label="עדכון קרדיטים: ${esc(mask(a))}" title="עדכון קרדיטים">${REF}</button></div>`;
 };
 const sig=()=>rows.map(a=>a.id+next(a)+(+a.resetAt<=Date.now())).join();
 function draw(){
@@ -238,7 +241,7 @@ function drawMoney(){
   +(paid.length?'<p class="sum"><b>'+nis(spent)+'</b>'+since+'</p><p>'+nis(all)+' לחודש · '+nis(all*12)+' לשנה</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
   +'<ul>'+[['me','אישי'],['work','ערוץ 2000']].map(([g,t])=>{
     const l=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>a.name.localeCompare(b.name)),n=sum(l);
-    return l.length?'<li class="split"><span>'+t+'</span><span>'+(n?nis(n)+' <small>לחודש</small>':'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(a.name)+'</bdi>'+(+a.price>0?'<span>'+num(cur(a),+a.price,2)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):'';
+    return l.length?'<li class="split"><span>'+t+'</span><span>'+(n?nis(n)+' <small>לחודש</small>':'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(mask(a))+'</bdi>'+(+a.price>0?'<span>'+num(cur(a),+a.price,2)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):'';
   }).join('')+'</ul>'
   +(miss&&paid.length?'<p class="none">'+(miss===1?'משתמש אחד בלי מחיר לא נכלל בסכום':miss+' משתמשים בלי מחיר לא נכללים בסכום')+'</p>':'')
   +(used.length?'<p>'+used.map(c=>'<bdi dir="ltr">'+c+'1 = ₪'+fx[c].toFixed(2)+'</bdi>').join(' · ')+' · שער מ-'+esc(fx.d.split('-').reverse().join('/'))+'</p>':'')+'</div>';
@@ -282,7 +285,7 @@ $('list').onclick=e=>{
 };
 function openUpd(id){
   const a=rows.find(x=>x.id===id);if(!a)return;
-  upd=id;$('utitle').textContent=a.name;
+  upd=id;$('utitle').textContent=mask(a);
   $('ucred').value='';
   view();$('ucred').focus();
 }
@@ -339,7 +342,7 @@ function gate(m){
 async function load(first){
   try{
     const l=await pullRows();
-    if(first){loaded=true;opts.auth?.(true);$('gate').hidden=true;$('add').hidden=$('lock').hidden=false}
+    if(first){loaded=true;opts.auth?.(true);$('gate').hidden=true;$('add').hidden=$('lock').hidden=false;if(want){want=false;money=true;rates()}}
     if(!loaded)return;
     if(first||JSON.stringify(l)!==JSON.stringify(rows)){rows=l;draw()}
   }catch(e){
@@ -347,6 +350,10 @@ async function load(first){
     else if(first){$('gate').hidden=true;$('msg').hidden=false;$('msg').textContent='אין חיבור לשרת. אפשר לרענן את הדף.'}
   }
 }
+// the page can open the cost view directly; before signing in it opens right after the code
+let want=false;
+api.money=on=>{if(!loaded){want=!!on;$('code').focus();return}editing=upd=null;money=!!on;more=false;view();if(money)rates()};
+api.isMoney=()=>money&&!$('money').hidden;
 let busy=false,bad=+store.get('bad')||0;
 $('gate').onsubmit=async e=>{
   e.preventDefault();if(busy)return;
