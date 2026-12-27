@@ -106,7 +106,7 @@ input:not([type=checkbox]),select{width:100%;height:44px;padding:0 12px;border:1
 `;
 const BODY=`<main id="main">
 <header>
-<h1>HIGGSFIELD</h1>
+<h1 aria-label="שעון קרדיטים"></h1>
 <button id="cash" class="cash" aria-pressed="false" title="עלות המנויים">כסף</button>
 <button id="look" aria-label="החלפת עיצוב" title="החלפת עיצוב"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 8l7-1M12 12h8.500M12 16l7 1"/></svg></button>
 <button id="add" aria-label="הוספת משתמש" title="הוספת משתמש"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -126,7 +126,7 @@ const BODY=`<main id="main">
 <label>מתוך (מכסה מלאה)<input id="quota" type="number" inputmode="numeric" min="0" step="any" dir="ltr"></label>
 <label class="wide">מועד האיפוס<input id="reset" type="datetime-local" dir="ltr" required></label>
 <div class="wide three"><label>מחיר המנוי<input id="price" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label><label>מטבע<select id="cur"><option>$</option><option>₪</option><option>€</option></select></label><label>חיוב<select id="cycle"><option value="month">חודשי</option><option value="year">שנתי</option></select></label></div>
-<label>שיוך<select id="group"><option value="me">אישי</option><option value="work">ערוץ 2000</option></select></label>
+<label>שיוך<select id="group"><option value="me">אישי</option><option value="work">עבודה</option></select></label>
 <label>התראה אדומה<select id="alertH"><option value="1">שעה לפני</option><option value="3">3 שעות לפני</option><option value="6">6 שעות לפני</option><option value="12">12 שעות לפני</option><option value="24">יממה לפני</option></select></label>
 <label class="wide check"><input id="monthly" type="checkbox">מתאפס כל חודש באותו תאריך</label>
 <div class="acts wide"><button type="submit">שמירה</button><button type="button" id="cancel">ביטול</button><button type="button" id="del">מחיקה</button></div>
@@ -134,7 +134,7 @@ const BODY=`<main id="main">
 <form id="upd" hidden autocomplete="off">
 <h2>עדכון קרדיטים · <span id="utitle" dir="ltr"></span></h2>
 <p>לראות את המספר באתר, לחזור ולהקליד אותו:</p>
-<a href="https://higgsfield.ai" target="_blank" rel="noopener">פתיחת Higgsfield</a>
+<a href="https://higgsfield.ai" target="_blank" rel="noopener">פתיחת האתר</a>
 <label class="wide">קרדיטים שנותרו<input id="ucred" type="number" inputmode="numeric" min="0" step="any" dir="ltr" required></label>
 <div class="acts wide"><button type="submit">שמירה</button><button type="button" id="ucancel">ביטול</button></div>
 </form>
@@ -159,7 +159,7 @@ const CLOCK='<svg class="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9
 const WARN='<svg class="warn" viewBox="0 0 28 26" role="img" aria-label="מתקרב לאיפוס"><path d="M14 2.500 26 23.500H2z" fill="#ffd400" stroke="#111" stroke-width="2.500" stroke-linejoin="round"/><path d="M14 9v7" stroke="#e0001b" stroke-width="3.200"/><circle cx="14" cy="20" r="1.800" fill="#e0001b"/></svg>';
 const REF='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.500M20 4v7h-7"/></svg>';
 const COINS='<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.500 6v12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/></svg>';
-const CASE='<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>';
+const CASE='<svg role="img" aria-label="עבודה" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></svg>';
 let money=false,more=false,upd=null,rows=[],sb=null,loaded=false,editing=null,undo=null,timer,shown='';
 
 let pip=null;
@@ -195,7 +195,7 @@ const sig=()=>rows.map(a=>a.id+next(a)+(+a.resetAt<=Date.now())).join();
 function draw(){
   shown=sig();
   const part=(g,t)=>{const r=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>next(a)-next(b));return r.length?`<h2>${t}</h2>`+r.map(row).join(''):''};
-  $('list').innerHTML=part('me','אישי')+part('work',CASE+'ערוץ 2000');
+  $('list').innerHTML=part('me','אישי')+part('work',CASE);
   view();tick();
 }
 function view(){
@@ -233,13 +233,13 @@ function drawMoney(){
   const spent=paid.reduce((s,a)=>s+a.price*(fx[cur(a)]||1)*charges(a),0),first=paid.map(start).sort()[0]||'2026-08';
   const since='שולם מאז '+new Date(+first.slice(0,4),first.slice(5)-1,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
   if(!more){
-    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(spent)+'</b>'+since+(miss?'<small>סכום חלקי</small>':''):'להזין מחירים')+'</button>';
+    $('money').innerHTML='<button class="card total" data-do="more" title="לחיצה לפירוט">'+(paid.length?'<b>'+nis(all*12)+'</b>עלות לשנה'+(miss?'<small>סכום חלקי</small>':''):'להזין מחירים')+'</button>';
     return;
   }
   const used=['$','€'].filter(c=>paid.some(a=>cur(a)===c));
   $('money').innerHTML='<div class="card" role="dialog" aria-label="עלות המנויים"><button class="x" data-do="x" aria-label="סגירה">×</button><h2>עלות המנויים</h2>'
-  +(paid.length?'<p class="sum"><b>'+nis(spent)+'</b>'+since+'</p><p>'+nis(all)+' לחודש · '+nis(all*12)+' לשנה</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
-  +'<ul>'+[['me','אישי'],['work','ערוץ 2000']].map(([g,t])=>{
+  +(paid.length?'<p class="sum"><b>'+nis(all*12)+'</b>עלות לשנה</p><p>'+nis(all)+' לחודש בממוצע</p><p>'+since+': '+nis(spent)+'</p>':'<p>לחיצה על משתמש מוסיפה מחיר.</p>')
+  +'<ul>'+[['me','אישי'],['work',CASE]].map(([g,t])=>{
     const l=rows.filter(a=>(a.group==='work')===(g==='work')).sort((a,b)=>a.name.localeCompare(b.name)),n=sum(l);
     return l.length?'<li class="split"><span>'+t+'</span><span>'+(n?nis(n)+' <small>לחודש</small>':'')+'</span></li>'+l.map(a=>'<li><button data-id="'+esc(a.id)+'"><bdi dir="ltr">'+esc(mask(a))+'</bdi>'+(+a.price>0?'<span>'+num(cur(a),+a.price,2)+' <small>'+(a.cycle==='year'?'לשנה':'לחודש')+'</small></span>':'<span class="none">להוסיף מחיר</span>')+'</button></li>').join(''):'';
   }).join('')+'</ul>'
