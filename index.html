@@ -3942,7 +3942,7 @@ document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset)re
 document.addEventListener('input',e=>{if(e.target.id==='rp-body'){RP.txt=e.target.value;const n=$('#rp-n');if(n)n.textContent=e.target.value.length}});
 
 /* session rules: 10 minutes without activity = signed out; the editor can sign everyone out */
-const IDLE_MS=10*60e3;let outBusy=false;
+const IDLE_MS=Infinity;let outBusy=false;
 const markLogin=()=>{const n=String(Date.now());lsSet('login_at',n);lsSet('last_act',n)};
 function actTouch(){const n=Date.now();if(n-(+lsGet('last_act')||0)>10000)lsSet('last_act',String(n));const w=$('#idleWarn');if(w)w.remove()}
 async function forceOut(msg){if(outBusy||!sb)return;outBusy=true;try{localStorage.setItem('out_msg',msg)}catch(e){}try{await sb.auth.signOut()}catch(e){}wipeLocal();location.reload()}
