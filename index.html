@@ -2076,7 +2076,7 @@ const ICON={
  snd:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>'};
 const S={meta:{},projects:[],entries:{},blobs:{},cur:null,sel:null,view:'log',vofs:22,bs:0,bf:0,btx:false,edit:false,canEdit:false,ready:false,err:''};
 let db=null,assets=null,unsubE=null,F=null,LB=null,sb=null,loaded=false;
-const CFG=window.PRODUCTION_CONFIG||{};const BUCKET='media';const MAXMB=50;
+const CFG=window.PRODUCTION_CONFIG||{};const BUCKET='media';const MAXMB=102400,MAXT='100GB';
 
 const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -2232,7 +2232,7 @@ function scriptView(sc){
   return `<article class="entry"><div class="scsrc"><span>${n?`${n} סצנות · `:''}מתוך העדכון מ־${esc(fmt(sc.e.date))}${sc.e.headline?` · ${esc(sc.e.headline)}`:''}</span><button class="btn sm" data-act="gotoEntry" data-id="${esc(sc.e.id)}">לעדכון המקורי</button></div>${rich(sc.e[sc.k])}</article>`;
 }
 function imgView(mi){
-  return `${S.edit&&assets?`<div class="mbar"><label class="btn pri">+ העלאת תמונות<input type="file" accept="image/*" multiple data-up="mimg" hidden></label><button class="btn" data-act="pasteimg" data-pk="mimg" title="הדבקת תמונה מהלוח (או Ctrl+V)"><svg class="pico" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg>הדבקה</button><p class="note">אפשר לבחור כמה תמונות יחד, או להעתיק תמונה ולהדביק עם Ctrl+V · עד ${MAXMB}MB לקובץ</p></div>`:''}${mi.length?`<div class="mgal">${mi.map((x,n)=>`<figure><img src="${esc(thumb(x.id))}" alt="${esc(x.cap||'')}" loading="lazy" data-act="lb" data-src="m" data-i="${n}">${S.edit?`<div class="mrow"><input data-mcap="img" data-id="${esc(x.id)}" value="${esc(x.cap)}" placeholder="כיתוב" aria-label="כיתוב לתמונה"><button class="btn warn sm" data-act="mdel" data-kind="img" data-id="${esc(x.id)}">מחיקה</button></div>`:x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:`<div class="empty-state"><h3>עוד אין תמונות</h3><p>${S.edit?'כאן נאספות כל התמונות של הפרויקט: סטילס, סטוריבורד, רפרנסים ופריימים.':'התמונות של הפרויקט יופיעו כאן.'}</p></div>`}`;
+  return `${S.edit&&assets?`<div class="mbar"><label class="btn pri">+ העלאת תמונות<input type="file" accept="image/*" multiple data-up="mimg" hidden></label><button class="btn" data-act="pasteimg" data-pk="mimg" title="הדבקת תמונה מהלוח (או Ctrl+V)"><svg class="pico" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg>הדבקה</button><p class="note">אפשר לבחור כמה תמונות יחד, או להעתיק תמונה ולהדביק עם Ctrl+V</p></div>`:''}${mi.length?`<div class="mgal">${mi.map((x,n)=>`<figure><img src="${esc(thumb(x.id))}" alt="${esc(x.cap||'')}" loading="lazy" data-act="lb" data-src="m" data-i="${n}">${S.edit?`<div class="mrow"><input data-mcap="img" data-id="${esc(x.id)}" value="${esc(x.cap)}" placeholder="כיתוב" aria-label="כיתוב לתמונה"><button class="btn warn sm" data-act="mdel" data-kind="img" data-id="${esc(x.id)}">מחיקה</button></div>`:x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:`<div class="empty-state"><h3>עוד אין תמונות</h3><p>${S.edit?'כאן נאספות כל התמונות של הפרויקט: סטילס, סטוריבורד, רפרנסים ופריימים.':'התמונות של הפרויקט יופיעו כאן.'}</p></div>`}`;
 }
 function project(){
   markSeen();
@@ -2532,7 +2532,7 @@ const DB={
   })
 };
 const ASSETS={
-  async upload(f){if(/^image\//.test(f.type||''))return upImage(f,S.cur||'',false);const ext=(String(f.name||'').split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const path=uid('f')+'.'+ext;const{error}=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined,cacheControl:'31536000',upsert:false});if(error)throw error;return{id:path}},
+  async upload(f){if(/^image\//.test(f.type||''))return upImage(f,S.cur||'',false);const ext=(String(f.name||'').split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';const path=uid('f')+'.'+ext;await putFile(path,f);return{id:path}},
   async delete(id){await safeDel([id])}
 };
 async function loadAll(){
@@ -3132,7 +3132,7 @@ async function storyImportDir(files){
 }
 async function storyAddRefs(files){
   const pid=S.cur,i=S.ss;if(!assets||!files.length)return;const ups=[];
-  for(const f of files){if(f.size>MAXMB*1048576){toast('הקובץ '+f.name+` גדול מ־${MAXMB}MB`);continue}toast('מעלה '+(f.name||'תמונה')+'…');try{ups.push({id:(await assets.upload(f)).id,label:refLabel(f.name),kind:'',name:String(f.name||'').slice(0,120)})}catch(e){toast('ההעלאה נכשלה: '+(f.name||''))}}
+  for(const f of files){if(f.size>MAXMB*1048576){toast('הקובץ '+f.name+` גדול מ־${MAXT}`);continue}toast('מעלה '+(f.name||'תמונה')+'…');try{ups.push({id:(await assets.upload(f)).id,label:refLabel(f.name),kind:'',name:String(f.name||'').slice(0,120)})}catch(e){toast('ההעלאה נכשלה: '+(f.name||''))}}
   if(!ups.length)return;await saveStory(sc=>{if(sc[i])sc[i].refs=(sc[i].refs||[]).concat(ups)},pid);toast(ups.length>1?'הרפרנסים נוספו':'הרפרנס נוסף');
 }
 async function storyFill(f,j){
@@ -3974,10 +3974,18 @@ const MDQ=new Map();let mdT=0;
 function mdPut(pid,id,e){const path=pid?`projects/${pid}/media`:'prompts/_media';if(!MDQ.has(path))MDQ.set(path,{});const q=MDQ.get(path);q[id]=e;clearTimeout(mdT);if(Object.keys(q).length>=12)mdFlush();else mdT=setTimeout(mdFlush,2500)}
 function mdFlush(){clearTimeout(mdT);const L=[...MDQ];MDQ.clear();return Promise.all(L.map(([path,m])=>qPut(path,()=>put(path,{m:{...(cache.get(path)?.m||{}),...m},updated:Date.now()})).catch(e=>{console.error(e);MDQ.set(path,{...m,...(MDQ.get(path)||{})});mdT=setTimeout(mdFlush,15000)})))}
 /* upload with real progress and two retries */
-async function putFile(name,blob,onP,cc='max-age=31536000'){
+/* files over 50MB go up in 6MB pieces and continue from the same place after a dropped connection */
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));const typeOf=(n,b)=>b.type||{mp4:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',webm:'video/webm'}[n.split('.').pop()]||'application/octet-stream';
+async function putBig(name,blob,onP,cc){const base=String(CFG.url).replace(/\/+$/,'').replace(/^(https:\/\/[a-z0-9]+)\.supabase\.co$/,'$1.storage.supabase.co')+'/storage/v1/upload/resumable';const nap=ms=>new Promise(r=>setTimeout(r,ms));
+  const head=async()=>{const tk=(await sb.auth.getSession()).data.session?.access_token;if(!tk)throw new Error('auth');return{authorization:'Bearer '+tk,apikey:CFG.key,'tus-resumable':'1.0.0'}};
+  const tryN=async(n,f)=>{for(let i=0;;i++)try{return await f(i)}catch(e){if(i>=n||(e.status&&e.status<500&&![409,423,429].includes(e.status)))throw e;await nap(Math.min(20000,1000*2**i))}};const bad=async r=>Object.assign(new Error((await r.text().catch(()=>''))||String(r.status)),{status:r.status});
+  const url=await tryN(4,async()=>{const r=await fetch(base,{method:'POST',headers:{...await head(),'x-upsert':'false','upload-length':String(blob.size),'upload-metadata':Object.entries({bucketName:BUCKET,objectName:name,contentType:typeOf(name,blob),cacheControl:cc.replace('max-age=','')}).map(([k,v])=>k+' '+b64(v)).join(',')}});if(!r.ok)throw await bad(r);return new URL(r.headers.get('location'),base).href});
+  const send=(at,h)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PATCH',url);for(const k in h)x.setRequestHeader(k,h[k]);x.setRequestHeader('upload-offset',String(at));x.setRequestHeader('content-type','application/offset+octet-stream');if(onP)x.upload.onprogress=e=>onP(Math.min(1,(at+e.loaded)/blob.size));x.onload=()=>x.status<300?ok(+x.getResponseHeader('upload-offset')||at+Math.min(6291456,blob.size-at)):no(Object.assign(new Error(x.responseText||String(x.status)),{status:x.status}));x.onerror=()=>no(new Error('net'));x.send(blob.slice(at,at+6291456))});
+  let at=0;while(at<blob.size)at=await tryN(8,async i=>{const h=await head();if(i){const r=await fetch(url,{method:'HEAD',headers:h});if(!r.ok)throw await bad(r);at=+r.headers.get('upload-offset')||0;if(at>=blob.size)return at}return send(at,h)});return name}
+async function putFile(name,blob,onP,cc='max-age=31536000'){if(blob.size>5e7)return putBig(name,blob,onP,cc);
   const once=async()=>{const tk=(await sb.auth.getSession()).data.session?.access_token;if(!tk)throw new Error('auth');
     return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',`${String(CFG.url).replace(/\/+$/,'')}/storage/v1/object/${BUCKET}/${encodeURIComponent(name)}`);
-      x.setRequestHeader('authorization','Bearer '+tk);x.setRequestHeader('apikey',CFG.key);x.setRequestHeader('cache-control',cc);x.setRequestHeader('x-upsert','false');x.setRequestHeader('content-type',blob.type||{mp4:'video/mp4',mov:'video/quicktime',mkv:'video/x-matroska',webm:'video/webm'}[name.split('.').pop()]||'application/octet-stream');
+      x.setRequestHeader('authorization','Bearer '+tk);x.setRequestHeader('apikey',CFG.key);x.setRequestHeader('cache-control',cc);x.setRequestHeader('x-upsert','false');x.setRequestHeader('content-type',typeOf(name,blob));
       if(onP)x.upload.onprogress=e=>e.lengthComputable&&onP(e.loaded/e.total);x.onload=()=>x.status<300||/Duplicate|already exists/i.test(x.responseText||'')?ok(name):no(Object.assign(new Error(x.responseText||String(x.status)),{status:x.status}));x.onerror=()=>no(new Error('net'));x.send(blob)})};
   for(let i=0;;i++){try{return await once()}catch(e){if(i>=2||(e.status&&e.status<500&&e.status!==429))throw e;await new Promise(r=>setTimeout(r,900*(i+1)))}}}
 const newId=(name,type)=>uid('f')+'.'+((String(name||'').split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||String(type||'').split('/')[1]||'bin');
@@ -4052,7 +4060,7 @@ const uqSet=(j,msg,p)=>{j.msg=msg;if(p!=null)j.p=p;const n=Date.now();if(n-(UQ.d
 async function uqClip(j){const p0=S.projects.find(x=>x.id===j.pid);if(!p0)throw{uq:'הפרויקט לא נמצא'};const f=j.f;const fp=j.fp=await fpOf(f);if(fp&&((p0.media?.videos||[]).some(v=>v.fp===fp)||UQ.L.some(o=>o!==j&&o.pid===j.pid&&o.kind==='clip'&&o.fp===fp&&(o.st==='run'||o.st==='ok')))){j.st='skip';j.msg='כבר קיים בפרויקט';return}
   uqSet(j,'קורא את הקובץ',.02);const lib=await mbLib().catch(()=>null);let I=null;try{if(lib)I=await vidInfo(f)}catch(e){console.warn(e)}let b=f,light=0;const cap=MAXMB*1048576;if(lib&&!I)throw{uq:'הקובץ לא נקרא כסרטון. כדאי לייצא MP4'};
   if(I&&I.dec&&(j.q||UQ.q)!=='src'){const Q=VQ[j.q||UQ.q]||VQ.hi;const rate=f.size*8/Math.max(.5,I.dur);if(f.size>cap||I.vc!=='avc'||I.w>Q.w*1.1||rate>Q.max*1.25){let o=Q;const est=Q.max*I.dur/8;if(est>cap*.92)o={...Q,max:cap*.88*8/I.dur,w:I.dur>600?960:1280};uqSet(j,'מכווץ',.05);try{const L=await vidLight(I,o,x=>uqSet(j,'מכווץ',.05+x*.6));if(L.size<f.size*.92||f.size>cap||I.vc!=='avc'){b=L;light=1}}catch(e){console.warn(e)}}}
-  if(b.size>cap)throw{uq:`גדול מ־${MAXMB}MB והדפדפן הזה לא יודע לכווץ אותו`};
+  if(b.size>cap)throw{uq:'הקובץ גדול מ־'+MAXT};
   const id=newId(light?'x.mp4':f.name,b.type||'video/mp4');const e=I?{w:b.vw||I.w,h:b.vh||I.h,d:Math.round(I.dur*100)/100,f:I.fps,c:light?'avc':I.vc,b:b.size,...(light?{l:1,o:f.size}:{})}:{b:b.size,x:1};
   if(I&&I.dec){uqSet(j,'תמונת פתיחה',.68);try{const s=await vidStrip(I);await putFile(dvId(id,'th'),s.th);await putFile(dvId(id,'sp'),s.sp);e.t=1;e.n=s.n}catch(err){console.warn(err)}}else e.x=1;try{I?.input.dispose()}catch(_){}
   uqSet(j,'מעלה',.72);await putFile(id,b,x=>uqSet(j,'מעלה',.72+x*.26));mdPut(j.pid,id,e);
@@ -4060,10 +4068,11 @@ async function uqClip(j){const p0=S.projects.find(x=>x.id===j.pid);if(!p0)throw{
   j.msg=light?`${mbTxt(f.size)} ← ${mbTxt(b.size)}`:I&&!I.dec?'עלה בלי כיווץ: הדפדפן הזה לא קורא '+String(I.vc||'את הקידוד').toUpperCase():mbTxt(b.size);j.p=1}
 /* the film or an episode for review: any length; a long film is split into parts that play as one */
 async function uqFilm(j){const f=j.f,cap=MAXMB*1048576;uqSet(j,'קורא את הקובץ',.02);let I=null;try{I=await vidInfo(f)}catch(e){}const ids=[];let parts=null,dur=I?.dur||0,poster=null;
-  const ok=f.size<=cap&&(!I||(I.vc==='avc'&&/mp4|quicktime/i.test(f.type||'video/mp4')));
+  /* a file that every browser plays goes up untouched; a very heavy one gets a lighter copy, in parts of up to 300MB so the browser does not run out of memory */
+  const src0=UQ.q==='src',ok=f.size<=cap&&(src0||!I||(I.vc==='avc'&&/mp4|quicktime/i.test(f.type||'video/mp4')&&(f.size<=5e7||f.size*8/Math.max(1,dur)<=12e6)));
   if(ok){const id=newId(f.name,f.type);uqSet(j,'מעלה',.1);await putFile(id,f,x=>uqSet(j,'מעלה',.1+x*.85));ids.push(id)}
   else{if(!I||!I.dec)throw{uq:'הדפדפן הזה לא יודע לקרוא את הקובץ. כדאי לייצא MP4 (H.264)'};
-    const abr=96e3;const o={w:dur>900?1024:dur>300?1280:1600,bpp:.1,max:Math.max(3.2e5,Math.min(3.2e6,130e6*8/dur-abr)),abr};const w=Math.min(o.w,I.w),est=(Math.min(o.max,w*w*I.h/I.w*Math.min(30,I.fps)*o.bpp)+abr*1.4)*dur/8;const n=Math.max(1,Math.ceil(est/(cap*.8)));parts=[];
+    const abr=128e3,PART=3e8;const o={w:1920,bpp:.1,max:6e6,abr};const w=Math.min(o.w,I.w),est=(Math.min(o.max,w*w*I.h/I.w*Math.min(30,I.fps)*o.bpp)+abr*1.4)*dur/8;const n=Math.max(1,Math.ceil(est/(PART*.8)));parts=[];
     for(let k=0;k<n;k++){const a=dur*k/n,z=dur*(k+1)/n;const lab=n>1?` חלק ${k+1}/${n}`:'';const J=k?await vidInfo(f):I;const b=await vidLight(J,{...o,...(n>1?{trim:{start:a,end:z}}:{})},x=>uqSet(j,'מכווץ'+lab,(k+x*.75)/n));if(b.size>cap)throw{uq:'הגרסה המכווצת עדיין גדולה מדי'};const id=newId('x.mp4');await putFile(id,b,x=>uqSet(j,'מעלה'+lab,(k+.75+x*.25)/n));ids.push(id);parts.push({id,d:Math.round((z-a)*1000)/1000});if(k)try{J.input.dispose()}catch(_){}}}
   if(I&&I.dec){try{const s=await vidStrip({...I,dur:Math.min(I.dur,900)});await putFile(dvId(ids[0],'th'),s.th);poster=1;mdPut(j.pid,ids[0],{w:I.w,h:I.h,d:dur,f:I.fps,c:'avc',t:1})}catch(e){}}try{I?.input.dispose()}catch(_){}
   await docEdit('projects/'+j.pid,d=>{const o=j.item==='film'?(d.film=d.film||{}):(d.eps||[]).find(x=>x.k===j.item);if(!o)return;o.file=ids[0];o.fileName=j.name;if(parts&&parts.length>1)o.parts=parts;else delete o.parts;if(dur)o.fd=Math.round(dur)});
@@ -4375,7 +4384,7 @@ function clClick(a,t,ev){const p=proj();
   else if(a.startsWith('th')&&TH.on)return thAct(a,t);else return false;return true}
 function clPick(k,range){const L=clShown(proj()).filter(x=>x.v.id).map(x=>x.v.k);if(range&&CL.last&&L.includes(CL.last)){const a=L.indexOf(CL.last),b=L.indexOf(k);for(let i=Math.min(a,b);i<=Math.max(a,b);i++)CL.pick.add(L[i])}else if(CL.pick.has(k))CL.pick.delete(k);else CL.pick.add(k);CL.last=k;render()}
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset)return;
-  if(el.dataset.upq!=null){UQ.q=el.value;lsSet('up_q',el.value);toast(el.value==='src'?'הקבצים יעלו כמו שהם, עד '+MAXMB+'MB':'הקבצים יכווצו לפני ההעלאה: '+VQ[el.value].l)}
+  if(el.dataset.upq!=null){UQ.q=el.value;lsSet('up_q',el.value);toast(el.value==='src'?'הקבצים יעלו כמו שהם, בלי כיווץ':'הקבצים יכווצו לפני ההעלאה: '+VQ[el.value].l)}
   else if(el.dataset.clsc!=null){CL.sc=el.value;render()}
   else if(el.dataset.clbsc!=null&&el.value&&S.canEdit){const p=proj(),k=[...CL.pick];clPatch(p.id,k,{sc:el.value==='-'?'':el.value});toast(el.value==='-'?'השיוך הוסר':`${k.length} קליפים שויכו: ${cutT(clScT(p,el.value),40)}`);CL.pick.clear();render()}
   else if(el.id==='th-sc'&&TH.on){const v=thV();if(v)clPatch(TH.pid,[v.k],{sc:el.value})}
@@ -4397,7 +4406,7 @@ document.addEventListener('drop',e=>{if(!dragFiles(e))return;document.body.class
 /* ================= home: every project in one line, what is open, and one button to watch ================= */
 const openNotes=(p,clip)=>RVN.rows.filter(r=>r.project_id===p.id&&!r.parent&&!r.done&&r.body!==LIKE&&r.role&&r.role!==RL()&&String(r.item).startsWith(CLB)===clip&&(!clip||(p.media?.videos||[]).some(v=>CLB+v.k===r.item)));
 const clFiles=p=>(p.media?.videos||[]).filter(v=>v.id);
-function v2Today(){const out=[];if(!S.canEdit)return out;const g=sgSum();if(g&&g.b>SG.LIM*.9)out.push([g.b>SG.LIM?1:2,`<b>האחסון ${g.b>SG.LIM?'עבר את המכסה':'כמעט מלא'}</b>: ${mbTxt(g.b)} מתוך 1GB`,'data-act="sgopen"']);
+function v2Today(){const out=[];if(!S.canEdit)return out;const g=sgSum();if(g&&g.b>SG.LIM*.9)out.push([g.b>SG.LIM?1:2,`<b>האחסון ${g.b>SG.LIM?'עבר את המכסה':'כמעט מלא'}</b>: ${mbTxt(g.b)} מתוך 100GB`,'data-act="sgopen"']);
   for(const p of visP()){if(isDone(p.status))continue;const T=`<b>${esc(p.title||'ללא שם')}</b>`,a=openNotes(p,false).length,c=openNotes(p,true).length,v=clFiles(p),nw=v.filter(x=>!x.st).length;
     if(a)out.push([2,`${T}: ${a===1?'הערה פתוחה':a+' הערות פתוחות'} על ${KW(p).the}`,wGo(p.id,'film')]);if(c)out.push([2,`${T}: ${c===1?'הערה פתוחה':c+' הערות פתוחות'} על הקליפים`,`data-act="clfilt" data-pid="${esc(p.id)}" data-f="talk"`]);
     if(v.length>3&&nw&&nw<v.length)out.push([3,`${T}: ${nw===1?'קליפ אחד מחכה':nw+' קליפים מחכים'} להחלטה`,`data-act="clfilt" data-pid="${esc(p.id)}" data-f="new"`])}return out}
@@ -4434,7 +4443,7 @@ function v2Click(a,t,ev){if(document.body.classList.contains('tmo')&&t.closest('
   else if(a==='reelgo'){const p=S.projects.find(x=>x.id===t.dataset.pid);if(p){const L=homeReel(p).map(x=>x.v.k);thOpen(p.id,L,L[0])}}
   else return clClick(a,t,ev);return true}
 /* ================= storage: what takes space, exact duplicates, heavy files, leftovers (editor only) ================= */
-const SG={rows:null,busy:'',plan:null,LIM:1e9};
+const SG={rows:null,busy:'',plan:null,LIM:1e11};
 async function sgList(){const out=[];for(let off=0;;off+=1000){const{data,error}=await sb.storage.from(BUCKET).list('',{limit:1000,offset:off,sortBy:{column:'created_at',order:'asc'}});if(error)throw error;out.push(...(data||[]).filter(x=>x.metadata));if(!data||data.length<1000)break}
   return out.map(x=>({n:x.name,s:+x.metadata.size||0,e:String(x.metadata.eTag||'').replace(/"/g,''),m:x.metadata.mimetype||'',t:Date.parse(x.created_at)||0}))}
 const isDv=n=>/^(th|vw|sp)_/.test(n);
@@ -4455,12 +4464,12 @@ function sgForm(){F={kind:'sg'};openModal('<h2>אחסון</h2><div id="sgb"><p c
 async function sgRun(){try{await clFlush();await mdFlush();await sgScan()}catch(e){console.error(e);const b=$('#sgb');if(b)b.innerHTML='<p class="wfmiss">לא הצלחתי לקרוא את רשימת הקבצים. נסו שוב בעוד רגע.</p>';return}sgDraw()}
 function sgDraw(){const b=$('#sgb'),P=SG.plan;if(!b||!P)return;const pc=x=>(x/SG.LIM*100).toFixed(1)+'%';const over=P.total>SG.LIM;const nn=(n,one,many)=>n===1?one:`${n} ${many}`;const s=L=>mbTxt(L.reduce((a,x)=>a+(x.r?x.r.s:x.s),0));const hv=P.heavyV.filter(x=>md(x.r.n)?.c==='hevc').length;const est=P.heavyV.reduce((a,x)=>{const m=md(x.r.n);return a+Math.max(0,x.r.s-(m?.d?Math.min(4.8e6,x.r.s*8/m.d)*m.d/8:x.r.s*.5))},0);
   const card=(k,h,t,btn,extra='')=>`<li class="sgc"><div><b>${h}</b><p>${t}</p>${extra}</div>${btn?`<button class="btn sm pri" data-act="${k}" ${SG.busy?'disabled':''}>${btn}</button>`:'<span class="sgok">'+ric('ok')+'</span>'}</li>`;
-  b.innerHTML=`<div class="sgt"><b class="${over?'over':''}" dir="ltr">${mbTxt(P.total)}</b><span>מתוך ${mbTxt(SG.LIM)} בתוכנית החינמית של Supabase</span></div><div class="sgbar${over?' over':''}" dir="rtl"><i class="v" style="width:${pc(P.vid)}"></i><i class="i" style="width:${pc(P.img)}"></i><i class="d" style="width:${pc(P.dv)}"></i></div><p class="sgl"><span class="v">סרטונים ${mbTxt(P.vid)}</span><span class="i">תמונות ${mbTxt(P.img)}</span><span class="d">גרסאות קלות ${mbTxt(P.dv)}</span></p>
+  b.innerHTML=`<div class="sgt"><b class="${over?'over':''}" dir="ltr">${mbTxt(P.total)}</b><span>מתוך 100GB בתוכנית Pro של Supabase</span></div><div class="sgbar${over?' over':''}" dir="rtl"><i class="v" style="width:${pc(P.vid)}"></i><i class="i" style="width:${pc(P.img)}"></i><i class="d" style="width:${pc(P.dv)}"></i></div><p class="sgl"><span class="v">סרטונים ${mbTxt(P.vid)}</span><span class="i">תמונות ${mbTxt(P.img)}</span><span class="d">גרסאות קלות ${mbTxt(P.dv)}</span></p>
   ${SG.busy?`<p class="load">${esc(SG.busy)}</p>`:''}<ol class="sgx">
   ${card('sgdup','עותקים כפולים',P.dups.length?`${nn(P.dups.length,'קובץ אחד שזהה','קבצים שזהים')} בדיוק לקבצים אחרים באתר, ${s(P.dups)}. נשאר עותק אחד מכל קובץ, וכל מקום באתר ממשיך לעבוד.`:'אין קבצים כפולים.',P.dups.length?'ניקוי הכפולים':'')}
   ${card('sgvid','סרטונים כבדים',P.heavyV.length?`${nn(P.heavyV.length,'סרטון אחד','סרטונים')}, ${s(P.heavyV)}. האתר יוצר מכל אחד עותק קל באיכות גבוהה (עד 1920 פיקסלים) ומחליף את הקובץ שבאתר. המקור נמחק מהאתר, אז כדאי לוודא שהוא שמור אצלך במחשב.${hv?` ${nn(hv,'אחד מהם','מהם')} בקידוד HEVC, שלא מתנגן בכל דפדפן, והעותק הקל מתנגן בכולם.`:''}${est>2e7?` חיסכון צפוי: כ־${mbTxt(est)}.`:''}`:'כל הסרטונים כבר קלים.',P.heavyV.length?'כיווץ הסרטונים':'')}
   ${card('sgimg','תמונות כבדות',P.heavyI.length?`${nn(P.heavyI.length,'תמונה אחת','תמונות שער, סטילס ופריימים')}, ${s(P.heavyI)}. נשמרות מחדש כ־JPEG איכותי. רפרנסים לא משתנים.`:'אין תמונות כבדות.',P.heavyI.length?'כיווץ התמונות':'')}
-  ${card('sgorp','קבצים שלא בשימוש',P.orph.length?`${nn(P.orph.length,'קובץ אחד שלא מופיע','קבצים שלא מופיעים')} בשום מקום באתר, ${s(P.orph)}.`:'אין קבצים מיותרים.',P.orph.length?'מחיקה':'')}</ol><p class="note">תעבורה: כל צפייה מורידה נתונים, ובתוכנית החינמית יש 5GB לחודש. גרסאות קלות חוסכות את רוב התעבורה. את המונה המדויק רואים רק ב־Supabase, במסך Usage.</p>`}
+  ${card('sgorp','קבצים שלא בשימוש',P.orph.length?`${nn(P.orph.length,'קובץ אחד שלא מופיע','קבצים שלא מופיעים')} בשום מקום באתר, ${s(P.orph)}.`:'אין קבצים מיותרים.',P.orph.length?'מחיקה':'')}</ol><p class="note">תעבורה: כל צפייה מורידה נתונים, ובתוכנית Pro יש 250GB לחודש. גרסאות קלות חוסכות את רוב התעבורה. את המונה המדויק רואים רק ב־Supabase, במסך Usage.</p>`}
 const sgBusy=t=>{SG.busy=t;sgDraw()};
 async function sgAct(a,t){if(!S.canEdit||SG.busy)return;const P=SG.plan;if(!P)return;
   if(a==='sgvid'){if(!arm(t,'ללחוץ שוב לאישור'))return;const L=P.heavyV;closeModal();const b=Date.now();UQ.L=UQ.L.filter(j=>['wait','run'].includes(j.st)).concat(L.map((x,i)=>({id:uid('u'),kind:'light',pid:x.pid,old:x.r.n,name:x.name||'קליפ '+(i+1),size:x.r.s,batch:b,i,st:'wait',p:0,msg:'',q:UQ.q==='src'?'hi':UQ.q})));UQ.min=false;uqDraw();uqPump();return}
